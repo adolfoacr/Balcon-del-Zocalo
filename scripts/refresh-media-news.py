@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import socket
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -18,6 +19,15 @@ from email.utils import parsedate_to_datetime
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 4_000_000
 AGENT = "Mozilla/5.0 (compatible; BalconNews/1.0; +https://adolfoacr.github.io/Balcon-del-Zocalo/)"
+ESPERAS_REINTENTO = (30, 60)  # espera antes del segundo y tercer intento de cada dirección
+PRESUPUESTO_REINTENTOS = 240  # segundos máximos entre intentos; el workflow corta a los 6 minutos
+
+
+def es_transitorio(error):
+    """True si el fallo suele ser pasajero: el servidor del medio respondió 408, 429 o 5xx, o la red falló o tardó de más."""
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in (408, 429) or 500 <= error.code < 600
+    return isinstance(error, OSError)
 
 
 def https_url(value, base=""):
@@ -208,21 +218,37 @@ def collect(config):
             urls = [https_url(url, final) for url in parser.feeds] + urls
         except (OSError, ValueError):
             pass
-    errors, seen = [], set()
+    errors, seen, pending = [], set(), []
     for url in filter(None, urls):
-        if url in seen:
-            continue
-        seen.add(url)
-        try:
-            data, final_url = fetch(url)
-            name, items = parse_wordpress(data) if data.lstrip().startswith(b"[") else parse_feed(data, source)
-            unique = {entry["url"]: entry for entry in items}
-            items = sorted(unique.values(), key=lambda entry: entry["publishedAt"], reverse=True)[:min(10, int(config.get("limit", 8))) ]
-            if items:
-                return {"version": 1, "sourceURL": source, "sourceName": config.get("sourceName") or name or urllib.parse.urlsplit(source).hostname, "feedURL": final_url, "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"), "items": items}
-        except (OSError, ValueError, ET.ParseError, KeyError, TypeError) as error:
-            errors.append(type(error).__name__)
-    raise ValueError("No se pudo leer un feed público del medio; se conserva la última copia. Intentos: " + ", ".join(errors))
+        if url not in seen:
+            seen.add(url)
+            pending.append(url)
+    started = time.monotonic()
+    for wait in (0, *ESPERAS_REINTENTO):
+        if wait:
+            if time.monotonic() - started + wait > PRESUPUESTO_REINTENTOS:
+                break
+            print(f"La fuente aún no responde; nuevo intento en {wait} s.")
+            time.sleep(wait)
+        retry = []
+        for url in pending:
+            try:
+                data, final_url = fetch(url)
+                name, items = parse_wordpress(data) if data.lstrip().startswith(b"[") else parse_feed(data, source)
+                unique = {entry["url"]: entry for entry in items}
+                items = sorted(unique.values(), key=lambda entry: entry["publishedAt"], reverse=True)[:min(10, int(config.get("limit", 8))) ]
+                if items:
+                    return {"version": 1, "sourceURL": source, "sourceName": config.get("sourceName") or name or urllib.parse.urlsplit(source).hostname, "feedURL": final_url, "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"), "items": items}
+            except (OSError, ValueError, ET.ParseError, KeyError, TypeError) as error:
+                errors.append((type(error).__name__, es_transitorio(error)))
+                if es_transitorio(error):
+                    retry.append(url)
+        pending = retry
+        if not pending:
+            break
+    if errors and all(transient for _, transient in errors):
+        return None
+    raise ValueError("No se pudo leer un feed público del medio; se conserva la última copia. Intentos: " + ", ".join(name for name, _ in errors))
 
 
 def main():
@@ -231,6 +257,9 @@ def main():
         print("Las noticias automáticas están desactivadas en el sitio.")
         return
     snapshot = collect(config)
+    if snapshot is None:
+        print("La fuente no respondió tras los reintentos (fallo transitorio del medio); se conserva la última copia y la corrida termina sin cambios.")
+        return
     path = ROOT / "data/media-news.json"
     previous = json.loads(path.read_text()) if path.exists() else {}
     if all(previous.get(key) == snapshot.get(key) for key in ("sourceURL", "sourceName", "items")):

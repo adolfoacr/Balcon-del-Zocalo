@@ -2,6 +2,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("media_feed", Path(__file__).resolve().parents[1] / "scripts/refresh-media-news.py")
@@ -59,6 +60,71 @@ class FeedTests(unittest.TestCase):
             result = feed.collect({"sourceURL": "https://example.com/", "sourceName": "Ejemplo", "limit": 8})
         self.assertEqual(len(result["items"]), 1)
         self.assertEqual(result["sourceName"], "Ejemplo")
+
+
+class TransientFailureTests(unittest.TestCase):
+    CONFIG = {"sourceURL": "https://example.com/", "sourceName": "Ejemplo", "feedURL": "https://example.com/feed/", "limit": 8}
+    RSS = b'''<rss><channel><title>Medio</title><item><title>Nota tras la espera</title><link>https://example.com/nota</link><pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate></item></channel></rss>'''
+
+    @staticmethod
+    def error_503(url):
+        return urllib.error.HTTPError(url, 503, "Service Unavailable", {}, None)
+
+    def collect_with(self, fetch):
+        with patch.object(feed, "public_url", side_effect=lambda url: url), patch.object(feed, "fetch", side_effect=fetch), patch.object(feed, "ESPERAS_REINTENTO", (0, 0)):
+            return feed.collect(dict(self.CONFIG))
+
+    def test_transient_classification(self):
+        self.assertTrue(feed.es_transitorio(self.error_503("https://example.com/")))
+        self.assertTrue(feed.es_transitorio(urllib.error.HTTPError("https://example.com/", 429, "Too Many Requests", {}, None)))
+        self.assertTrue(feed.es_transitorio(urllib.error.URLError("sin red")))
+        self.assertTrue(feed.es_transitorio(TimeoutError("tardó de más")))
+        self.assertFalse(feed.es_transitorio(urllib.error.HTTPError("https://example.com/", 404, "Not Found", {}, None)))
+        self.assertFalse(feed.es_transitorio(ValueError("feed inválido")))
+
+    def test_all_attempts_503_returns_none(self):
+        def fetch(url):
+            raise self.error_503(url)
+        self.assertIsNone(self.collect_with(fetch))
+
+    def test_recovers_when_source_answers_on_retry(self):
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            if len(calls) <= 4:
+                raise self.error_503(url)
+            return self.RSS, url
+        result = self.collect_with(fetch)
+        self.assertEqual(len(result["items"]), 1)
+        self.assertEqual(result["items"][0]["title"], "Nota tras la espera")
+
+    def test_slow_answer_after_timeout_recovers(self):
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            if len(calls) == 1:
+                raise TimeoutError("la fuente tardó más del límite")
+            if "wp-json" in url:
+                raise self.error_503(url)
+            return self.RSS, url
+        result = self.collect_with(fetch)
+        self.assertEqual(len(result["items"]), 1)
+
+    def test_broken_feed_still_raises(self):
+        with self.assertRaises(ValueError):
+            self.collect_with(lambda url: (b"<html>esto no es un feed</html>", url))
+
+    def test_404_still_raises(self):
+        def fetch(url):
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        with self.assertRaises(ValueError):
+            self.collect_with(fetch)
+
+    def test_main_ends_cleanly_when_source_is_down(self):
+        def fetch(url):
+            raise self.error_503(url)
+        with patch.object(feed, "configured_source", return_value=dict(self.CONFIG)), patch.object(feed, "public_url", side_effect=lambda url: url), patch.object(feed, "fetch", side_effect=fetch), patch.object(feed, "ESPERAS_REINTENTO", (0, 0)):
+            self.assertIsNone(feed.main())
 
 
 if __name__ == "__main__":

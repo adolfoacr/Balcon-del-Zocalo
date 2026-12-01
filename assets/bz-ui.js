@@ -296,6 +296,15 @@
     return count;
   }
 
+  /* FIX toki 2026-12-01: la miniatura del editor se actualiza al escribir/pegar el enlace, sin esperar a guardar. */
+  document.addEventListener('input',event=>{
+    const input=event.target;
+    if(!(input instanceof HTMLInputElement))return;
+    const field=input.closest('.cms-field');if(!field)return;
+    const preview=field.querySelector('img.cms-image-preview');if(!preview)return;
+    const value=input.value.trim();
+    if(/^https:\/\/\S+$/.test(value) || /^data:image\//.test(value))preview.src=value;
+  });
   document.addEventListener('load',event=>{
     const img=event.target;
     if(!(img instanceof HTMLImageElement) || !img.matches('.cms-image-preview'))return;

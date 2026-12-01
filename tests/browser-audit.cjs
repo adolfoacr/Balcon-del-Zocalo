@@ -461,6 +461,39 @@ let base;
   assert.equal(await visitor.locator('[data-layout-key="block-text"] h2').innerText(),'Texto editado visualmente');
   assert.ok(await visitor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await fresh.close();
  });
+ await check('Touch drag on a panel handle reorders rows and saves the draft (Pointer Events)',async()=>{
+  await ready(editor,'admin');
+  await editor.locator('[data-admin-panel="menus"]').first().click();
+  const rows=editor.locator('.cms-row[data-cms-drag="navigation"]');
+  await rows.first().waitFor();
+  const before=await editor.evaluate(()=>window.BalconApp.site.navigation.map(item=>item.id));
+  assert.ok(before.length>=3,'Need at least three navigation rows to test touch reorder');
+  const firstId=before[0],thirdId=before[2];
+  const drag=async(moved)=>{
+   const handle=editor.locator(`.cms-row[data-cms-drag="navigation"][data-id="${firstId}"] .cms-drag-handle`);
+   await handle.scrollIntoViewIfNeeded();
+   const start=await handle.boundingBox();
+   const target=await editor.locator(`.cms-row[data-cms-drag="navigation"][data-id="${thirdId}"]`).boundingBox();
+   const x=start.x+start.width/2,y=start.y+start.height/2,endY=moved?target.y+target.height/2:y;
+   await editor.evaluate(({x,y,endY,firstId})=>{
+    const handleEl=document.querySelector(`.cms-row[data-cms-drag="navigation"][data-id="${firstId}"] .cms-drag-handle`);
+    const fire=(type,cy)=>document.dispatchEvent(new PointerEvent(type,{pointerType:'touch',pointerId:7,clientX:x,clientY:cy,bubbles:true,cancelable:true}));
+    handleEl.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',pointerId:7,clientX:x,clientY:y,bubbles:true,cancelable:true}));
+    fire('pointermove',endY);
+    fire('pointerup',endY);
+   },{x,y,endY,firstId});
+  };
+  await drag(false);
+  assert.deepEqual(await editor.evaluate(()=>window.BalconApp.site.navigation.map(item=>item.id)),before,'A tap without movement must not reorder');
+  await drag(true);
+  await editor.waitForFunction(id=>window.BalconApp.site.navigation[2]===undefined||window.BalconApp.site.navigation.map(item=>item.id)[2]===id,firstId);
+  const after=await editor.evaluate(()=>window.BalconApp.site.navigation.map(item=>item.id));
+  assert.deepEqual(after,[before[1],before[2],firstId,...before.slice(3)]);
+  await editor.reload({waitUntil:'networkidle'});
+  await editor.locator('[data-admin-panel="menus"]').first().click();
+  await editor.locator('.cms-row[data-cms-drag="navigation"]').first().waitFor();
+  assert.deepEqual(await editor.evaluate(()=>window.BalconApp.site.navigation.map(item=>item.id)),after,'Touch reorder must survive a draft reload');
+ });
  const galleryState={document:structuredClone(initial),revision:1,roles:[{user_id:user.id,owner:false,chef:false}],works:[{
   id:'10000000-0000-4000-8000-000000000001',author_id:user.id,author_name:'Participante de prueba',kind:'research',visibility:'public',status:'received',
   title:'Investigación de prueba',summary:'Una propuesta pública del servicio para comprobar la moderación.',body:'Método y resultados enviados por el participante. <img src=x onerror="window.injected=true">',attachment_paths:[],created_at:'2026-11-11T12:00:00Z'
@@ -516,8 +549,8 @@ let base;
  await check('Removing a demonstration stays removed after reloading and leaves the other examples',async()=>{
   await ga.locator('#public-works [data-work-delete="demo-pan-crujiente"]').click();await confirm.locator('[data-confirm]').click();
   await ga.waitForFunction(()=>!document.querySelector('[data-work-id="demo-pan-crujiente"]'));
-  await gp.reload({waitUntil:'networkidle'});assert.equal(await gp.locator('.work-demo').count(),3);
-  await ga.reload({waitUntil:'networkidle'});assert.equal(await ga.locator('.work-demo').count(),3);
+  await gp.reload({waitUntil:'networkidle'});await gp.waitForFunction(()=>document.querySelectorAll('.work-demo').length===3);assert.equal(await gp.locator('.work-demo').count(),3);
+  await ga.reload({waitUntil:'networkidle'});await ga.waitForFunction(()=>document.querySelectorAll('.work-demo').length===3);assert.equal(await ga.locator('.work-demo').count(),3);
  });
  await check('A failed moderation publication keeps the card and reports failure',async()=>{
   galleryState.failPublish=true;
@@ -559,10 +592,10 @@ let base;
  await check('User and administrator login keep their roles after reload and logout clears the session',async()=>{
   const login=async()=>{const form=ap.locator('[data-account-form="login"]');await form.locator('[name="email"]').fill('audit@example.test');await form.locator('[name="password"]').fill('Local-test-only-1234');await form.locator('button').click();await ap.waitForFunction(()=>!!window.BalconApp?.service.user);};
   await login();assert.equal(await ap.evaluate(()=>window.BalconApp.service.isAdmin),false);assert.equal(await ap.locator('[data-cms-publish]').count(),0);
-  await ap.reload({waitUntil:'networkidle'});assert.equal(await ap.evaluate(()=>!!window.BalconApp.service.user),true);
+  await ap.reload({waitUntil:'networkidle'});await ap.waitForFunction(()=>!!window.BalconApp?.service.user);assert.equal(await ap.evaluate(()=>!!window.BalconApp.service.user),true);
   await ap.locator('[data-account-logout]').first().click();await ap.locator('[data-account-form="login"]').waitFor();
   accountsState.roles=[{user_id:user.id,owner:true,chef:false}];await login();await ap.waitForFunction(()=>document.body.dataset.tab==='admin');
-  assert.equal(await ap.evaluate(()=>window.BalconApp.service.isAdmin),true);await ap.reload({waitUntil:'networkidle'});assert.equal(await ap.evaluate(()=>window.BalconApp.service.isOwner),true);
+  assert.equal(await ap.evaluate(()=>window.BalconApp.service.isAdmin),true);await ap.reload({waitUntil:'networkidle'});await ap.waitForFunction(()=>window.BalconApp?.service.isOwner);assert.equal(await ap.evaluate(()=>window.BalconApp.service.isOwner),true);
   await ap.locator('[data-account-logout]').first().click();await ap.waitForFunction(()=>!window.BalconApp.service.user);
   assert.equal(await ap.evaluate(()=>sessionStorage.getItem(window.BalconApp.service.storageKey)),null);
  });

@@ -543,7 +543,7 @@ let base;
   assert.equal(await ga.evaluate(()=>window.BalconApp.site.restaurantName),'Cambio pendiente sin publicar');
   assert.equal(await ga.evaluate(()=>window.BZEditor.context().admin.dirty),true);
   assert.equal(await ga.locator('[data-work-id="10000000-0000-4000-8000-000000000001"]').count(),0);
-  await gp.reload({waitUntil:'networkidle'});assert.equal(await gp.locator('.lab-work-card').count(),4);
+  await gp.reload({waitUntil:'networkidle'});await gp.waitForFunction(()=>document.querySelectorAll('.lab-work-card').length===4);assert.equal(await gp.locator('.lab-work-card').count(),4);
   assert.ok(galleryState.document.workPage.removedWorkIds.includes('10000000-0000-4000-8000-000000000001'));
  });
  await check('Removing a demonstration stays removed after reloading and leaves the other examples',async()=>{

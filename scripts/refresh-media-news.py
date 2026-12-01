@@ -59,7 +59,7 @@ class PublicRedirect(urllib.request.HTTPRedirectHandler):
 
 def fetch(url, headers=None):
     request = urllib.request.Request(public_url(url), headers={"User-Agent": AGENT, "Accept": "application/rss+xml,application/atom+xml,application/json,text/xml,text/html;q=0.8", **(headers or {})})
-    with urllib.request.build_opener(PublicRedirect()).open(request, timeout=20) as response:
+    with urllib.request.build_opener(PublicRedirect()).open(request, timeout=60) as response:
         data = response.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:
             raise ValueError("La respuesta del medio supera el límite de lectura.")
@@ -246,3 +246,4 @@ if __name__ == "__main__":
     except (OSError, ValueError) as error:
         print(str(error), file=sys.stderr)
         sys.exit(1)
+

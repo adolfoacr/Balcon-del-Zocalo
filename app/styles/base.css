@@ -58,7 +58,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--dorado);width:20px;hei
 .menu{display:flex;gap:2px;margin-inline:auto}.menu a{padding:10px 15px;border-radius:99px;text-decoration:none;font-weight:600;font-size:.98rem;color:var(--suave);transition:color .15s,background .15s;white-space:nowrap}.menu a[aria-current]{background:var(--panel);color:var(--texto)}
 .menu-derecha{display:flex;gap:10px;align-items:center}.suscribirme{color:var(--dorado);font-weight:650;text-decoration:none;padding:10px 6px;white-space:nowrap}
 @media(hover:hover){.menu a:hover{color:var(--texto)}.suscribirme:hover{text-decoration:underline;text-underline-offset:4px}}
-#barra-telefono,#menu-mas{display:none}
+#barra-telefono{display:none}
 #pie{background:var(--elevado);padding-block:44px;margin-top:0}#pie .ancho{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}#pie img{height:36px;margin-bottom:12px}#pie nav{display:grid;align-content:start}#pie nav a{text-decoration:none;padding:9px 0;color:var(--suave)}#pie nav a:hover{color:var(--texto)}
 #demo{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:6px var(--margen);background:var(--cinta);color:var(--sobre-cinta);font-size:.92rem;height:48px;overflow:hidden}#demo label{display:flex;gap:8px;align-items:center;margin-left:auto}#demo select{min-height:34px;padding:2px 10px;width:auto;background:#fff;color:#111;border:0;border-radius:99px;font-size:1rem}#demo .enlace{min-height:36px}
 .con-demo #encabezado{top:48px}
@@ -76,9 +76,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--dorado);width:20px;hei
 @media(max-width:940px){
   :root{--alto-barra:62px}
   .menu{display:none}.menu-derecha{margin-left:auto}.logo img{height:34px}
-  #barra-telefono{position:fixed;z-index:35;inset:auto 0 0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--elevado);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--borde)}
-  #barra-telefono a,#barra-telefono button{display:grid;justify-items:center;gap:3px;padding:7px 2px 5px;font-size:.74rem;font-weight:650;text-decoration:none;color:var(--suave);border-radius:14px;min-height:52px}#barra-telefono .icono{width:23px;height:23px}#barra-telefono [aria-current],#barra-telefono [aria-expanded=true]{color:var(--dorado)}
-  #menu-mas{position:fixed;z-index:34;inset:auto 10px calc(74px + env(safe-area-inset-bottom));display:grid;background:var(--elevado);border-radius:var(--radio);padding:10px;box-shadow:0 16px 60px #000b;animation:sube .22s var(--salida)}#menu-mas a{display:flex;gap:14px;align-items:center;padding:14px 16px;text-decoration:none;font-weight:600;border-radius:14px}#menu-mas a:active{background:var(--panel)}
+  #barra-telefono{position:fixed;z-index:35;inset:auto 0 0;display:block;background:var(--elevado);padding:6px 0 calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--borde)}
+  /* Caben cuatro secciones y media: la que asoma cortada avisa que la barra se desliza. */
+  #barra-telefono>div{--izquierda:#000;--derecha:#000;position:relative;display:flex;padding-inline:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,var(--izquierda),#000 40px calc(100% - 40px),var(--derecha));mask-image:linear-gradient(90deg,var(--izquierda),#000 40px calc(100% - 40px),var(--derecha))}
+  #barra-telefono>div::-webkit-scrollbar{display:none}#barra-telefono .sigue-izquierda{--izquierda:transparent}#barra-telefono .sigue-derecha{--derecha:transparent}
+  #barra-telefono a{flex:1 0 min(21.6vw,100px);min-width:max-content;display:grid;justify-items:center;gap:3px;padding:7px 7px 5px;font-size:.74rem;font-weight:650;white-space:nowrap;text-decoration:none;color:var(--suave);border-radius:14px;min-height:52px}#barra-telefono .icono{width:23px;height:23px}#barra-telefono [aria-current]{color:var(--dorado)}
   body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}#avisos{bottom:calc(84px + env(safe-area-inset-bottom))}
   #pie .ancho{grid-template-columns:1fr 1fr}#pie .ancho>div{grid-column:1/-1}
   #demo p span{display:none}

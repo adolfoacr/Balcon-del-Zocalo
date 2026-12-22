@@ -1,0 +1,47 @@
+name: App de iPhone
+
+# Arma la app y compra dentro de ella con la tienda simulada de Xcode. No necesita cuenta de Apple ni cobra.
+on:
+  pull_request:
+    paths: ['iphone/**', 'app/**', 'index.html', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compras:
+    name: Compras en un iPhone simulado
+    runs-on: xcode-27
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: iphone
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Copiar la app web en modo demostración
+        run: node preparar.mjs --demo && npx cap sync ios
+      - name: Elegir un iPhone simulado
+        run: |
+          id=$(xcrun simctl list devices available --json | node -p "Object.entries(JSON.parse(require('fs').readFileSync(0)).devices).filter(([os]) => os.includes('iOS')).sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true })).flatMap(([, list]) => list).find((item) => item.name.startsWith('iPhone')).udid")
+          echo "IPHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+      - name: Armar la app
+        run: set -o pipefail; xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Comprar, renovar, cancelar y recuperar
+        run: set -o pipefail; xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -resultBundlePath resultado.xcresult 2>&1 | grep -vE '^\s*$|IDETestOperations' | tail -150
+      - name: Guardar las capturas
+        if: always()
+        run: mkdir -p capturas && cp /tmp/id-balcon-*.png capturas/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: |
+            iphone/capturas
+            iphone/resultado.xcresult
+          if-no-files-found: ignore

@@ -8,7 +8,7 @@ export const config = {
   appName: 'I+D Balcón',
   service: serviceConfig,
   channel,
-  demo: new URLSearchParams(location.search).has('demo'),
+  demo: serviceConfig.demo === true || new URLSearchParams(location.search).has('demo'),
   // En iPhone, Apple exige su propia compra integrada y no admite códigos externos que abran contenido.
   features: { stripe: channel === 'web', offers: channel === 'web', apple: channel === 'ios', plans: channel === 'web' || channel === 'ios' },
   address: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México',

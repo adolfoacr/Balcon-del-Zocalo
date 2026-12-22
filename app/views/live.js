@@ -1,5 +1,5 @@
 // Bloques que se llenan solos: recetas, revistas, notas, reseñas, foro y boletín.
-import { html, $, $$, render, formatDate, timeAgo, paragraphs, openDialog, confirmDialog, withBusy, toast, formValues, linkAttributes, lines } from '../lib/dom.js';
+import { html, $, $$, render, timeAgo, paragraphs, openDialog, confirmDialog, withBusy, toast, formValues } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
 import { service, state, allRecipes, favorites, canOpen } from '../store.js';

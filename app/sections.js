@@ -1,8 +1,9 @@
 // Catálogo de secciones: cómo se ve cada una, qué se puede editar y qué hace al montarse.
-import { html, raw, render, lines, paragraphs, linkAttributes, isExternal, uid, $, $$ } from './lib/dom.js';
+import { html, raw, render, element, lines, paragraphs, linkAttributes, isExternal, uid, $, $$ } from './lib/dom.js';
 import { icon } from './lib/icons.js';
 import { photo } from './lib/image.js';
-import { CATEGORIES } from './model/site.js';
+import { CATEGORIES, NEWS_ID } from './model/site.js';
+import { service } from './store.js';
 import * as live from './views/live.js';
 import { mountMedia } from './views/magazines.js';
 import { carouselControls, startCarousel } from './lib/carousel.js';
@@ -43,7 +44,10 @@ const slideView = (slide, index, props) => html`<article class="lamina ${index =
     ${slideCopy(slide, index, props)}
   </div></article>`;
 
-const mountCarousel = (root, props, context) => startCarousel(root, { stage: $('.banner', root), seconds: props.autoplay >= 2 && !context.editing ? props.autoplay : 0 });
+const mountCarousel = (root, props, context) => {
+  if (root.id === NEWS_ID && service.isAdmin && !context.editing) $('.banner', root).append(element(html`<a class="boton-fotos" href="#admin/nuevo">${icon('foto')}Cambiar fotos</a>`));
+  return startCarousel(root, { stage: $('.banner', root), seconds: props.autoplay >= 2 && !context.editing ? props.autoplay : 0 });
+};
 
 const mountBalloons = (root) => {
   const balloons = $$('.globo', root); const detail = $('.globo-detalle', root);
@@ -70,6 +74,7 @@ export const SECTIONS = {
     label: 'Banner', hint: 'Foto grande con texto. Con varias fotos se vuelve carrusel.', icon: 'foto',
     create: () => ({ height: 'media', layout: 'encima', align: 'izquierda', veil: 50, autoplay: 6, slides: [{ id: uid('d'), eyebrow: '', title: 'Escribe un título', text: '', linkLabel: '', link: '', image: { src: 'assets/fotos/laboratorio.webp', x: 50, y: 40, zoom: 1, fit: 'cover' } }] }),
     fields: [
+      { key: 'tag', label: 'Etiqueta fija', type: 'text', max: 40, hint: 'Se queda quieta mientras las fotos pasan.' },
       { key: 'layout', label: 'Acomodo', type: 'choice', options: [['encima', 'Texto encima'], ['lado', 'Al lado'], ['abajo', 'Texto abajo']] },
       { key: 'height', label: 'Altura', type: 'choice', options: HEIGHTS }, { key: 'align', label: 'Lado del texto', type: 'choice', options: [['izquierda', 'Izquierda'], ['centro', 'Centro'], ['derecha', 'Derecha']] },
       { key: 'veil', label: 'Sombra sobre la foto', type: 'range', min: 0, max: 85, unit: '%', when: (props) => props.layout === 'encima' }, { key: 'autoplay', label: 'Cambiar solo cada', type: 'range', min: 0, max: 15, unit: 's', zero: 'No cambia', when: (props) => props.slides.length > 1 },
@@ -77,8 +82,8 @@ export const SECTIONS = {
       { key: 'slides', label: 'Láminas', type: 'items', itemName: 'lámina', max: 12, title: (item) => item.title, create: () => SECTIONS.banner.create().slides[0], fields: [field.image, field.eyebrow, field.title, field.text, field.linkLabel, field.link] },
     ],
     render: (props) => html`<div class="banner" ${props.shared && 'data-compartido'} data-altura="${props.height}" data-acomodo="${props.layout}" data-lado="${props.align}" style="--velo:${props.veil / 100}">
-      <div class="laminas" ${props.slides.length > 1 && 'aria-roledescription="carrusel"'}>${props.slides.map((slide, index) => slideView(slide, index, props))}</div>
-      ${props.slides.length > 1 && carouselControls(props.slides.map((slide) => slide.title), { turnsAlone: props.autoplay >= 2 })}</div>`,
+      ${props.tag && html`<p class="cinta cinta-fija" data-edit="tag">${props.tag}</p>`}<div class="laminas" ${props.slides.length > 1 && 'aria-roledescription="carrusel"'}>${props.slides.map((slide, index) => slideView(slide, index, props))}</div>
+      ${props.slides.length > 1 && carouselControls(props.slides.map((slide) => slide.title || slide.image?.alt || 'foto'), { turnsAlone: props.autoplay >= 2 })}</div>`,
     mount: mountCarousel,
   },
   fotoTexto: {

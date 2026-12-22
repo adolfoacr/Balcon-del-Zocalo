@@ -37,3 +37,4 @@
 }
 /* En pantallas táctiles no hay cursor que revele los controles: siempre están a la vista. */
 @media(hover:none){.ed-barra,.ed-insertar{opacity:1;pointer-events:auto}}
+.cinta-fija~.laminas .ed-cambiar-foto{top:92px}

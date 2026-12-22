@@ -8,7 +8,7 @@ import { saveContent } from '../editor/draft.js';
 import { editPhoto } from '../editor/photo.js';
 import { emptyState } from '../views/live.js';
 
-const loadEditorStyles = () => { if (!$('#estilos-editor')) document.head.append(Object.assign(document.createElement('link'), { id: 'estilos-editor', rel: 'stylesheet', href: 'app/styles/editor.css' })); };
+export const loadEditorStyles = () => { if (!$('#estilos-editor')) document.head.append(Object.assign(document.createElement('link'), { id: 'estilos-editor', rel: 'stylesheet', href: 'app/styles/editor.css' })); };
 const linesOf = (text) => String(text).split('\n').map((line) => line.trim()).filter(Boolean);
 const photoField = (image, ratio) => html`<div class="ed-campo"><span>Foto</span><button type="button" class="ed-foto" data-photo-field style="--proporcion:${ratio}">${photo(image, { fallbackLabel: 'Agregar foto' })}<span>${icon('foto')}Cambiar o encuadrar</span></button></div>`;
 const connectPhoto = (form, image, ratio) => { loadEditorStyles(); $('[data-photo-field]', form).addEventListener('click', async () => { await editPhoto(image, { ratio, site: state.site, onChange: (next) => { Object.assign(image, next); const holder = $('[data-photo-field]', form); holder.firstElementChild.outerHTML = String(photo(image, { fallbackLabel: 'Agregar foto' })); } }); }); };

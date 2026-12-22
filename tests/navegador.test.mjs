@@ -47,7 +47,7 @@ for (const [name, viewport] of [['teléfono', PHONE], ['teléfono chico', { widt
 });
 for (const viewport of [PHONE, DESK]) test(`el panel no se desborda a ${viewport.width} px`, async () => {
   const page = await open('admin', '#admin', viewport);
-  for (const task of ['', '/recetas', '/recetas/nueva', '/recetas/libro-kombucha', '/notas', '/notas/nueva', '/libro', '/revistas', '/ofertas', '/productos', '/trabajos', '/moderacion', '/personas', '/mensajes', '/equipo', '/historial']) { await go(page, `#admin${task}`); await page.waitForSelector('.panel h1'); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${task} se pasa ${extra} px`); }
+  for (const task of ['', '/nuevo', '/recetas', '/recetas/nueva', '/recetas/libro-kombucha', '/notas', '/notas/nueva', '/libro', '/revistas', '/ofertas', '/productos', '/trabajos', '/moderacion', '/personas', '/mensajes', '/equipo', '/historial']) { await go(page, `#admin${task}`); await page.waitForSelector('.panel h1'); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${task} se pasa ${extra} px`); }
   await close(page);
 });
 
@@ -191,6 +191,18 @@ test('la historia del proyecto y los créditos del libro están a la vista, en s
   await page.goto(page.url().replace('#inicio', '#conocer')); await page.getByRole('button', { name: '¿Desde cuándo?' }).click(); await page.getByText('Desde 2018. En 2026').waitFor();
   await page.goto(page.url().replace('#conocer', '#libro')); await page.locator('.personas li').first().waitFor();
   assert.deepEqual(await page.locator('.personas li div b').allInnerTexts(), ['Chef Pepe Salinas', 'Adolfo Mario Negrón Ojeda', 'Diana Cárdenas', 'Chef Checo']); assert.match(await page.locator('.personas li').first().innerText(), /Dirección general/); await close(page);
+});
+test('un administrador sube, ordena y quita fotos de «Lo Nuevo» desde el teléfono, y pasan solas en Inicio', async () => {
+  const page = await open('admin', '#inicio', PHONE); const slides = page.locator('#inicio-nuevo .lamina'); const rows = page.locator('[data-photos] li'); const before = await slides.count();
+  assert.equal(await page.locator('.pagina-secciones > :first-child').getAttribute('id'), 'inicio-nuevo'); assert.equal(await page.locator('#inicio-nuevo .cinta-fija').innerText(), 'Lo Nuevo');
+  await page.getByRole('link', { name: 'Cambiar fotos' }).tap(); await rows.first().waitFor(); assert.equal(await page.getByRole('button', { name: 'Publicar' }).isDisabled(), true);
+  await page.setInputFiles('.panel input[type=file]', ['mesa', 'repisa'].map((name) => join(ROOT, `assets/fotos/${name}.webp`))); await page.getByText('Falta publicarlas').waitFor(); assert.equal(await rows.count(), before + 2);
+  await rows.first().locator('[data-open-item]').tap(); await page.locator('.ed-dentro [data-key=title]').fill('Mole de temporada'); await page.locator('.ed-dentro [data-key=title]').blur();
+  await rows.first().locator('[data-handle]').press('ArrowDown'); await rows.nth(before + 1).locator('[data-delete-item]').tap(); assert.equal(await rows.count(), before + 1);
+  await go(page, '#cuenta'); await go(page, '#admin/nuevo'); assert.equal(await rows.count(), before + 1, 'salir sin publicar no pierde las fotos');
+  await page.getByRole('button', { name: 'Publicar' }).tap(); await toast(page, 'Publicado'); await slides.first().waitFor(); assert.equal(await slides.count(), before + 1); assert.match(await slides.nth(1).textContent(), /Mole de temporada/);
+  const active = () => page.locator('#inicio-nuevo .lamina.activa').getAttribute('data-item'); const first = await active(); await page.waitForFunction((id) => document.querySelector('#inicio-nuevo .activa').dataset.item !== id, first, { timeout: 9000 });
+  await close(page);
 });
 test('cada revista pasa sus notas sola, con la foto arriba y los dos botones debajo', async () => {
   const page = await open('visitante', '#medio', PHONE); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); const source = media.sources.find((item) => item.status === 'ok');

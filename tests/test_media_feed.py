@@ -70,6 +70,13 @@ class FeedTests(unittest.TestCase):
             result = feed.refresh_source(SOURCE, previous, NOW)
         self.assertEqual((result["status"], result["items"], result["lastOkAt"]), ("sin_respuesta", [NOTE], "2026-12-01T00:00:00Z"))
 
+    def test_saved_copies_are_offered_only_while_the_site_is_down(self):
+        source = {**SOURCE, "archive": {SOURCE["home"]: "https://web.archive.org/web/2026/" + SOURCE["home"]}}
+        with patch.object(feed, "fetch", side_effect=TimeoutError()):
+            self.assertEqual(feed.refresh_source(source, {"items": [NOTE]}, NOW)["archive"], source["archive"])
+        with patch.object(feed, "read_items", return_value=([NOTE], [])), patch.object(feed, "visit", return_value=(True, None)):
+            self.assertNotIn("archive", feed.refresh_source(source, {}, NOW))
+
     def test_bot_filter_is_not_an_outage(self):
         with patch.object(feed, "fetch", side_effect=urllib.error.HTTPError("https://example.com", 403, "no", {}, None)):
             self.assertEqual(feed.refresh_source(SOURCE, {"items": [NOTE]}, NOW)["status"], "ok")

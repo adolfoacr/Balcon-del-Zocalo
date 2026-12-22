@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: ['desborda', 'editor|secciones|sección|fotos|banner|página nueva', 'QR|oferta|receta|notas|foro|reseña|trabajo|revista|iPhone']
+        parte: ['desborda', 'editor|secciones|sección|fotos|banner|página nueva', 'QR|oferta|receta|notas|foro|reseña|trabajo|revista|iPhone|Visítanos|demostración|ejemplo']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

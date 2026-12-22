@@ -53,7 +53,7 @@ class FeedTests(unittest.TestCase):
     def test_front_page_without_feed(self):
         pages = {
             "https://example.com/gastronomia": b'<a href="/gastronomia/tips/como-guardar-pan-duro">x</a><a href="/gastronomia/tips">seccion</a><a href="/politica/una-nota-de-otra-seccion">x</a><a href="https://otro.com/gastronomia/a-b-c-d-e">x</a>',
-            "https://example.com/gastronomia/tips/como-guardar-pan-duro": b'<meta property="og:title" content="Pan duro"><meta property="og:image" content="https://example.com/pan.jpg"><meta property="article:published_time" content="2026-12-20T10:00:00Z">',
+            "https://example.com/gastronomia/tips/como-guardar-pan-duro": b'<meta property="og:title" content="Pan duro | Revista de prueba"><meta property="og:image" content="https://example.com/pan.jpg"><meta property="article:published_time" content="2026-12-20T10:00:00Z">',
         }
         def fetch(url):
             if url in pages:

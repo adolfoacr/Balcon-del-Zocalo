@@ -37,6 +37,12 @@ jobs:
         run: python3 scripts/refresh-media-news.py
       - name: Mostrar la copia que se publicaría
         run: cat data/media-news.json
+      - name: Comprobar que las fotos abren desde otra página
+        run: |
+          jq -r '.sources[] | .name as $revista | .items[] | select(.image != "") | [$revista, .image] | @tsv' data/media-news.json |
+            while IFS=$'\t' read -r revista foto; do
+              echo "$revista: $(curl -s -L -m 20 -o /dev/null -w '%{http_code} %{content_type}' "$foto") $foto"
+            done
       - uses: actions/upload-artifact@v4
         with:
           name: vista-previa-noticias-del-medio

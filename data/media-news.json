@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-21T16:00:00Z",
+ "updatedAt": "2026-12-22T15:12:15Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -64,31 +64,55 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-21T16:00:00Z",
+   "lastOkAt": "2026-12-22T15:12:15Z",
    "items": [
     {
-     "id": "external-0059ef59c7384cd1",
-     "title": "El capón, el ave que anuncia la Navidad",
-     "url": "https://www.7canibales.com/?post_type=post&p=100000224410",
-     "excerpt": "",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Capones-foto-El-correo..webp",
-     "publishedAt": ""
+     "id": "external-0789904107608b46",
+     "title": "Grant Achatz cerrará su restaurante NEXT al final de 2027",
+     "url": "https://www.7canibales.com/noticias/grant-achatz-cierre-next/",
+     "excerpt": "Grant Achatz (Alinea**, Chicago) y uno de los grandes nombres de la cocina creativa en el mundo, ha abierto las reservas de la temporada 2027 de su restaurante Next* (Chicago, EE UU, una estrella Michelin) anunciando que será la última. En la publicación que…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/GRAN-ACHATZ.webp",
+     "publishedAt": "2026-12-22T11:52:38Z"
     },
     {
-     "id": "external-53c552e65471a5f2",
+     "id": "external-406b90442c09b0c5",
+     "title": "Patrón oro",
+     "url": "https://www.7canibales.com/opinion/patron-oro/",
+     "excerpt": "La resaca de las estrellas Michelin ha reabierto estos días el debate sobre la pérdida de peso específico de la gastronomía vasca, que durante décadas fue el gran bastión de la alta cocina en nuestro país. Este año ha habido motivos para la celebración, con…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Los-ganadores-de-la-primera-estrella-Michelin-sobre-el-escenario-de-la-gala..webp",
+     "publishedAt": "2026-12-21T23:01:57Z"
+    },
+    {
+     "id": "external-d508ceb431ee11b5",
      "title": "De jóvenes promesas a grandes talentos",
-     "url": "https://www.7canibales.com/?post_type=post&p=100000224613",
-     "excerpt": "",
+     "url": "https://www.7canibales.com/noticias/jovenes-grandes-talentos-cocineros-revelacion/",
+     "excerpt": "Creado en 2003, el Premio Cocinero Revelación de Madrid Fusión Alimentos de España cumplirá en 2027 su 25ª edición, consolidándose como uno de los grandes aceleradores de trayectorias en la cocina española: un reconocimiento que pone el foco en restaurantes…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/MF-25-ANIV_7CANIBALES-HOME-02.webp",
-     "publishedAt": ""
+     "publishedAt": "2026-12-21T12:11:21Z"
     },
     {
-     "id": "external-d8ab18c7e3dfb360",
-     "title": "Siete cafeterías con obrador en Madrid que hacen amable el invierno",
-     "url": "https://www.7canibales.com/?post_type=post&p=100000224453",
-     "excerpt": "",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Sour-latte..webp",
-     "publishedAt": ""
+     "id": "external-158a1cb1e18ad3e3",
+     "title": "Los viñedos centenarios de Chile: un tesoro aún oculto",
+     "url": "https://www.7canibales.com/comer-y-beber/vinedos-centenarios-chile/",
+     "excerpt": "Cuando el joven francés Louis-Antoine Luyt preguntó cuál era el destino de las uvas de aquellos viejos viñedos que veía en el camino, irguiéndose como guerreros imponentes, se sintió aturdido por la respuesta: «No te interesarán, dan vinos corrientes». La…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Vinedos-de-Pais-centenario-en-Reserva-de-Calibroo-secano-del-Maule..webp",
+     "publishedAt": "2026-12-20T23:01:03Z"
+    },
+    {
+     "id": "external-353d097b1f3bac81",
+     "title": "Corea, Japón, Tenerife",
+     "url": "https://www.7canibales.com/opinion/corea-japon-tenerife/",
+     "excerpt": "Akira Back es un personaje con una curiosa historia detrás. Nacido en Seúl en 1974 como Sung Ook Back, su familia se trasladó a Estados Unidos cuando aún era un niño. Concretamente a Aspen, en Colorado, una de las estaciones de esquí más famosas del mundo.…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Akira-Back-Tenerife..webp",
+     "publishedAt": "2026-12-20T23:01:02Z"
+    },
+    {
+     "id": "external-97d145afcd0885d4",
+     "title": "Abecedario para sobrevivir en Navidades",
+     "url": "https://www.7canibales.com/opinion/abecedario-sobrevivir-navidades/",
+     "excerpt": "A · Abuela. La única persona con autoridad para llenarte el plato sucesivamente sin darte opción a protestar. Seguirá viva mientras su receta mítica se siga haciendo cada Navidad. B · Besugo. Todo el mundo lo añora, como a Nino Bravo. Zapatero tendría que…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/benjamin-lana.webp",
+     "publishedAt": "2026-12-19T23:01:23Z"
     }
    ]
   },
@@ -97,31 +121,55 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-21T16:00:00Z",
+   "lastOkAt": "2026-12-22T15:12:15Z",
    "items": [
     {
+     "id": "external-0ce74869e0bd56ec",
+     "title": "¿Qué comen 180 artistas del Cirque du Soleil al día? Entramos a Cubistro la cocina intinerante de ECHO en CDMX",
+     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/que-comen-artistas-cirque-du-soleil-echo-cocina-cdmx",
+     "excerpt": "Antes de que se levante el telón de ECHO en la Ciudad de México, un equipo encabezado por el chef Sebastián Leal monta en menos de 72 horas un restaurante móvil dentro de tres tráilers para servir 250",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/Cirque-du-solei-echo-mexico-scaled.jpg",
+     "publishedAt": "2026-12-21T18:00:52Z"
+    },
+    {
+     "id": "external-a33e2b24f99f2971",
+     "title": "¿5 o 6 de enero? Esta es la fecha correcta para partir la Rosca de Reyes 2027, su historia y qué implica encontrar el Niño Dios",
+     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/fecha-partir-rosca-reyes-2027",
+     "excerpt": "El Día de Reyes, que se le conoce en México a la fecha en que los Reyes Magos traen regalos a los niños a los hogares, da por finalizado el clásico Maratón Guadalupe-Reyes, que inicia el 12 de diciemb",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/partir-rosca-reyes-dia.webp",
+     "publishedAt": "2026-12-21T17:00:46Z"
+    },
+    {
+     "id": "external-7c65a9a48f99ba6d",
+     "title": "Dónde salir a cenar en Nochebuena y Navidad en CDMX: opciones ricas para todos los bolsillos",
+     "url": "https://grupoanimal.mx/gastronomia/donde-comer/salir-cenar-nochebuena-navidad-cdmx-opciones-menu-precios",
+     "excerpt": "Si este 24 de diciembre buscas un plan distinto y olvidarte de la cocina, te presentamos opciones de restaurantes en CDMX para cenar en Navidad y Nochebuena, clasificados según tu presupuesto. Así que",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/donde-cenar-cdmx-navidad.webp",
+     "publishedAt": "2026-12-21T12:00:55Z"
+    },
+    {
      "id": "external-ad7ffc829d9f1547",
-     "title": "¿Comerías camarón con todo y vena? Esto es lo que te puede pasar si no se la retiras",
+     "title": "¿Comerías camarón con todo y vena? Esto es lo que te puede pasar sino se la retiras",
      "url": "https://grupoanimal.mx/gastronomia/tips/camaron-vena-negra-riesgos-salud",
-     "excerpt": "",
-     "image": "",
-     "publishedAt": "2026-12-21T12:00:00Z"
+     "excerpt": "Muchas veces nos han dicho que es importante limpiar los camarones, retirar la vena negra pero ¿qué pasa si no lo hacemos? ¿estamos poniendo en riesgo nuestra salud? te cuento. Línea negra de los cama",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/retirar-linea-negra-camaron.webp",
+     "publishedAt": "2026-12-21T10:00:56Z"
     },
     {
      "id": "external-fea62cbfc71fb66f",
      "title": "Rosca de Reyes de Snoopy en CDMX: te contamos dónde comprar esta edición viral",
      "url": "https://grupoanimal.mx/gastronomia/donde-comer/rosca-reyes-snoopy-cdmx-comprar-edicion-viral",
-     "excerpt": "",
-     "image": "",
-     "publishedAt": "2026-12-19T12:00:00Z"
+     "excerpt": "La Rosca de Reyes es el pan dulce de temporada infaltable para la celebración del Día de Reyes Magos en México. Esta tradición se ha ido adaptando de su presentación más conocida, con costra de azúcar",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/rosca-de-reyes-snoopy.webp",
+     "publishedAt": "2026-12-19T12:00:30Z"
     },
     {
-     "id": "external-986ba6902752ecd4",
-     "title": "¿Cuánto cuesta el kilo de pierna de cerdo en México para Navidad 2026?",
-     "url": "https://grupoanimal.mx/gastronomia/tips/pierna-de-cerdo-precio-por-kilo-mexico",
-     "excerpt": "",
-     "image": "",
-     "publishedAt": "2026-12-18T12:00:00Z"
+     "id": "external-6193ddbb86d91373",
+     "title": "¡Con papitas de bolsa! Esta es la receta secreta del chef Ferran Adrià para hacer una tortilla española perfecta",
+     "url": "https://grupoanimal.mx/gastronomia/recetas/tortilla-espanola-papas-ferran-adria",
+     "excerpt": "Preparación: Batir los huevos en un bowl con un globo durante 1 minuto. Hacerlo con movimientos horizontales, no en círculos, para evitar que se aireen. Añadir las papas de bolsa a la mezcla hasta que",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/tortilla-patatas-ferran-adria.webp",
+     "publishedAt": "2026-12-18T16:00:02Z"
     }
    ]
   },
@@ -130,31 +178,55 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-21T16:00:00Z",
+   "lastOkAt": "2026-12-22T15:12:15Z",
    "items": [
     {
      "id": "external-6a629c5180b7ac12",
      "title": "Café Marne, el plan perfecto a cualquier hora",
      "url": "https://www.saborearte.com.mx/cafe-marne-el-plan-perfecto-a-cualquier-hora/",
-     "excerpt": "",
-     "image": "",
-     "publishedAt": "2026-12-21T12:00:00Z"
+     "excerpt": "Por Diego Martínez Desde una focaccia con carne curada y provolone, hasta una vitrina de pan recién horneado, es lo que Marne Panadería nos ofrece en su segunda sucursal, Café Marne, ubicada en la Roma. Con su propuesta gastronómica “Para todo el día”,…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/IMG_8424.jpg",
+     "publishedAt": "2026-12-21T15:00:00Z"
     },
     {
      "id": "external-f678cbb8d1d08c24",
      "title": "Casa Fernanda, 15 años de cocina y tradición en Tepoztlán",
      "url": "https://www.saborearte.com.mx/casa-fernanda-15-anos-de-cocina-y-tradicion-en-tepoztlan/",
-     "excerpt": "",
-     "image": "",
-     "publishedAt": "2026-12-20T12:00:00Z"
+     "excerpt": "El mole, las tortillas hechas a mano y un pastel de quinceañera fueron parte de la celebración de Casa Fernanda. Para festejar sus primeros 15 años, el hotel recuperó una de las costumbres gastronómicas de los barrios de Tepoztlán. La preparación de la comida…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Casa-Fernanda-07-682x1024.jpeg",
+     "publishedAt": "2026-12-20T21:02:56Z"
     },
     {
      "id": "external-6fd0b82670c6d8d1",
      "title": "Básicos de la cocina mexicana: Tejocote, el pequeño fruto del invierno",
      "url": "https://www.saborearte.com.mx/basicos-de-la-cocina-mexicana-tejocote-el-pequeno-fruto-del-invierno/",
-     "excerpt": "",
-     "image": "",
-     "publishedAt": "2026-12-20T12:00:00Z"
+     "excerpt": "“Con poquita fruta, por favor”, piden algunos al acercar la taza para que les sirvan un poco más de ponche. Hay otros que, con el cucharón en la mano, se toman su tiempo para pescar del fondo de la olla un trozo de caña, una ciruela pasa y un par de…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/11/Ponche-navideno-de-tejocote-guayaba-y-jamaica-Grande-1024x682.jpeg",
+     "publishedAt": "2026-12-20T18:04:50Z"
+    },
+    {
+     "id": "external-ce396e6d96ba2bb7",
+     "title": "La Baha, un pedazo del norte en San Miguel",
+     "url": "https://www.saborearte.com.mx/la-baha-un-pedazo-del-norte-en-san-miguel/",
+     "excerpt": "Por Diego Martínez La Baha llega como una propuesta de gastronomía a la leña, ubicada en la terraza del hotel Amatte en San Miguel de Allende que nos transporta a la cultura norteña a través de sus platillos y bebidas. El proyecto está liderado por el chef…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/IMG_8157.jpg",
+     "publishedAt": "2026-12-20T15:45:00Z"
+    },
+    {
+     "id": "external-e1bc9dfcd9ad50ab",
+     "title": "Cocina francesa contemporánea",
+     "url": "https://www.saborearte.com.mx/cocina-francesa-contemporanea/",
+     "excerpt": "Por Ayumi Blanco Entras a un restaurante francés, te sientas, te reciben, te traen la carta. Pides un plato que te llama la atención y minutos después, llega a la mesa. Todo parece sencillo, casi natural. Pero detrás de ese plato hay una cocina que lleva…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Tecnica-hojaldre.jpg",
+     "publishedAt": "2026-12-19T15:00:00Z"
+    },
+    {
+     "id": "external-8467f249b66611d1",
+     "title": "Navidad «a la Carlos Bracho»",
+     "url": "https://www.saborearte.com.mx/navidad-al-estilo-de-carlos-bracho-2/",
+     "excerpt": "Se acerca la noche, ya está por llegar a los hogares. Fue un año de espera, un año cuyo transcurso se hizo largo. Días, semanas, meses, duros, difíciles de soportar. Y ante esa realidad, más vale olvidar los ataques a la dignidad, a la libertad, a la paz. Y…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/navidad-5-1024x682.jpg",
+     "publishedAt": "2026-12-18T16:29:28Z"
     }
    ]
   },
@@ -163,31 +235,55 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-21T16:00:00Z",
+   "lastOkAt": "2026-12-22T15:12:15Z",
    "items": [
     {
-     "id": "external-2c22fab8ea88ed95",
-     "title": "8 ingredientes de invierno que vale la pena buscar en el mercado",
-     "url": "https://foodandtravel.mx/sabores/8-ingredientes-de-invierno-que-vale-la-pena-buscar-en-el-mercado/",
-     "excerpt": "",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/11/ingredientes_inviernodestacada-1024x576.jpg",
-     "publishedAt": ""
+     "id": "external-f663c64090d035e0",
+     "title": "Qué hacer en CDMX: los mejores planes y eventos de esta semana",
+     "url": "https://foodandtravel.mx/viajes/que-hacer-en-cdmx-los-mejores-planes-y-eventos-de-esta-semana/",
+     "excerpt": "¿Buscas actividades en CDMX del 22 al 31 de diciembre? Te traemos un listado de planes que van de la música, el teatro, una rodada en bici al amanecer y hasta el taller para visualizar tu 2027.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/agenda_22_31_diciembre_destacada.jpg",
+     "publishedAt": "2026-12-22T12:38:57Z"
     },
     {
-     "id": "external-ccf4795294b0110d",
-     "title": "¿Año Nuevo en CDMX? Celebra el inicio de 2027 en estos restaurantes",
-     "url": "https://foodandtravel.mx/sabores/ano-nuevo-en-cdmx-celebra-el-inicio-de-2027-en-estos-restaurantes/",
-     "excerpt": "",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/fiestas_fin_ano_Presidente_intercontinental_destacada-1024x576.jpg",
-     "publishedAt": ""
+     "id": "external-ef122a5fb88ac764",
+     "title": "Comparte sin límites con todas las novedades de Galaxy",
+     "url": "https://foodandtravel.mx/wishlist/comparte-sin-limites-con-todas-las-novedades-de-galaxy/",
+     "excerpt": "Ya no tienes pretextos para no compartir lo que más te inspira con las nuevas funcionalidades de Samsung Galaxy. Conócelas y transfiere archivos y documentos sin importar el fabricante de tu celular.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Samsung-Galaxy-Aplicaciones-Compartir-Dest.jpg",
+     "publishedAt": "2026-12-22T12:36:33Z"
     },
     {
-     "id": "external-447a168b04098c36",
-     "title": "Beaujolais Nouveau: la tradición francesa que celebra al vino joven",
-     "url": "https://foodandtravel.mx/sabores/beaujolais-nouveau-la-tradicion-francesa-que-celebra-al-vino-joven/",
-     "excerpt": "",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/11/Beaujolais_Nouvea_destacada-330x220.jpg",
-     "publishedAt": ""
+     "id": "external-5d31b91f0e761c1b",
+     "title": "¡Postres navideños en CDMX! Prueba estas deliciosas propuestas de temporada",
+     "url": "https://foodandtravel.mx/sabores/postres-navidenos-en-cdmx-prueba-estas-deliciosas-propuestas-de-temporada/",
+     "excerpt": "La temporada navideña trae consigo una variedad de sabores para disfrutar y compartir. Descubre postres, panes, panettones y otras creaciones especiales que encontrarás esta Navidad.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/postres_navidenos_destacada.jpg",
+     "publishedAt": "2026-12-22T06:21:49Z"
+    },
+    {
+     "id": "external-67c4362cc1531f91",
+     "title": "Así es Carnivore, el nuevo restaurante de Live Aqua Monterrey",
+     "url": "https://foodandtravel.mx/uncategorized/asi-es-carnivore-el-nuevo-restaurante-de-live-aqua-monterrey/",
+     "excerpt": "¿Qué tienen en común la tradición parrillera de Monterrey y una histórica casa carnicera de Brooklyn? Carnivore, el nuevo restaurante de Live Aqua Monterrey, reúne ambas influencias en un concepto donde la carne es protagonista.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Carnivore_LA_Monterrey_destacada.jpg",
+     "publishedAt": "2026-12-21T23:37:40Z"
+    },
+    {
+     "id": "external-1efa7e87540e77f0",
+     "title": "Capitales Europeas de la Cultura 2027: conoce las ciudades elegidas",
+     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/capitales-europeas-de-la-cultura-2027-conoce-las-ciudades-elegidas/",
+     "excerpt": "Las Capitales Europeas de la Cultura 2027 celebran la diversidad artística y el patrimonio del continente. Conoce su historia y las ciudades que protagonizarán esta edición.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Capitales_Europeas_Cultura_2027_destacada.jpg",
+     "publishedAt": "2026-12-21T23:02:48Z"
+    },
+    {
+     "id": "external-5b5c55a7e065ce33",
+     "title": "Un brindis con sabor a México: descubre los destilados de The Lost Explorer",
+     "url": "https://foodandtravel.mx/sabores/un-brindis-con-sabor-a-mexico-conoce-los-destilados-de-the-lost-explorer/",
+     "excerpt": "Conoce The Lost Explorer, sus tequilas y mezcales mexicanos para darle un toque especial a tus brindis de Año Nuevo.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/mezcal_Lost_Explorer_destacada.jpg",
+     "publishedAt": "2026-12-21T22:52:41Z"
     }
    ]
   },
@@ -196,31 +292,55 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-21T16:00:00Z",
+   "lastOkAt": "2026-12-22T15:12:15Z",
    "items": [
     {
      "id": "external-b1ca005a6975ad70",
      "title": "Atún a la vizcaína, una alternativa mexicana para la cena de Navidad",
      "url": "https://vatelmagazine.com/atun-a-la-vizcaina-una-alternativa-mexicana-para-la-cena-de-navidad/",
-     "excerpt": "",
-     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/atun-a-la-vizcaina-con-guarniciones-frescas.jpg",
-     "publishedAt": "2026-12-21T12:00:00Z"
+     "excerpt": "El bacalao a la vizcaína es uno de los platillos más representativos de las celebraciones decembrinas en México. Sin embargo, existen especies que se capturan en aguas nacionales, como el […] El cargo Atún a la vizcaína, una alternativa mexicana para la cena…",
+     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/ingredientes-para-atun-a-la-vizcaina-1024x683.jpg",
+     "publishedAt": "2026-12-21T17:56:53Z"
     },
     {
      "id": "external-c2f32ce4aa8f161f",
      "title": "Colmillo, el sabor de la cocina regia en CDMX",
      "url": "https://vatelmagazine.com/colmillo-el-sabor-de-la-cocina-regia-en-cdmx/",
-     "excerpt": "",
-     "image": "",
-     "publishedAt": "2026-12-18T12:00:00Z"
+     "excerpt": "Si de algo saben los regiomontanos en materia gastronómica es de preparar y disfrutar un buen corte de carne, y Colmillo es muestra de ello. Fundado en Monterrey, este restaurante […] El cargo Colmillo, el sabor de la cocina regia en CDMX apareció primero en…",
+     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/colmillo-carne-683x1024.jpeg",
+     "publishedAt": "2026-12-18T18:05:08Z"
     },
     {
      "id": "external-6fa31075bb0a4c87",
      "title": "Tres cócteles fáciles para festejar en esta temporada",
      "url": "https://vatelmagazine.com/tres-cocteles-faciles-para-festejar-en-esta-temporada/",
-     "excerpt": "",
-     "image": "",
-     "publishedAt": "2026-12-11T12:00:00Z"
+     "excerpt": "La navidad ya está a la vuelta de la esquina y seguro estás organizando cómo celebrar. Bueno, te compartimos tres cócteles muy fáciles de preparar en casa, con un atractivo […] El cargo Tres cócteles fáciles para festejar en esta temporada apareció primero en…",
+     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/coctel-rojo-festivo-con-lima-936x1024.jpg",
+     "publishedAt": "2026-12-11T14:50:21Z"
+    },
+    {
+     "id": "external-1a41139895524a20",
+     "title": "Benito Molina regresa a la TV con Pesadilla en la Cocina",
+     "url": "https://vatelmagazine.com/benito-molina-regresa-a-la-tv-con-pesadilla-en-la-cocina/",
+     "excerpt": "El chef retoma el formato británico de Kitchen Nightmares con Gordon Ramsay para acompañar a 13 restaurantes de la Ciudad de México. Durante la presentación a medios visitamos tres de […] El cargo Benito Molina regresa a la TV con Pesadilla en la Cocina…",
+     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/benito-15.jpg",
+     "publishedAt": "2026-12-10T05:18:04Z"
+    },
+    {
+     "id": "external-d614dc378fe9714a",
+     "title": "Chef Summit 2026: seis recetas con arroz, del meloso de pato al tiramisú de café de olla",
+     "url": "https://vatelmagazine.com/chef-summit-2026-seis-recetas-con-arroz-del-meloso-de-pato-al-tiramisu-de-cafe-de-olla/",
+     "excerpt": "¿Qué se puede cocinar con arroz? En la cuarta edición del Chef Summit, que USA Rice y el chef Aquiles Chávez realizaron en Pachuca, Hidalgo, la respuesta tomó seis formas […] El cargo Chef Summit 2026: seis recetas con arroz, del meloso de pato al tiramisú de…",
+     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/aquiles-3-1-1024x886.jpg",
+     "publishedAt": "2026-12-09T19:28:16Z"
+    },
+    {
+     "id": "external-a13fe3304e1092dd",
+     "title": "El arroz y su versatilidad, protagonistas del Chef Summit 2026 en Pachuca, Hidalgo",
+     "url": "https://vatelmagazine.com/el-arroz-y-su-versatilidad-protagonistas-del-chef-summit-2026-en-pachuca-hidalgo/",
+     "excerpt": "Por cuarta ocasión, USA Rice y el chef Aquiles Chávez, junto con el equipo culinario del restaurante Sotero, organizaron esta jornada de intercambio gastronómico, en las instalaciones de Anfora, en […] El cargo El arroz y su versatilidad, protagonistas del…",
+     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/mikel-alonso.jpg",
+     "publishedAt": "2026-12-09T18:18:36Z"
     }
    ]
   }

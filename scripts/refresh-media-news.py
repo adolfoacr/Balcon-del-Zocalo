@@ -231,9 +231,14 @@ def photo_of(page, url):
     return next((photo for value in (*shared, *uploaded) if (photo := https_url(value, url))), "")
 
 
+def without_site_name(title):
+    """«Título | Nombre del sitio» sin el nombre, que la app ya muestra aparte."""
+    return re.sub(r"\s+\|\s+[^|]{2,40}$", "", title)
+
+
 def parse_article(url):
     page = read_page(url)[0]
-    return item(page.meta.get("og:title", ""), url, page.meta.get("og:description", ""), photo_of(page, url), page.meta.get("article:published_time", ""))
+    return item(without_site_name(page.meta.get("og:title", "")), url, page.meta.get("og:description", ""), photo_of(page, url), page.meta.get("article:published_time", ""))
 
 
 def read_front_page(home):

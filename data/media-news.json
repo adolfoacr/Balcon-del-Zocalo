@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-22T15:12:15Z",
+ "updatedAt": "2026-12-22T18:27:01Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -64,8 +64,16 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T15:12:15Z",
+   "lastOkAt": "2026-12-22T18:27:01Z",
    "items": [
+    {
+     "id": "external-4c1b670005e232de",
+     "title": "Los grandes líderes de la cocina mundial son convocados en el planeta MF25A para combatir las amenazas de la gastronomía",
+     "url": "https://www.7canibales.com/noticias/grandes-lideres-cocina-mundial-madrid-fusion-2027/",
+     "excerpt": "La gastronomía necesita nuevas revoluciones. Y Madrid Fusión quiere reunir a quienes están dispuestos a protagonizarlas. Con esta premisa arranca el vídeo promocional de Madrid Fusión 2027, que se celebrará del 1 al 3 de febrero en IFEMA, una pieza…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/auditorio-madrid-fusion.webp",
+     "publishedAt": "2026-12-22T16:00:34Z"
+    },
     {
      "id": "external-0789904107608b46",
      "title": "Grant Achatz cerrará su restaurante NEXT al final de 2027",
@@ -105,14 +113,6 @@
      "excerpt": "Akira Back es un personaje con una curiosa historia detrás. Nacido en Seúl en 1974 como Sung Ook Back, su familia se trasladó a Estados Unidos cuando aún era un niño. Concretamente a Aspen, en Colorado, una de las estaciones de esquí más famosas del mundo.…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Akira-Back-Tenerife..webp",
      "publishedAt": "2026-12-20T23:01:02Z"
-    },
-    {
-     "id": "external-97d145afcd0885d4",
-     "title": "Abecedario para sobrevivir en Navidades",
-     "url": "https://www.7canibales.com/opinion/abecedario-sobrevivir-navidades/",
-     "excerpt": "A · Abuela. La única persona con autoridad para llenarte el plato sucesivamente sin darte opción a protestar. Seguirá viva mientras su receta mítica se siga haciendo cada Navidad. B · Besugo. Todo el mundo lo añora, como a Nino Bravo. Zapatero tendría que…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/benjamin-lana.webp",
-     "publishedAt": "2026-12-19T23:01:23Z"
     }
    ]
   },
@@ -121,8 +121,24 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-22T15:12:15Z",
+   "lastOkAt": "2026-12-22T18:27:01Z",
    "items": [
+    {
+     "id": "external-2071874a1da790f9",
+     "title": "Prepara este delicioso caldo de camarón, la sopa que acompaña las cenas de Año Nuevo",
+     "url": "https://grupoanimal.mx/gastronomia/recetas/caldo-camaron-seco-ano-nuevo",
+     "excerpt": "El secreto de marisquería para preparar un caldo de camarón reconfortante y lleno de sabor/ Foto: Shutterstock Preparación En una sartén agrega los chiles y deja que se asen por unos minutos, cuando e",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/receta-caldo-camaron.webp",
+     "publishedAt": "2026-12-22T12:00:59Z"
+    },
+    {
+     "id": "external-b21a28dc8d9387a9",
+     "title": "Los cocineros coinciden: una buena crema de cilantro lleva estos tres ingredientes para una textura más cremosa",
+     "url": "https://grupoanimal.mx/gastronomia/recetas/crema-cilantro-receta-consejos-cocinero",
+     "excerpt": "Cuando bajan las temperaturas, pocas cosas resultan tan reconfortantes como sentarse a la mesa y disfrutar de un plato caliente de crema. Su textura suave y el vapor que desprende hacen toda la experi",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/crema-cilantro-receta.webp",
+     "publishedAt": "2026-12-22T10:00:20Z"
+    },
     {
      "id": "external-0ce74869e0bd56ec",
      "title": "¿Qué comen 180 artistas del Cirque du Soleil al día? Entramos a Cubistro la cocina intinerante de ECHO en CDMX",
@@ -154,22 +170,6 @@
      "excerpt": "Muchas veces nos han dicho que es importante limpiar los camarones, retirar la vena negra pero ¿qué pasa si no lo hacemos? ¿estamos poniendo en riesgo nuestra salud? te cuento. Línea negra de los cama",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/retirar-linea-negra-camaron.webp",
      "publishedAt": "2026-12-21T10:00:56Z"
-    },
-    {
-     "id": "external-fea62cbfc71fb66f",
-     "title": "Rosca de Reyes de Snoopy en CDMX: te contamos dónde comprar esta edición viral",
-     "url": "https://grupoanimal.mx/gastronomia/donde-comer/rosca-reyes-snoopy-cdmx-comprar-edicion-viral",
-     "excerpt": "La Rosca de Reyes es el pan dulce de temporada infaltable para la celebración del Día de Reyes Magos en México. Esta tradición se ha ido adaptando de su presentación más conocida, con costra de azúcar",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/rosca-de-reyes-snoopy.webp",
-     "publishedAt": "2026-12-19T12:00:30Z"
-    },
-    {
-     "id": "external-6193ddbb86d91373",
-     "title": "¡Con papitas de bolsa! Esta es la receta secreta del chef Ferran Adrià para hacer una tortilla española perfecta",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/tortilla-espanola-papas-ferran-adria",
-     "excerpt": "Preparación: Batir los huevos en un bowl con un globo durante 1 minuto. Hacerlo con movimientos horizontales, no en círculos, para evitar que se aireen. Añadir las papas de bolsa a la mezcla hasta que",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/tortilla-patatas-ferran-adria.webp",
-     "publishedAt": "2026-12-18T16:00:02Z"
     }
    ]
   },
@@ -178,8 +178,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T15:12:15Z",
+   "lastOkAt": "2026-12-22T18:27:01Z",
    "items": [
+    {
+     "id": "external-427e186930413982",
+     "title": "Navidad bajo el sol",
+     "url": "https://www.saborearte.com.mx/navidad-bajo-el-sol/",
+     "excerpt": "Cuando pensamos en la Navidad, es común imaginar árboles decorados, luces de colores, ponche caliente y grandes cenas familiares. También es frecuente asociarla con el frío, aunque en buena parte de México las temperaturas de diciembre permiten celebrar las…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/55132499690_e7f8abdedc_k.jpg",
+     "publishedAt": "2026-12-22T17:16:21Z"
+    },
     {
      "id": "external-6a629c5180b7ac12",
      "title": "Café Marne, el plan perfecto a cualquier hora",
@@ -219,14 +227,6 @@
      "excerpt": "Por Ayumi Blanco Entras a un restaurante francés, te sientas, te reciben, te traen la carta. Pides un plato que te llama la atención y minutos después, llega a la mesa. Todo parece sencillo, casi natural. Pero detrás de ese plato hay una cocina que lleva…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Tecnica-hojaldre.jpg",
      "publishedAt": "2026-12-19T15:00:00Z"
-    },
-    {
-     "id": "external-8467f249b66611d1",
-     "title": "Navidad «a la Carlos Bracho»",
-     "url": "https://www.saborearte.com.mx/navidad-al-estilo-de-carlos-bracho-2/",
-     "excerpt": "Se acerca la noche, ya está por llegar a los hogares. Fue un año de espera, un año cuyo transcurso se hizo largo. Días, semanas, meses, duros, difíciles de soportar. Y ante esa realidad, más vale olvidar los ataques a la dignidad, a la libertad, a la paz. Y…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/navidad-5-1024x682.jpg",
-     "publishedAt": "2026-12-18T16:29:28Z"
     }
    ]
   },
@@ -235,8 +235,24 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T15:12:15Z",
+   "lastOkAt": "2026-12-22T18:27:01Z",
    "items": [
+    {
+     "id": "external-94dace960faa783d",
+     "title": "De la cocina mexicana contemporánea al espíritu de las cantinas: un recorrido por Salamanca 85",
+     "url": "https://foodandtravel.mx/uncategorized/de-la-cocina-mexicana-contemporanea-al-espiritu-de-las-cantinas-un-recorrido-por-salamanca-85/",
+     "excerpt": "Una casona porfiriana, seis formas de disfrutar la gastronomía y una nueva cocina al fuego que trae los sabores del norte a la colonia Roma.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Salamanca_85_destacada.jpg",
+     "publishedAt": "2026-12-22T18:05:20Z"
+    },
+    {
+     "id": "external-f61b3fec5c74f724",
+     "title": "6 lugares imperdibles para tu primer viaje a Houston",
+     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/6-lugares-imperdibles-para-tu-primer-viaje-a-houston/",
+     "excerpt": "Descubre 6 lugares imperdibles para tu primer viaje a Houston: arte, cultura, espectáculos, deporte y gastronomía en una ciudad texana llena de experiencias por explorar.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Houston_primera_vez_destacada.jpg",
+     "publishedAt": "2026-12-22T17:38:29Z"
+    },
     {
      "id": "external-f663c64090d035e0",
      "title": "Qué hacer en CDMX: los mejores planes y eventos de esta semana",
@@ -268,22 +284,6 @@
      "excerpt": "¿Qué tienen en común la tradición parrillera de Monterrey y una histórica casa carnicera de Brooklyn? Carnivore, el nuevo restaurante de Live Aqua Monterrey, reúne ambas influencias en un concepto donde la carne es protagonista.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Carnivore_LA_Monterrey_destacada.jpg",
      "publishedAt": "2026-12-21T23:37:40Z"
-    },
-    {
-     "id": "external-1efa7e87540e77f0",
-     "title": "Capitales Europeas de la Cultura 2027: conoce las ciudades elegidas",
-     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/capitales-europeas-de-la-cultura-2027-conoce-las-ciudades-elegidas/",
-     "excerpt": "Las Capitales Europeas de la Cultura 2027 celebran la diversidad artística y el patrimonio del continente. Conoce su historia y las ciudades que protagonizarán esta edición.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Capitales_Europeas_Cultura_2027_destacada.jpg",
-     "publishedAt": "2026-12-21T23:02:48Z"
-    },
-    {
-     "id": "external-5b5c55a7e065ce33",
-     "title": "Un brindis con sabor a México: descubre los destilados de The Lost Explorer",
-     "url": "https://foodandtravel.mx/sabores/un-brindis-con-sabor-a-mexico-conoce-los-destilados-de-the-lost-explorer/",
-     "excerpt": "Conoce The Lost Explorer, sus tequilas y mezcales mexicanos para darle un toque especial a tus brindis de Año Nuevo.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/mezcal_Lost_Explorer_destacada.jpg",
-     "publishedAt": "2026-12-21T22:52:41Z"
     }
    ]
   },
@@ -292,7 +292,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T15:12:15Z",
+   "lastOkAt": "2026-12-22T18:27:01Z",
    "items": [
     {
      "id": "external-b1ca005a6975ad70",

@@ -15,6 +15,7 @@ import { contactPage, rulesPage, privacyPage, termsPage } from './views/info.js'
 import { emptyState } from './views/live.js';
 import { PEOPLE } from './services/demo.js';
 import { drawPhoneBar, markCurrent } from './phone-bar.js';
+import { keepUpdated } from './updates.js';
 
 const LEGACY_ROUTES = { noticias: 'inicio', novedades: 'medio', comparte: 'comunidad', 'section-fbc97490-7ba': 'visitanos', recuperar: 'cuenta/recuperar', 'nueva-clave': 'cuenta/nueva-clave' };
 const modules = { recetario: mountRecipeBook, libro: mountBook, comunidad: mountCommunity };
@@ -105,4 +106,4 @@ const start = async () => {
   await session; await loadAccount(); if (config.features.apple) startAppStore();
   if (service.user || service.issue) { drawFrame(); if (service.notice || service.issue || service.isAdmin || state.account?.subscribed || ['cuenta', 'admin', 'comunidad', 'inicio'].includes(routeParts().page)) drawPage({ keepScroll: true }); }
 };
-start();
+start(); keepUpdated();

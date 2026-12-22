@@ -58,7 +58,9 @@ export const openDialog = (content, { className = '', onOpen } = {}) => new Prom
   const dialog = element(html`<dialog class="ventana ${className}"><button class="ventana-cerrar" type="button" data-close aria-label="Cerrar">✕</button><div class="ventana-cuerpo">${content}</div></dialog>`);
   let result;
   const close = (value) => { result = value; dialog.close(); };
-  dialog.addEventListener('click', (event) => { if (event.target === dialog || event.target.closest('[data-close]')) close(); });
+  // Cierra al tocar fuera, pero no si el gesto empezó dentro (seleccionar texto, arrastrar una foto).
+  let pressedOutside = false; dialog.addEventListener('pointerdown', (event) => { pressedOutside = event.target === dialog; });
+  dialog.addEventListener('click', (event) => { if ((event.target === dialog && pressedOutside) || event.target.closest('[data-close]')) close(); });
   dialog.addEventListener('close', () => { dialog.remove(); resolve(result); });
   document.body.append(dialog);
   dialog.showModal();

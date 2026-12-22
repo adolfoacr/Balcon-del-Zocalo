@@ -43,7 +43,7 @@ export const openContentMenu = async (kind, item, afterChange) => {
   if (action === 'block') {
     if (!await requireAccount('Necesitas una cuenta para bloquear a alguien.')) return;
     if (!await confirmDialog(`¿Bloquear a ${item.author_name}?`, 'Dejarás de ver todo lo que publique. Puedes deshacerlo en Mi cuenta.', 'Bloquear')) return;
-    await withBusy(null, async () => { await service.rpc('block_author', { p_kind: kind, p_id: item.id }); toast('Ya no verás sus publicaciones'); afterChange(); });
+    await withBusy(null, async () => { await service.rpc('block_author', { p_kind: kind, p_id: item.id }); toast('Ya no verás sus publicaciones'); afterChange(action); });
     return;
   }
   if (action === 'delete' && !await confirmDialog('¿Borrar esta publicación?', kind === 'topic' ? 'También se borran sus respuestas. No se puede recuperar.' : 'No se puede recuperar.', 'Borrar')) return;

@@ -1,0 +1,174 @@
+// Recorridos completos en un navegador real, con la demostración (no toca la base).
+// Correr: node --test tests/navegador.test.mjs   Requiere Playwright con Chromium.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const PHONE = { width: 390, height: 844 }; const DESK = { width: 1360, height: 860 };
+const PIXEL = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR4nGP4z8AARwzEcQCukw/x0F8jngAAAABJRU5ErkJggg==', 'base64') };
+let server; let browser; let base;
+
+before(async () => {
+  server = createServer(async (request, response) => { try { const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)); const file = join(ROOT, path === '/' ? 'index.html' : path); const body = await readFile(file); response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }); response.end(body); } catch { response.writeHead(404); response.end(); } });
+  await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); }); base = `http://127.0.0.1:${server.address().port}/index.html?demo=1`; browser = await chromium.launch();
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+// Abre la demostración como `person` y falla si la página lanza un error de programación.
+const open = async (person = 'visitante', hash = '#inicio', viewport = DESK) => {
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce', hasTouch: viewport === PHONE, acceptDownloads: true }); const page = await context.newPage(); page.errors = []; await context.route(/^https:/, (route) => route.abort()); // las fotos de las revistas no se piden en las pruebas
+  page.on('pageerror', (error) => page.errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error' && !/Failed to load|ERR_|net::/.test(message.text())) page.errors.push(message.text()); });
+  page.setDefaultTimeout(6000); await page.goto(base); await ready(page);
+  if (person !== 'visitante') await become(page, person);
+  await go(page, hash); return page;
+};
+const ready = (page) => page.waitForSelector('body:not(.cargando) #contenido > *');
+const become = async (page, person) => { await page.evaluate(async (who) => { (await import('/app/store.js')).service.become(who); }, person); await page.reload(); await ready(page); await page.waitForTimeout(150); };
+const go = async (page, hash) => { await page.evaluate((next) => { location.hash = next; }, hash); await page.waitForTimeout(250); };
+const close = async (page) => { assert.deepEqual(page.errors, []); await page.context().close(); };
+const toast = (page, text) => page.getByText(text).first().waitFor();
+const edit = async (page) => { await page.evaluate(() => dispatchEvent(new Event('editar'))); await page.waitForSelector('.ed-superior'); await page.waitForSelector('.ed-barra', { state: 'attached' }); };
+const act = async (page, section, name) => { await page.locator(`#${section}`).scrollIntoViewIfNeeded(); await page.locator(`#${section}`).hover({ position: { x: 200, y: 60 } }); await page.locator(`#${section} .ed-barra [data-act=${name}]`).click(); };
+const order = (page) => page.$$eval('[data-section]', (nodes) => nodes.map((node) => node.dataset.section));
+const site = (page) => page.evaluate(async () => structuredClone((await import('/app/store.js')).state.site));
+
+const ROUTES = ['#inicio', '#conocer', '#recetario', '#recetario/libro-kombucha', '#libro', '#comunidad', '#comunidad/foro', '#comunidad/foro/t-1', '#comunidad/comparte', '#medio', '#visitanos', '#planes', '#canjear', '#cuenta', '#cuenta/crear', '#contacto', '#normas', '#privacidad', '#terminos'];
+for (const [name, viewport] of [['teléfono', PHONE], ['teléfono chico', { width: 340, height: 640 }], ['tableta', { width: 820, height: 1100 }], ['computadora', DESK]]) test(`ninguna pantalla se desborda en ${name}`, async () => {
+  const page = await open('visitante', '#inicio', viewport);
+  for (const route of ROUTES) { await go(page, route); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${route} se pasa ${extra} px`); }
+  await close(page);
+});
+for (const viewport of [PHONE, DESK]) test(`el panel no se desborda a ${viewport.width} px`, async () => {
+  const page = await open('admin', '#admin', viewport);
+  for (const task of ['', '/recetas', '/recetas/nueva', '/recetas/libro-kombucha', '/notas', '/notas/nueva', '/libro', '/revistas', '/ofertas', '/productos', '/trabajos', '/moderacion', '/personas', '/mensajes', '/equipo', '/historial']) { await go(page, `#admin${task}`); await page.waitForSelector('.panel h1'); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${task} se pasa ${extra} px`); }
+  await close(page);
+});
+
+// ───── Editor ─────
+test('el editor cambia textos sobre la página, deshace, rehace y publica', async () => {
+  const page = await open('admin'); await edit(page); const title = page.locator('#inicio-nuevo [data-edit=title]').first(); const original = await title.innerText();
+  await title.click(); await page.keyboard.press('Control+A'); await page.keyboard.type('Vinagre de piña'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
+  await page.click('[data-do=undo]'); await page.waitForTimeout(100); assert.equal(await title.innerText(), original);
+  await page.click('[data-do=redo]'); await page.waitForTimeout(100); assert.equal(await title.innerText(), 'Vinagre de piña');
+  await page.click('[data-do=publish]'); await page.locator('dialog .boton.dorado').click(); await toast(page, 'Publicado.'); await page.click('[data-do=exit]'); await become(page, 'visitante');
+  await page.getByText('Vinagre de piña').first().waitFor(); await close(page);
+});
+test('las secciones se agregan, duplican, ocultan, mueven, arrastran y eliminan', async () => {
+  const page = await open('admin'); await edit(page); const start = await order(page);
+  await act(page, start[1], 'down'); let now = await order(page); assert.deepEqual([now[1], now[2]], [start[2], start[1]]);
+  await act(page, start[1], 'up'); assert.deepEqual(await order(page), start);
+  await act(page, start[1], 'copy'); now = await order(page); assert.equal(now.length, start.length + 1); const copy = now[2]; assert.ok(!start.includes(copy));
+  await act(page, copy, 'hide'); assert.equal((await site(page)).pages.inicio.find((item) => item.id === copy).hidden, true);
+  await act(page, copy, 'delete'); assert.deepEqual(await order(page), start);
+  const handle = page.locator(`#${start[1]} .ed-barra [data-handle]`); await page.locator(`#${start[1]}`).scrollIntoViewIfNeeded(); await page.locator(`#${start[1]}`).hover({ position: { x: 200, y: 60 } });
+  const box = await handle.boundingBox(); await page.mouse.move(box.x + 8, box.y + 8); await page.mouse.down(); await page.waitForTimeout(150); const target = await page.locator(`#${start[3]}`).boundingBox(); await page.mouse.move(box.x + 20, target.y + target.height - 4, { steps: 12 }); await page.waitForTimeout(400); await page.mouse.up(); await page.waitForTimeout(300);
+  now = await order(page); assert.ok(now.indexOf(start[1]) > 1, 'arrastrar la mueve hacia abajo'); assert.deepEqual([...now].sort(), [...start].sort());
+  await close(page);
+});
+test('todos los tipos de sección se pueden crear y editar sin errores', async () => {
+  const page = await open('admin'); await edit(page); const first = (await order(page))[0];
+  await act(page, first, 'edit'); await page.click('[data-do=close-panel]');
+  await page.locator(`#${first} > .ed-insertar`).click(); const types = await page.$$eval('[data-type]', (nodes) => nodes.map((node) => node.dataset.type)); await page.keyboard.press('Escape'); assert.ok(types.length >= 8);
+  for (const type of types) {
+    const before = await order(page); await page.locator(`#${first} > .ed-insertar`).click(); await page.click(`dialog [data-type=${type}]`); await page.waitForSelector('.ed-panel:not([hidden])');
+    const created = (await order(page)).find((id) => !before.includes(id)); assert.ok(created, type); const panel = page.locator('.ed-panel-cuerpo');
+    for (const button of await panel.locator('[data-choice]').all()) { const { choice, value } = await button.evaluate((node) => ({ ...node.dataset })).catch(() => ({})); if (choice) await panel.locator(`[data-choice="${choice}"][data-value='${value}']`).first().click().catch(() => null); }
+    const add = panel.locator('[data-add-item]').first(); if (await add.count()) { await add.click(); await page.waitForTimeout(60); await panel.locator('.ed-dentro:not([hidden])').waitFor(); }
+    await page.waitForTimeout(80); assert.ok(await page.locator(`#${created}`).count(), `${type} sigue en la página`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${type} se desborda`);
+    await page.click('[data-do=close-panel]'); await act(page, created, 'delete');
+  }
+  await close(page);
+});
+test('las fotos se suben, encuadran y ajustan, y cancelar las deja como estaban', async () => {
+  const page = await open('admin'); await edit(page); const image = async () => (await site(page)).pages.inicio.find((item) => item.id === 'inicio-nuevo').slides[0].image; const original = await image();
+  const photoButton = page.locator('#inicio-nuevo [data-act=photo]').first();
+  await photoButton.click(); const frame = await page.locator('.encuadre-marco').boundingBox(); await page.waitForTimeout(200);
+  await page.fill('dialog input[type=range]', '1.5'); await page.mouse.move(frame.x + 200, frame.y + 150); await page.mouse.down(); await page.mouse.move(frame.x + 120, frame.y + 100, { steps: 6 }); await page.mouse.up();
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150); let now = await image(); assert.deepEqual([now.src, now.x, now.y, now.zoom ?? 1], [original.src, original.x, original.y, original.zoom ?? 1]);
+  await photoButton.click(); await page.waitForTimeout(200); await page.fill('dialog input[type=range]', '1.5'); await page.mouse.move(frame.x + 200, frame.y + 150); await page.mouse.down(); await page.mouse.move(frame.x + 120, frame.y + 100, { steps: 6 }); await page.mouse.up(); await page.click('[data-done]');
+  now = await image(); assert.ok(now.x > original.x, 'arrastrar a la izquierda muestra más de la derecha'); assert.equal(now.zoom, 1.5);
+  await photoButton.click(); await page.setInputFiles('dialog input[type=file]', PIXEL); await toast(page, 'Foto lista'); await page.locator('dialog [value=contain]').check(); await page.click('[data-done]'); now = await image(); assert.equal(now.fit, 'contain'); assert.match(now.src, /^data:image/);
+  assert.equal(await page.locator('#inicio-nuevo .foto img').first().evaluate((node) => node.naturalWidth > 0), true); await close(page);
+});
+test('el banner se acomoda y su texto cambia de lugar', async () => {
+  const page = await open('admin'); await edit(page); await act(page, 'inicio-nuevo', 'edit'); const before = await page.locator('#inicio-nuevo').boundingBox();
+  await page.locator('.ed-panel [data-choice=height]').first().click(); await page.waitForTimeout(150); const after = await page.locator('#inicio-nuevo').boundingBox(); assert.ok(after.height < before.height, 'la altura baja se nota');
+  for (const button of await page.locator('.ed-panel [data-choice=layout]').all()) { await button.click().catch(() => null); }
+  await page.locator('.ed-panel [data-add-item]').click(); await page.waitForTimeout(150); assert.ok(await page.locator('#inicio-nuevo [data-item]').count() >= 2); await close(page);
+});
+test('se crea una página nueva, aparece en el menú y el borrador sobrevive a cerrar', async () => {
+  const page = await open('admin'); await edit(page); await page.click('[data-do=pages]'); await page.fill('dialog [name=title]', 'Talleres 2027'); await page.click('dialog .linea-correo .boton'); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => location.hash), '#talleres-2027'); await page.locator('#encabezado').getByText('Talleres 2027').waitFor(); await page.waitForTimeout(800);
+  await page.reload(); await ready(page); await page.waitForTimeout(200); assert.equal(await page.locator('#encabezado').getByText('Talleres 2027').count(), 0, 'nadie la ve antes de publicar');
+  await edit(page); await page.locator('#encabezado').getByText('Talleres 2027').waitFor(); await page.getByText('Sigues con tu borrador').waitFor();
+  await page.click('[data-do=phone]'); const frame = page.frameLocator('.ed-telefono iframe'); await frame.locator('#barra-telefono').waitFor(); await page.keyboard.press('Escape');
+  await page.click('[data-do=publish]'); await page.locator('dialog .boton.dorado').click(); await toast(page, 'Publicado.'); await page.click('[data-do=exit]'); await become(page, 'visitante'); await page.locator('#encabezado').getByText('Talleres 2027').click(); await page.getByRole('heading', { name: 'Talleres 2027' }).waitFor(); await close(page);
+});
+test('el editor también funciona en el teléfono', async () => {
+  const page = await open('admin', '#inicio', PHONE); await edit(page); await page.locator('#inicio-nuevo .ed-barra [data-act=edit]').tap(); await page.waitForSelector('.ed-panel:not([hidden])'); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('.ed-panel [data-open-item]').first().tap(); await page.locator('.ed-dentro [data-key=title]').fill('Título desde el teléfono'); await page.waitForTimeout(200); assert.match(await page.locator('#inicio-nuevo').innerText(), /Título desde el teléfono/); await close(page);
+});
+
+// ───── Panel ─────
+test('un QR de regalo se crea, se canjea una sola vez y nadie más puede usarlo', async () => {
+  const page = await open('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.fill('dialog [name=name]', 'Regalo de prueba'); await page.click('dialog .boton.dorado'); await page.waitForSelector('.hoja-qr svg'); const code = await page.locator('.hoja-qr [data-code]').getAttribute('data-code'); assert.match(code, /^([0-9A-Z]{5}-){3}[0-9A-Z]{5}$/);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-image]')]); assert.match(download.suggestedFilename(), /\.png$/);
+  // El QR dibujado se lee de verdad y lleva al canje.
+  await page.addScriptTag({ url: 'vendor/jsqr.js' }); const read = await page.evaluate(async () => { const svg = document.querySelector('.hoja-qr svg').cloneNode(true); svg.setAttribute('width', 400); svg.setAttribute('height', 400); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); const image = new Image(); image.src = `data:image/svg+xml,${encodeURIComponent(svg.outerHTML)}`; await image.decode(); const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 400 }); const pen = canvas.getContext('2d'); pen.drawImage(image, 0, 0); return globalThis.jsQR(pen.getImageData(0, 0, 400, 400).data, 400, 400)?.data; }); assert.ok(read.endsWith(`#canjear/${code}`), read);
+  await become(page, 'cuenta'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.getByText('Tienes suscripción gratis hasta').waitFor();
+  await become(page, 'otra'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.locator('[data-result] .error').waitFor(); assert.equal(await page.evaluate(async () => (await import('/app/store.js')).state.account.subscribed), false);
+  await become(page, 'admin'); await go(page, '#admin/ofertas'); await page.getByText('1 de 1 usados').waitFor(); await page.click('[data-codes]'); await page.locator('dialog').getByText('Usado', { exact: true }).waitFor(); await close(page);
+});
+for (const benefit of ['porcentaje', 'monto', 'articulo']) test(`una oferta de ${benefit} se crea y se canjea`, async () => {
+  const page = await open('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.locator(`dialog [value=${benefit}]`).check(); await page.fill('dialog [name=name]', `Oferta ${benefit}`); await page.fill('dialog [name=quantity]', '3'); await page.click('dialog .boton.dorado'); await page.waitForSelector('.hoja-qr svg'); const codes = await page.$$eval('.hoja-qr [data-code]', (nodes) => nodes.map((node) => node.dataset.code)); assert.equal(new Set(codes).size, 3);
+  await become(page, 'cuenta'); await go(page, `#canjear/${codes[0]}`); await page.click('form .boton.dorado'); await page.locator('.exito').waitFor(); await close(page);
+});
+test('anular o pausar un QR lo deja sin efecto', async () => {
+  const page = await open('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.fill('dialog [name=name]', 'Para anular'); await page.click('dialog .boton.dorado'); const code = await page.locator('.hoja-qr [data-code]').getAttribute('data-code'); await page.keyboard.press('Escape');
+  await page.click('[data-codes]'); await page.click('[data-revoke]'); await page.locator('dialog').last().getByRole('button', { name: 'Anular' }).click(); await toast(page, 'QR anulado'); await become(page, 'cuenta'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.locator('[data-result] .error').waitFor(); await close(page);
+});
+test('una receta reservada no deja su contenido en el sitio público', async () => {
+  const page = await open('admin', '#admin/recetas/nueva'); await page.fill('[name=name]', 'Garum secreto'); await page.locator('[value=Fermentos]').check(); await page.fill('[name=ingredients]', 'Ingrediente reservado'); await page.fill('[name=steps]', 'Mezcla: Paso reservado'); await page.locator('[name=access][value=suscripcion]').check(); await page.click('form .boton.dorado'); await toast(page, 'Receta publicada');
+  const published = await page.evaluate(async () => JSON.stringify((await import('/app/store.js')).state.document)); assert.match(published, /Garum secreto/); assert.doesNotMatch(published, /reservado/); const id = (await site(page)).recipes[0].id;
+  await go(page, `#admin/recetas/${id}`); await page.waitForTimeout(200); assert.equal(await page.inputValue('[name=steps]'), 'Mezcla: Paso reservado');
+  await become(page, 'cuenta'); await go(page, `#recetario/${id}`); await page.getByText('Receta para suscriptores').waitFor(); await close(page);
+});
+test('las notas, la moderación, los precios y el historial funcionan', async () => {
+  const page = await open('admin', '#admin/notas/nueva'); await page.fill('[name=title]', 'Hallazgo del mes'); await page.fill('[name=excerpt]', 'Un resumen'); await page.fill('[name=body]', 'Texto completo'); await page.click('form .boton.dorado'); await toast(page, 'Nota publicada'); await go(page, '#medio'); await page.getByText('Hallazgo del mes').first().waitFor();
+  await go(page, '#admin/moderacion'); await page.fill('[name=word]', 'zanahoria'); await page.click('[data-word] .boton'); await toast(page, 'Palabra agregada');
+  await go(page, '#admin/productos'); const annual = page.locator('[data-id=suscripcion-anual]'); await annual.locator('[name=price]').fill('499'); await annual.locator('.boton').click(); await toast(page, 'Guardado');
+  await go(page, '#admin/historial'); await page.getByText('Publicada', { exact: true }).waitFor();
+  await become(page, 'cuenta'); await go(page, '#planes'); await page.getByText('$499').first().waitFor(); await page.locator('[data-buy=suscripcion-anual]').click(); await page.waitForTimeout(400); assert.equal(await page.evaluate(async () => (await import('/app/store.js')).state.account.subscribed), true); await close(page);
+});
+
+// ───── Comunidad ─────
+test('solo quien tiene cuenta escribe en el foro, y el filtro detiene groserías', async () => {
+  const page = await open('visitante', '#comunidad/foro/t-1'); await page.fill('[name=body]', 'Yo uso 60 grados'); await page.click('.responder .boton'); await page.getByText('Entra con tu cuenta').waitFor();
+  await become(page, 'cuenta'); await go(page, '#comunidad/foro/nuevo'); await page.fill('[name=title]', 'Una duda de masa madre'); await page.fill('[name=body]', 'eres un p3nd3j0 de verdad'); await page.click('form .boton.dorado'); await toast(page, 'una palabra que no permitimos'); await page.fill('[name=body]', '¿Cada cuánto la alimentan?'); await page.click('form .boton.dorado'); await page.getByRole('heading', { name: 'Una duda de masa madre' }).waitFor(); await page.fill('[name=body]', 'Me respondo: cada doce horas'); await page.click('.responder .boton'); await page.getByText('1 respuesta', { exact: true }).waitFor();
+  await become(page, 'otra'); await go(page, '#comunidad/foro'); await page.getByText('Una duda de masa madre').click(); await page.locator('[data-kind=topic] [data-menu]').click(); await page.click('[data-action=report]'); await page.click('dialog form .boton'); await toast(page, 'El equipo revisará'); await page.locator('[data-kind=topic] [data-menu]').click(); await page.click('[data-action=block]'); await page.locator('dialog').getByRole('button', { name: 'Bloquear', exact: true }).click(); await page.waitForTimeout(300); await go(page, '#comunidad/foro'); assert.equal(await page.getByText('Una duda de masa madre').count(), 0);
+  await become(page, 'admin'); await go(page, '#admin/moderacion'); await page.locator('.reporte').getByText('Una duda de masa madre').waitFor(); await page.click('[data-action=hide]'); await page.getByText('No hay reportes pendientes').waitFor(); await close(page);
+});
+test('una persona deja una sola reseña y puede cambiarla', async () => {
+  const page = await open('cuenta'); const reviews = page.locator('.resenas'); await reviews.scrollIntoViewIfNeeded();
+  for (const [value, text] of [[4, 'Muy útil'], [5, 'Todavía mejor']]) { await page.click('[data-write]'); await page.locator(`dialog label[for=e${value}]`).click(); await page.locator('dialog textarea').fill(text); await page.locator('dialog form .boton').first().click(); await page.locator('.resenas').getByText(text).first().waitFor(); }
+  assert.equal(await page.evaluate(async () => (await import('/app/store.js')).service.data.reviews.filter((item) => item.author_id === 'u-ana').length), 1); await close(page);
+});
+test('un trabajo se envía, se responde y se borra', async () => {
+  const page = await open('cuenta', '#comunidad/comparte'); await page.fill('[name=title]', 'Vinagre de plátano'); await page.fill('[name=summary]', 'Sobraban cáscaras de plátano cada semana.'); await page.fill('textarea[name=body]', 'Cáscaras, agua y azúcar. Fermentar dos semanas, colar y dejar oxidar al aire un mes más.'); await page.click('form .boton.dorado'); await toast(page, 'Recibimos tu trabajo');
+  await become(page, 'admin'); await go(page, '#admin/trabajos'); await page.getByText('Vinagre de plátano').click(); await page.selectOption('dialog select', 'selected'); await page.fill('dialog textarea', 'Lo probamos en el laboratorio.'); await page.click('dialog form .boton'); await toast(page, 'Respuesta enviada');
+  await become(page, 'cuenta'); await go(page, '#comunidad/comparte'); await page.getByText('Lo probamos en el laboratorio.').waitFor(); await page.click('[data-mine] [data-delete]'); await page.locator('dialog').getByRole('button', { name: 'Borrar' }).click(); await page.getByText('Todavía no envías ninguno').waitFor(); await close(page);
+});
+test('una revista caída muestra el resumen y nunca lleva a una página rota', async () => {
+  const page = await open('visitante', '#medio'); await page.waitForSelector('.revista'); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); assert.equal(await page.locator('.revista').count(), media.sources.length); const down = media.sources.find((source) => source.status !== 'ok');
+  if (down) { await page.locator(`.revista-principal[data-source="${down.id}"]`).click(); await page.locator('dialog').getByText('Buscar la nota').waitFor(); } await close(page);
+});
+test('la versión de iPhone no ofrece pagos ni códigos', async () => {
+  const context = await browser.newContext({ viewport: PHONE }); const page = await context.newPage(); await page.goto(`${base}&canal=ios`); await ready(page); for (const route of ['#inicio', '#planes', '#canjear', '#libro', '#cuenta']) { await page.evaluate((hash) => { location.hash = hash; }, route); await page.waitForTimeout(200); assert.equal(await page.locator('[data-buy], a[href="#planes"]:visible, a[href="#canjear"]:visible').count(), 0, route); } await context.close();
+});

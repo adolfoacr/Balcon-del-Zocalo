@@ -3,7 +3,7 @@
 import { forbiddenWord } from './filter.js';
 import { toServiceError } from './errors.js';
 
-const KEY = 'bz-demo-2';
+const KEY = 'bz-demo-3';
 const DAY = 86400000;
 const ago = (days) => new Date(Date.now() - days * DAY).toISOString();
 const id = () => crypto.randomUUID();
@@ -21,7 +21,7 @@ const seed = () => ({
     { id: 't-2', author_id: 'u-admin', category: 'general', title: 'Bienvenida al foro', body: 'Tema de ejemplo de la demostración. Preséntate y cuenta qué estás fermentando.', pinned: true, locked: false, hidden: false, created_at: ago(6) },
   ],
   replies: [{ id: 'r-1', topic_id: 't-1', author_id: 'u-admin', body: 'A 55 °C durante unas diez horas, volteando a la mitad. (Respuesta de ejemplo)', hidden: false, created_at: ago(1) }],
-  reviews: [{ id: 'v-1', author_id: 'u-beto', rating: 5, body: 'Reseña de ejemplo de la demostración.', hidden: false, created_at: ago(3) }],
+  reviews: [{ id: 'v-1', author_id: 'u-beto', rating: 5, hidden: false, created_at: ago(3) }],
   works: [{ id: 'w-1', author_id: 'u-beto', title: 'Tepache de cáscara de mango', kind: 'development', summary: 'Trabajo de ejemplo de la demostración: aprovechar la cáscara de la temporada.', body: 'Lavar la cáscara, cubrir con agua y piloncillo, tapar con tela y fermentar de dos a tres días. Colar y enfriar.', reference_url: '', attachment_paths: [], visibility: 'public', status: 'received', feedback: '', hidden: false, created_at: ago(4) }],
   products: [
     { id: 'suscripcion-anual', kind: 'year', name: 'Suscripción anual', description: 'Todas las recetas para suscriptores y el libro completo durante un año.', price_cents: null, currency: 'mxn', active: true },
@@ -35,8 +35,9 @@ const cleanCode = (code) => String(code).toUpperCase().replace(/[^A-Z0-9]/g, '')
 const addMonths = (months) => { const date = new Date(); date.setMonth(date.getMonth() + months); return date.toISOString(); };
 
 export class DemoService {
-  constructor() {
-    this.configured = true; this.isDemo = true; this.notice = ''; this.issue = '';
+  // `readPublished` lee, sin sesión, lo que ya está publicado: la demostración empieza con el contenido real.
+  constructor(readPublished) {
+    this.readPublished = readPublished; this.configured = true; this.isDemo = true; this.notice = ''; this.issue = '';
     try { this.data = JSON.parse(localStorage.getItem(KEY)) ?? seed(); } catch { this.data = seed(); }
   }
   #save() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch { throw toServiceError(400, { message: 'demo_lleno' }); } }
@@ -53,12 +54,17 @@ export class DemoService {
   async logout() { this.become('visitante'); }
   async recover() { /* sin correo en la demostración */ }
   async changePassword() { /* sin contraseña en la demostración */ }
-  async published() { return { document: this.data.document, revision: this.data.revision }; }
+  async published() {
+    if (this.data.document) return { document: this.data.document, revision: this.data.revision };
+    try { return { document: (await this.readPublished()).document, revision: this.data.revision }; } catch { return { document: null, revision: this.data.revision }; }
+  }
   async publish(document, revision) {
     if (revision !== this.data.revision) fail('revision_conflict');
-    this.data.revision += 1; this.data.document = document;
-    this.data.revisions = [{ revision: this.data.revision, document, created_at: new Date().toISOString() }, ...this.data.revisions].slice(0, 5);
-    this.#save(); return { revision: this.data.revision, document };
+    const own = { v2: document.v2 }; // el formato anterior no se copia: puede pesar más de lo que guarda un navegador
+    this.data.revision += 1; this.data.document = own;
+    this.data.revisions = [{ revision: this.data.revision, document: own, created_at: new Date().toISOString() }, ...this.data.revisions].slice(0, 5);
+    try { this.#save(); } catch { this.data.revisions.length = 1; this.#save(); }
+    return { revision: this.data.revision, document: own };
   }
   async history() { return this.data.revisions; }
   async works(mineOnly) { return this.data.works.filter((work) => !mineOnly || work.author_id === this.user?.id).map((work) => ({ ...work, author_name: this.#name(work.author_id) })); }
@@ -107,7 +113,7 @@ export class DemoService {
     my_blocks: () => this.data.blocks.filter((block) => block.by === this.user?.id).map((block) => ({ id: block.id, name: this.#name(block.who), created_at: block.created_at })),
     unblock_author: ({ p_block: block }) => { this.data.blocks = this.data.blocks.filter((item) => item.id !== block); },
     reviews_overview: ({ p_take: take = 12, p_skip: skip = 0, p_stars: stars }) => { const all = this.data.reviews.filter((review) => !review.hidden); const mine = this.data.reviews.find((review) => review.author_id === this.user?.id); return { count: all.length, average: all.length ? Number((all.reduce((sum, review) => sum + review.rating, 0) / all.length).toFixed(1)) : null, stars: Object.fromEntries([1, 2, 3, 4, 5].map((star) => [star, all.filter((review) => review.rating === star).length])), mine: mine ?? null, items: all.filter((review) => this.#visible(review) && (!stars || review.rating === stars)).map((review) => this.#post(review)).slice(skip, skip + take) }; },
-    save_review: ({ p_rating: rating, p_body: body }) => { const me = this.#member(); this.#clean(body); this.data.reviews = this.data.reviews.filter((review) => review.author_id !== me); this.data.reviews.unshift({ id: id(), author_id: me, rating, body: body.trim(), hidden: false, created_at: new Date().toISOString() }); },
+    save_review: ({ p_rating: rating }) => { const me = this.#member(); if (!(rating >= 1 && rating <= 5)) fail('invalid_post'); this.data.reviews = this.data.reviews.filter((review) => review.author_id !== me); this.data.reviews.unshift({ id: id(), author_id: me, rating, hidden: false, created_at: new Date().toISOString() }); },
     community_works: ({ p_filter: filter, p_kind: kind, p_take: take = 20, p_skip: skip = 0 }) => { const has = (work, mark, mine) => this.data.marks.filter((item) => item.id === work.id && item.mark === mark && (!mine || item.by === this.user?.id)).length; return this.data.works.filter((work) => work.visibility === 'public' && !work.hidden && !this.#blocked(work.author_id) && (!kind || work.kind === kind) && (filter !== 'liked' || has(work, 'like', true)) && (filter !== 'saved' || has(work, 'save', true))).map((work) => ({ ...this.#post(work), likes: has(work, 'like'), liked: has(work, 'like', true) > 0, saved: has(work, 'save', true) > 0, selected: work.status === 'selected' })).sort((a, b) => (filter === 'popular' ? b.likes - a.likes : 0) || b.created_at.localeCompare(a.created_at)).slice(skip, skip + take); },
     set_mark: ({ p_kind: kind, p_id: itemId, p_mark: mark, p_on: on }) => { const me = this.#member(); this.data.marks = this.data.marks.filter((item) => !(item.by === me && item.id === itemId && item.mark === mark)); if (on) this.data.marks.push({ by: me, kind, id: itemId, mark }); },
     submit_work_with_visibility: (work) => { this.#clean(`${work.work_title} ${work.work_summary} ${work.work_body}`); const item = { id: id(), author_id: this.#member(), title: work.work_title, kind: work.work_kind, summary: work.work_summary, body: work.work_body, reference_url: work.work_reference, attachment_paths: work.work_attachments, visibility: work.work_visibility, status: 'received', feedback: '', hidden: false, created_at: new Date().toISOString() }; this.data.works.unshift(item); return item.id; },
@@ -130,7 +136,7 @@ export class DemoService {
     admin_set_offer: ({ p_offer: offer, p_active: active }) => { this.data.offers.find((item) => item.id === offer).active = active; },
     admin_revoke_code: ({ p_code: code }) => { this.data.codes.find((item) => item.id === code).status = 'anulado'; this.data.entitlements = this.data.entitlements.filter((item) => item.external_id !== code); },
     admin_reissue_code: ({ p_code: code }) => { const item = this.data.codes.find((entry) => entry.id === code); if (item.status !== 'disponible') fail('code_not_available'); const next = newCode(); item.secret = cleanCode(next); item.hint = next.slice(-4); return next; },
-    admin_moderation: () => ({ reports: [...new Set(this.data.reports.map((report) => report.id))].map((itemId) => { const reports = this.data.reports.filter((report) => report.id === itemId); const item = this.#find(reports[0].kind, itemId); return { kind: reports[0].kind, id: itemId, total: reports.length, reasons: [...new Set(reports.map((report) => report.reason))], detail: reports.map((report) => report.detail).filter(Boolean).join(' · '), last_at: reports.at(-1).at, author_name: this.#name(item.author_id), banned: this.data.banned.includes(item.author_id), content: [item.title, item.body].filter(Boolean).join('\n'), hidden: item.hidden }; }), words: this.data.words, suspended: this.data.banned.map((userId) => ({ user_id: userId, name: this.#name(userId) })) }),
+    admin_moderation: () => ({ reports: [...new Set(this.data.reports.map((report) => report.id))].map((itemId) => { const reports = this.data.reports.filter((report) => report.id === itemId); const item = this.#find(reports[0].kind, itemId); return { kind: reports[0].kind, id: itemId, total: reports.length, reasons: [...new Set(reports.map((report) => report.reason))], detail: reports.map((report) => report.detail).filter(Boolean).join(' · '), last_at: reports.at(-1).at, author_name: this.#name(item.author_id), banned: this.data.banned.includes(item.author_id), content: reports[0].kind === 'review' ? `${item.rating} de 5 estrellas` : [item.title, item.body].filter(Boolean).join('\n'), hidden: item.hidden }; }), words: this.data.words, suspended: this.data.banned.map((userId) => ({ user_id: userId, name: this.#name(userId) })) }),
     admin_moderate: ({ p_kind: kind, p_id: itemId, p_action: action }) => { const item = this.#find(kind, itemId); if (action === 'delete') this.#handlers.delete_content({ p_kind: kind, p_id: itemId }); else if (action === 'suspend') { if (item.author_id === 'u-admin') fail('admin_cannot_be_suspended'); this.data.banned.push(item.author_id); } else Object.assign(item, { hide: { hidden: true }, show: { hidden: false }, pin: { pinned: true }, unpin: { pinned: false }, lock: { locked: true }, unlock: { locked: false } }[action]); if (['hide', 'show', 'delete', 'suspend'].includes(action)) this.data.reports = this.data.reports.filter((report) => report.id !== itemId); },
     admin_unsuspend: ({ p_user: user }) => { this.data.banned = this.data.banned.filter((item) => item !== user); },
     admin_set_word: ({ p_word: word, p_on: on }) => { this.data.words = this.data.words.filter((item) => item !== word); if (on) this.data.words.push(word); },

@@ -1,0 +1,153 @@
+{
+ "nota": "Proyectos ficticios que ya mostraba la app anterior. Autores, cifras y fotos son de ejemplo.",
+ "works": [
+  {
+   "id": "demo-tallos-brocoli",
+   "kind": "research",
+   "title": "Del tallo al plato: una crema de brócoli",
+   "author_name": "Mariana López",
+   "summary": "Comparar tres cocciones del tallo para conseguir una crema suave y aprovechar una parte que suele descartarse al preparar los floretes.",
+   "image": {
+    "src": "assets/projects/brocoli.webp",
+    "alt": "Crema de brócoli servida junto a tallos frescos de brócoli"
+   },
+   "sections": [
+    {
+     "title": "Punto de partida",
+     "text": "Al preparar brócoli separé los tallos y me pregunté si su textura fibrosa impedía utilizarlos como ingrediente principal. La propuesta aprovecha tallos frescos de la misma preparación."
+    },
+    {
+     "title": "Pregunta e hipótesis",
+     "text": "¿Cómo cambia la textura según el tiempo de cocción? La hipótesis es que retirar únicamente la capa exterior más dura y cocer al vapor permita conservar más materia útil y lograr una crema fina."
+    },
+    {
+     "title": "Materiales y método",
+     "text": "Lote ilustrativo: 300 g de tallos lavados. Separar la cubierta fibrosa, pesar la parte aprovechable y cortar piezas del mismo tamaño. Dividir en tres muestras; cocer al vapor durante 10, 16 y 22 minutos. Triturar cada muestra con igual proporción de caldo caliente y la misma cantidad de aceite."
+    },
+    {
+     "title": "Pruebas comparativas",
+     "text": "Ficha simulada A, 10 minutos: mayor resistencia al triturar y sensación fibrosa. B, 16 minutos: textura más uniforme, sin colar. C, 22 minutos: textura suave y color menos vivo. Comparar a la misma temperatura y registrar el agua añadida para evitar atribuir a la cocción un efecto de la dilución."
+    },
+    {
+     "title": "Resultado del ejemplo",
+     "text": "Se plantea elegir B para la siguiente ronda. Un balance hipotético de 300 g de entrada, 60 g de cubierta y 240 g de parte útil equivale a un 80 % de aprovechamiento. Son cifras de demostración, no mediciones realizadas."
+    },
+    {
+     "title": "Siguiente paso",
+     "text": "Repetir con tres lotes, medir rendimiento real y realizar una cata a ciegas. La crema se elaboraría para servicio inmediato; no se ha determinado su vida útil."
+    }
+   ]
+  },
+  {
+   "id": "demo-semillas-melon",
+   "kind": "development",
+   "title": "Semillas de melón: una bebida tostada",
+   "author_name": "Diego Hernández",
+   "summary": "Desarrollar una bebida de semillas de melón a partir de tres intensidades de tostado y comparar aroma, cuerpo y rendimiento después del filtrado.",
+   "image": {
+    "src": "assets/projects/melon.webp",
+    "alt": "Bebida cremosa de semillas de melón con melón fresco y semillas tostadas"
+   },
+   "sections": [
+    {
+     "title": "Idea y propósito",
+     "text": "Al porcionar melón quedan semillas con pulpa que pueden convertirse en un ingrediente. Propongo separar, lavar y procesar semillas de fruta fresca para explorar una bebida de sabor tostado."
+    },
+    {
+     "title": "Formulación de prueba",
+     "text": "Para cada ensayo: 30 g de semillas limpias y secas y 300 ml de agua potable. Mantener la misma proporción y el mismo tiempo de licuado. No incorporar azúcar hasta terminar la primera evaluación sensorial."
+    },
+    {
+     "title": "Desarrollo",
+     "text": "Preparar tres muestras: sin tostar; tostado a 140 °C durante 8 minutos; tostado a 140 °C durante 12 minutos. Enfriar, licuar y filtrar con la misma malla. Pesar el líquido obtenido y el residuo húmedo por separado."
+    },
+    {
+     "title": "Bitácora del ejemplo",
+     "text": "Resultados simulados: A presenta un perfil vegetal y poco cuerpo. B desarrolla una nota suave de nuez. C intensifica el tostado y deja un final más amargo. La muestra B se toma como punto de partida para ajustar la concentración."
+    },
+    {
+     "title": "Aplicación y aprovechamiento",
+     "text": "La bebida podría acompañar un postre de melón. El sólido filtrado se reservaría para otra prueba de galleta, contabilizando por separado las mermas de ambos procesos. No se afirma que sea equivalente nutricional a la leche."
+    },
+    {
+     "title": "Pendientes",
+     "text": "Repetir la prueba con dos variedades de melón y medir el rendimiento. Para una degustación real se necesitarían procedimientos de higiene y conservación; estos ensayos ficticios no establecen vida útil."
+    }
+   ]
+  },
+  {
+   "id": "demo-cascara-naranja",
+   "kind": "research",
+   "title": "Cáscara de naranja: del residuo al condimento",
+   "author_name": "Lucía Ramírez",
+   "summary": "Investigar el efecto de retirar el albedo y del secado suave sobre el amargor de un polvo de naranja para terminar platos salados.",
+   "image": {
+    "src": "assets/projects/naranja.webp",
+    "alt": "Condimento de cáscara de naranja molida con tiras de cáscara seca"
+   },
+   "sections": [
+    {
+     "title": "Observación inicial",
+     "text": "Después de exprimir naranjas queda una cáscara aromática con una parte blanca más amarga. Quiero comparar qué fracción funciona mejor como condimento y cuánto material se recupera."
+    },
+    {
+     "title": "Diseño del ensayo",
+     "text": "Usar fruta apta para consumo de su cáscara, lavar y separar dos grupos del mismo lote: A, cáscara con albedo; B, solo la parte naranja. Registrar el peso inicial de cada fracción. Mantener idénticos el grosor, la carga de bandeja y la temperatura."
+    },
+    {
+     "title": "Proceso propuesto",
+     "text": "Secar con aire a 60 °C y comprobar periódicamente la textura. Cuando la muestra sea quebradiza, enfriar, moler y tamizar. Registrar el tiempo real y el peso final. Para establecer almacenamiento harían falta mediciones de humedad y actividad de agua."
+    },
+    {
+     "title": "Prueba de aplicación",
+     "text": "Comparar 0,2 g de polvo por cada 100 g de puré de zanahoria sin especias. Hacer una cata a ciegas con fichas de aroma y amargor de 1 a 5. Mantener una muestra sin polvo como control."
+    },
+    {
+     "title": "Resultado del ejemplo",
+     "text": "La ficha ficticia asigna mayor amargor a A y aroma más limpio a B. Un rendimiento ilustrativo de 40 g de polvo a partir de 200 g de cáscara sería 20 %; debe verificarse con pesadas reales. La reducción de peso no se interpreta por sí sola como porcentaje de desperdicio."
+    },
+    {
+     "title": "Qué falta comprobar",
+     "text": "Comparar otro lote y ajustar la dosis en un plato salado. No hay análisis microbiológico ni estudio de vida útil: esta ficha describe una demostración, no un producto validado."
+    }
+   ]
+  },
+  {
+   "id": "demo-pan-crujiente",
+   "kind": "development",
+   "title": "Pan de ayer: una lámina crujiente para el plato",
+   "author_name": "Andrés Torres",
+   "summary": "Transformar pan del día anterior en una lámina fina, con tres proporciones de agua para estudiar extensión, fractura y uso como acompañamiento.",
+   "image": {
+    "src": "assets/projects/pan.webp",
+    "alt": "Láminas crujientes doradas junto a pan artesanal del día anterior"
+   },
+   "sections": [
+    {
+     "title": "El aprovechamiento",
+     "text": "La idea parte de pan sobrante en buenas condiciones, conservado correctamente y sin señales de deterioro. Busco una textura diferente al crutón y una receta que pueda registrarse por lote."
+    },
+    {
+     "title": "Formulación base",
+     "text": "Moler 50 g de pan seco por muestra; añadir 15 g de harina y 12 g de aceite. Comparar tres adiciones de agua: 70, 90 y 110 g. Dejar hidratar durante el mismo tiempo y extender porciones del mismo peso sobre tapete de horneado."
+    },
+    {
+     "title": "Prueba de desarrollo",
+     "text": "Extender a unos 2 mm y ensayar un horneado a 165 °C, revisando a partir de 12 minutos. Registrar tiempo, color, peso final y facilidad para desprender la lámina. Ajustar según el horno y la humedad del pan."
+    },
+    {
+     "title": "Bitácora del ejemplo",
+     "text": "A, 70 g de agua: masa difícil de extender y lámina irregular. B, 90 g: extensión más uniforme y fractura limpia. C, 110 g: extensión sencilla y mayor tiempo de secado. Estas observaciones son simuladas para mostrar una bitácora completa."
+    },
+    {
+     "title": "Aplicación al plato",
+     "text": "Probar B con una crema de verduras y registrar cuántos minutos conserva la textura una vez emplatada. Mantener una pieza seca como control. Declarar los alérgenos presentes en el pan original y la harina."
+    },
+    {
+     "title": "Siguiente iteración",
+     "text": "Repetir con pan blanco y pan integral, medir cuántas piezas útiles salen por lote y registrar roturas. No se ha comprobado una vida útil comercial ni se presenta este ejemplo como investigación ejecutada."
+    }
+   ]
+  }
+ ]
+}

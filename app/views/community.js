@@ -1,8 +1,8 @@
 // Comunidad: trabajos compartidos, foro y envío de trabajos.
 import { html, $, $$, render, lines, timeAgo, formatDate, withBusy, toast, formValues, openDialog, linkAttributes, confirmDialog } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
-import { compressImage } from '../lib/image.js';
-import { service, state } from '../store.js';
+import { compressImage, photo } from '../lib/image.js';
+import { service, state, exampleWorks, publishSite } from '../store.js';
 import { PENDING_ACTIVATION } from '../services/errors.js';
 import { loadInto, requireAccount, emptyState, topicRow, openContentMenu, checkLanguage, TOPIC_CATEGORIES } from './live.js';
 
@@ -19,12 +19,24 @@ export const mountCommunity = (box, context) => {
 
 // ───── Trabajos ─────
 const FILTERS = [['recent', 'Recientes'], ['popular', 'Más gustados'], ['liked', 'Me gustan'], ['saved', 'Guardados']];
+const firstPhoto = (work) => (work.attachment_paths ?? []).find((path) => /\.(jpe?g|png|webp)$/i.test(path));
+// Las fotos que manda la gente son privadas: cada una se pide con un enlace temporal; si no llega, la tarjeta queda sin foto.
+const showWorkPhotos = (list) => $$('[data-work-photo]', list).forEach(async (frame) => {
+  try { frame.append(Object.assign(new Image(), { src: await service.workFile(frame.dataset.workPhoto), alt: '' })); } catch { frame.hidden = true; }
+});
 const workCard = (work) => html`<article class="trabajo" data-work="${work.id}"><div class="autor"><b>${work.author_name}</b><span>${timeAgo(work.created_at)}</span>${work.selected && html`<span class="fijo">Elegido por el laboratorio</span>`}<button type="button" class="redondo chico" data-menu aria-label="Opciones de ${work.title}">${icon('mas')}</button></div>
-  <button type="button" class="trabajo-abrir" data-open><p class="cinta">${KIND_LABEL[work.kind]}</p><h3>${work.title}</h3><p>${work.summary}</p></button>
+  <button type="button" class="trabajo-abrir" data-open>${firstPhoto(work) && html`<span class="foto" data-work-photo="${firstPhoto(work)}"></span>`}<p class="cinta">${KIND_LABEL[work.kind]}</p><h3>${work.title}</h3><p>${work.summary}</p></button>
   <div class="trabajo-pie"><button type="button" data-mark="like" aria-pressed="${work.liked}" aria-label="Me gusta">${icon('corazon')}<span>${work.likes || ''}</span></button><button type="button" data-mark="save" aria-pressed="${work.saved}" aria-label="Guardar">${icon('guardar')}</button></div></article>`;
+const exampleCard = (work) => html`<article class="trabajo" data-example="${work.id}"><div class="autor"><b>${work.author_name}</b><span class="por-confirmar">Ejemplo</span>${service.isAdmin && html`<button type="button" class="redondo chico" data-remove-example aria-label="Quitar ${work.title} de la galería">${icon('basura')}</button>`}</div>
+  <button type="button" class="trabajo-abrir" data-open-example>${photo(work.image)}<p class="cinta">${KIND_LABEL[work.kind]}</p><h3>${work.title}</h3><p>${work.summary}</p></button></article>`;
+const openExample = (work) => openDialog(html`<p class="cinta">${KIND_LABEL[work.kind]}</p><h2>${work.title}</h2><p class="suave">Proyecto de ejemplo: la autoría, las cifras y la foto son ilustrativas.</p>${photo(work.image, { className: 'ejemplo-foto' })}<p>${work.summary}</p>${work.sections.map((part) => html`<h3>${part.title}</h3><p>${part.text}</p>`)}`);
+const removeExample = async (work, afterwards) => {
+  if (!await confirmDialog('¿Quitar este ejemplo?', `«${work.title}» dejará de verse en la galería.`, 'Quitar')) return;
+  await withBusy(null, async () => { await publishSite({ ...state.site, hiddenWorks: [...(state.site.hiddenWorks ?? []), work.id] }); toast('Ejemplo quitado'); afterwards(); });
+};
 const PAGE = 20;
 const mountWorks = (box) => {
-  let filter = 'recent'; let kind = null; let works = [];
+  let filter = 'recent'; let kind = null; let works = []; let examples = [];
   render(box, html`<div class="barra-filtros"><div class="chips" role="group" aria-label="Orden">${FILTERS.map(([id, label]) => html`<button type="button" class="chip" data-filter="${id}" aria-pressed="${id === filter}">${label}</button>`)}</div><div class="chips" role="group" aria-label="Tipo">${[['', 'Todo'], ['research', 'Investigación'], ['development', 'Recetas']].map(([id, label]) => html`<button type="button" class="chip" data-kind="${id}" aria-pressed="${!id}">${label}</button>`)}</div></div><div data-list></div>`);
   const list = $('[data-list]', box);
   const fetchPage = async (skip) => {
@@ -33,8 +45,10 @@ const mountWorks = (box) => {
       return (await service.rpc('public_works', { take: PAGE, skip })).filter((work) => !kind || work.kind === kind); // base sin actualizar
     }
   };
-  const view = () => { works = works.filter((work) => !(state.site.hiddenWorks ?? []).includes(work.id)); return works.length ? html`<div class="trabajos">${works.map(workCard)}</div>${works.length % PAGE === 0 && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más</button></p>`}` : filter === 'liked' || filter === 'saved' ? emptyState(filter === 'liked' ? 'Aún no marcas trabajos' : 'Aún no guardas trabajos', 'Usa los iconos de cada trabajo para encontrarlos aquí.') : emptyState('Todavía no hay trabajos públicos', 'Comparte el tuyo y abre la conversación.', html`<a class="boton dorado" href="#comunidad/comparte">Compartir mi trabajo</a>`); };
-  const load = () => loadInto(list, async () => { works = await fetchPage(0); }, view);
+  const view = () => { works = works.filter((work) => !(state.site.hiddenWorks ?? []).includes(work.id)); return works.length || examples.length ? html`<div class="trabajos">${works.map(workCard)}${examples.map(exampleCard)}</div>${works.length > 0 && works.length % PAGE === 0 && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más</button></p>`}` : filter === 'liked' || filter === 'saved' ? emptyState(filter === 'liked' ? 'Aún no marcas trabajos' : 'Aún no guardas trabajos', 'Usa los iconos de cada trabajo para encontrarlos aquí.') : emptyState('Todavía no hay trabajos públicos', 'Comparte el tuyo y abre la conversación.', html`<a class="boton dorado" href="#comunidad/comparte">Compartir mi trabajo</a>`); };
+  const loadExamples = async () => { examples = ['recent', 'popular'].includes(filter) ? (await exampleWorks()).filter((work) => !kind || work.kind === kind) : []; };
+  const firstPage = async () => { await loadExamples(); works = await fetchPage(0).catch((error) => { if (error.code === PENDING_ACTIVATION && examples.length) return []; throw error; }); };
+  const load = async () => { await loadInto(list, firstPage, view); showWorkPhotos(list); };
   box.addEventListener('click', async (event) => {
     const chip = event.target.closest('[data-filter],[data-kind]');
     if (chip) {
@@ -42,7 +56,9 @@ const mountWorks = (box) => {
       if (chip.dataset.filter) filter = chip.dataset.filter; else kind = chip.dataset.kind || null;
       $$(chip.dataset.filter ? '[data-filter]' : '[data-kind]', box).forEach((item) => item.setAttribute('aria-pressed', item === chip)); load(); return;
     }
-    if (event.target.closest('[data-more]')) { await withBusy(event.target, async () => { works.push(...await fetchPage(works.length)); render(list, view()); }); return; }
+    if (event.target.closest('[data-more]')) { await withBusy(event.target, async () => { works.push(...await fetchPage(works.length)); render(list, view()); showWorkPhotos(list); }); return; }
+    const example = examples.find((item) => item.id === event.target.closest('[data-example]')?.dataset.example);
+    if (example) { if (event.target.closest('[data-remove-example]')) removeExample(example, load); else if (event.target.closest('[data-open-example]')) openExample(example); return; }
     const card = event.target.closest('[data-work]'); if (!card) return; const work = works.find((item) => item.id === card.dataset.work); const mark = event.target.closest('[data-mark]');
     if (event.target.closest('[data-menu]')) openContentMenu('work', work, load);
     else if (mark) {
@@ -95,7 +111,7 @@ const mountShare = (box) => {
     <label>Archivos (opcional)<input name="files" type="file" multiple accept="image/*,application/pdf,.docx"><small>Hasta tres: fotos, PDF o Word de 10 MB.</small></label>
     <fieldset class="opciones"><legend>¿Quién puede verlo?</legend><label><input type="radio" name="visibility" value="public" checked>Toda la comunidad</label><label><input type="radio" name="visibility" value="private">Solo el laboratorio</label></fieldset>
     <div class="acciones"><button class="boton dorado">Enviar mi trabajo</button></div></form>
-    <aside><h2>Mis trabajos</h2><div data-mine>${service.user ? '' : html`<p class="suave">Entra con tu cuenta para ver aquí lo que envíes y la respuesta del chef Checo.</p>`}</div></aside></div>`);
+    <aside><h2>Cómo funciona</h2><ol class="pasos-cortos"><li><b>Compartes</b><span>Cuentas tu propuesta con su proceso y sus pruebas.</span></li><li><b>Checo la revisa</b><span>El laboratorio valora su potencial.</span></li><li><b>Recibes respuesta</b><span>La lees aquí, en privado.</span></li></ol><h2>Mis trabajos</h2><div data-mine>${service.user ? '' : html`<p class="suave">Entra con tu cuenta para ver aquí lo que envíes y la respuesta del chef Checo.</p>`}</div></aside></div>`);
   const form = $('form', box); const mine = $('[data-mine]', box);
   const relabel = () => { $('[data-body-label]', form).textContent = form.elements.kind.value === 'research' ? 'Investigación' : 'Receta'; };
   const save = () => { const { files, ...values } = formValues(form); localStorage.setItem(DRAFT, JSON.stringify(values)); };

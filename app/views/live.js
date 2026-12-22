@@ -70,10 +70,10 @@ const isHealthy = (source) => source.status === 'ok';
 const searchLink = (source, item) => `https://www.google.com/search?q=${encodeURIComponent(`${item?.title ?? ''} ${source.name}`.trim())}`;
 // Si la revista no respondió en la última revisión, se abre una ficha con la nota en vez de mandar a una página caída.
 const mediaLink = (source, item) => (isHealthy(source) ? linkAttributes(item?.url ?? source.home) : html`href="#medio" data-source="${source.id}" data-article="${item?.id ?? ''}"`);
-const mediaPhoto = (item) => photo({ src: item?.image ?? '' }, { attributes: 'data-remote' });
+const mediaPhoto = (item, source) => photo({ src: item?.image ?? '' }, { attributes: 'data-remote', remote: true, fallbackLabel: source.name });
 const sourceBanner = (source) => {
   const [main, ...rest] = source.items; const others = rest.slice(0, 3);
-  return html`<article class="revista"><a class="revista-principal" ${mediaLink(source, main)}>${mediaPhoto(main)}<div><p class="cinta">${source.name}</p><h3>${main?.title ?? 'Visita la revista'}</h3>${main?.excerpt && html`<p>${main.excerpt}</p>`}<span class="ir">${isHealthy(source) ? 'Leer la nota' : 'Ver resumen'}${icon(isHealthy(source) ? 'externo' : 'flecha')}</span></div></a>
+  return html`<article class="revista" data-revista="${source.name}"><a class="revista-principal" ${mediaLink(source, main)}>${mediaPhoto(main, source)}<div><p class="cinta">${source.name}</p><h3>${main?.title ?? 'Visita la revista'}</h3>${main?.excerpt && html`<p>${main.excerpt}</p>`}<span class="ir">${isHealthy(source) ? 'Leer la nota' : 'Ver resumen'}${icon(isHealthy(source) ? 'externo' : 'flecha')}</span></div></a>
     ${others.length > 0 && html`<ul>${others.map((item) => html`<li><a ${mediaLink(source, item)}><b>${item.title}</b><span>${formatDate(item.publishedAt)}</span></a></li>`)}</ul>`}
     <p class="revista-pie">${isHealthy(source) ? html`<a href="${source.home}" target="_blank" rel="noopener">Ir a ${source.name}${icon('externo')}</a><span>Actualizado ${timeAgo(source.lastOkAt)}</span>` : html`<span>El sitio de ${source.name} no respondió en la última revisión. Mostramos la última copia${source.lastOkAt ? html` (${formatDate(source.lastOkAt)})` : ''}.</span>`}</p></article>`;
 };
@@ -87,9 +87,9 @@ export const mountMedia = async (root, props) => {
   const full = props.layout === 'completo';
   const latest = sources.map((source) => ({ source, item: source.items[0] })).filter(({ item }) => item);
   if (!sources.length) render(box, emptyState('Sin notas por ahora', 'Las revistas se revisan varias veces al día.'));
-  else render(box, full ? html`<div class="revistas">${sources.map(sourceBanner)}</div>` : html`<div class="fila-notas">${latest.map(({ source, item }) => html`<a class="nota" ${mediaLink(source, item)}>${mediaPhoto(item)}<p class="cinta">${source.name}</p><h3>${item.title}</h3></a>`)}</div><p class="ver-mas"><a href="#medio" class="ir">Ver las ${sources.length} revistas${icon('flecha')}</a></p>`);
+  else render(box, full ? html`<div class="revistas">${sources.map(sourceBanner)}</div>` : html`<div class="fila-notas">${latest.map(({ source, item }) => html`<a class="nota" data-revista="${source.name}" ${mediaLink(source, item)}>${mediaPhoto(item, source)}<p class="cinta">${source.name}</p><h3>${item.title}</h3></a>`)}</div><p class="ver-mas"><a href="#medio" class="ir">Ver las ${sources.length} revistas${icon('flecha')}</a></p>`);
   // Una foto que la revista bloquea o borra deja su lugar a la marca de la revista, nunca a un icono roto.
-  $$('[data-remote] img', box).forEach((image) => image.addEventListener('error', () => { image.parentElement.classList.add('foto-vacia'); image.remove(); }));
+  $$('[data-remote] img', box).forEach((image) => image.addEventListener('error', () => { const frame = image.parentElement; frame.classList.add('foto-vacia'); render(frame, html`<b>${image.closest('[data-revista]').dataset.revista}</b>`); }));
   box.addEventListener('click', (event) => { const link = event.target.closest('[data-source]'); if (!link) return; event.preventDefault(); const source = sources.find((entry) => entry.id === link.dataset.source); openArticle(source, source.items.find((item) => item.id === link.dataset.article)); });
 };
 
@@ -100,18 +100,23 @@ export const notesGrid = (context) => {
   return html`<div class="fila-notas">${notes.map((note) => html`<a class="nota" href="#nota/${note.id}">${photo(note.image, { fallbackLabel: note.kind || 'Nota' })}${note.kind && html`<p class="cinta">${note.kind}</p>`}<h3>${note.title}</h3><p>${note.excerpt}</p></a>`)}</div>`;
 };
 
-// ───── Reseñas ─────
-const reviewItem = (review) => html`<li data-id="${review.id}"><div class="autor"><b>${review.author_name}</b>${stars(review.rating)}<span>${timeAgo(review.created_at)}</span><button type="button" class="redondo chico" data-menu aria-label="Opciones de la reseña">${icon('mas')}</button></div>${review.body && html`<p>${lines(review.body)}</p>`}</li>`;
+// ───── Reseñas: solo estrellas ─────
+const reviewItem = (review) => html`<li class="autor" data-id="${review.id}"><b>${review.author_name}</b>${stars(review.rating)}<span>${timeAgo(review.created_at)}</span><button type="button" class="redondo chico" data-menu aria-label="Opciones de la reseña de ${review.author_name}">${icon('mas')}</button></li>`;
+const starPicker = (rating = 0) => html`<div class="califica" role="group" aria-label="Tu calificación"><p>${rating ? 'Tu calificación' : '¿Cuántas estrellas nos das?'}</p>${[1, 2, 3, 4, 5].map((star) => html`<button type="button" data-rate="${star}" aria-pressed="${star === rating}" aria-label="${star} ${star === 1 ? 'estrella' : 'estrellas'}">${icon('estrella', star <= rating ? 'llena' : '')}</button>`)}</div>`;
 export const mountReviews = (root, props, context) => {
   const box = $('[data-live]', root); let data;
+  const view = ({ count, average, stars: byStar, items, mine }) => html`<div class="resenas"><div class="resumen">${count ? html`<strong>${average}</strong>${stars(average)}<span>${count} ${count === 1 ? 'reseña' : 'reseñas'}</span><ul class="barras">${[5, 4, 3, 2, 1].map((star) => html`<li><span>${star}</span><i style="--parte:${(byStar[star] ?? 0) / count}"></i></li>`)}</ul>` : html`<p>Todavía no hay reseñas. La primera puede ser la tuya.</p>`}</div><div>${starPicker(mine?.rating)}${items.length > 0 && html`<ul class="lista-resenas">${items.map(reviewItem)}</ul>`}</div></div>`;
   const load = () => loadInto(box, async () => { data = await service.rpc('reviews_overview', { p_take: 9 }); return data; }, view, 2);
-  const view = ({ count, average, stars: byStar, items, mine }) => html`<div class="resenas"><div class="resumen">${count ? html`<strong>${average}</strong>${stars(average)}<span>${count} ${count === 1 ? 'reseña' : 'reseñas'}</span><ul class="barras">${[5, 4, 3, 2, 1].map((star) => html`<li><span>${star}</span><i style="--parte:${(byStar[star] ?? 0) / count}"></i></li>`)}</ul>` : html`<p>Todavía no hay reseñas. La primera puede ser la tuya.</p>`}<button type="button" class="boton dorado" data-write>${mine ? 'Editar mi reseña' : 'Escribir una reseña'}</button></div>${items.length > 0 && html`<ul class="lista-resenas">${items.map(reviewItem)}</ul>`}</div>`;
-  const write = async () => {
+  const rate = async (button) => {
     if (!await requireAccount('Las reseñas son de personas registradas. Crear tu cuenta es gratis.')) return;
-    await openDialog(html`<h2>Tu reseña</h2><form class="formulario"><fieldset class="elige-estrellas"><legend>¿Cuántas estrellas le das a I+D Balcón?</legend>${[5, 4, 3, 2, 1].map((star) => html`<input type="radio" name="rating" id="e${star}" value="${star}" required ${data.mine?.rating === star && 'checked'}><label for="e${star}" aria-label="${star} estrellas">${icon('estrella')}</label>`)}</fieldset><label>Cuéntanos por qué (opcional)<textarea name="body" rows="4" maxlength="600">${data.mine?.body ?? ''}</textarea></label><div class="acciones"><button class="boton dorado">Publicar reseña</button></div></form>`,
-      { className: 'chica', onOpen: (dialog, close) => $('form', dialog).addEventListener('submit', (event) => { event.preventDefault(); const values = formValues(event.target); if (!checkLanguage(values.body)) return; withBusy($('.boton', event.target), async () => { await service.rpc('save_review', { p_rating: Number(values.rating), p_body: values.body }); close(); toast('Gracias por tu reseña'); load(); }); }) });
+    await withBusy(button, async () => { await service.rpc('save_review', { p_rating: Number(button.dataset.rate) }); data = await service.rpc('reviews_overview', { p_take: 9 }); toast('Gracias por tus estrellas'); });
+    render(box, view(data));
   };
-  box.addEventListener('click', (event) => { if (context.editing) return; if (event.target.closest('[data-write]')) write(); const menu = event.target.closest('[data-menu]'); if (menu) openContentMenu('review', data.items.find((item) => item.id === menu.closest('li').dataset.id), load); });
+  box.addEventListener('click', (event) => {
+    if (context.editing) return;
+    const button = event.target.closest('[data-rate]'); if (button) rate(button);
+    const menu = event.target.closest('[data-menu]'); if (menu) openContentMenu('review', data.items.find((item) => item.id === menu.closest('li').dataset.id), load);
+  });
   load();
 };
 

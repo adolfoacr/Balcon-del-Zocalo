@@ -1,5 +1,5 @@
 // Catálogo de secciones: cómo se ve cada una, qué se puede editar y qué hace al montarse.
-import { html, lines, paragraphs, linkAttributes, isExternal, uid, $, $$ } from './lib/dom.js';
+import { html, raw, lines, paragraphs, linkAttributes, isExternal, uid, $, $$ } from './lib/dom.js';
 import { icon } from './lib/icons.js';
 import { photo } from './lib/image.js';
 import { CATEGORIES } from './model/site.js';
@@ -26,13 +26,18 @@ const field = {
 };
 const HEIGHTS = [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta'], ['completa', 'Pantalla']];
 
+// Con «mismo texto en todas las fotos», el de la primera lámina se repite y solo ahí se edita.
+const slideCopy = (slide, index, props) => {
+  const copy = props.shared ? props.slides[0] : slide; const editable = (name) => (props.shared && index > 0 ? '' : raw(`data-edit="${name}"`));
+  return html`${copy.eyebrow && html`<p class="cinta" ${editable('eyebrow')}>${copy.eyebrow}</p>`}
+    ${copy.title && html`<h2 ${editable('title')}>${lines(copy.title)}</h2>`}
+    ${copy.text && html`<div class="bajada" ${editable('text')} data-multiline>${paragraphs(copy.text)}</div>`}
+    ${button(copy, 'dorado')}`;
+};
 const slideView = (slide, index, props) => html`<article class="lamina ${index === 0 && 'activa'}" data-item="${slide.id}" aria-roledescription="lámina" ${index > 0 && 'inert'}>
   ${photo(slide.image, { className: 'lamina-foto', eager: index === 0, attributes: 'data-photo="image"' })}
   <div class="lamina-texto">
-    ${slide.eyebrow && html`<p class="cinta" data-edit="eyebrow">${slide.eyebrow}</p>`}
-    ${slide.title && html`<h2 data-edit="title">${lines(slide.title)}</h2>`}
-    ${slide.text && html`<div class="bajada" data-edit="text" data-multiline>${paragraphs(slide.text)}</div>`}
-    ${button(slide, props.layout === 'encima' ? 'dorado' : 'dorado')}
+    ${slideCopy(slide, index, props)}
   </div></article>`;
 
 const mountCarousel = (root, props, context) => {
@@ -71,6 +76,15 @@ const mountBalloons = (root) => {
   if (balloons[0]) open(balloons[0]);
 };
 
+// El mapa se pide a Google solo cuando alguien lo quiere ver.
+const mountMap = (root, props, context) => {
+  root.addEventListener('click', (event) => {
+    const show = event.target.closest('[data-map]'); if (!show || context.editing) return;
+    const frame = Object.assign(document.createElement('iframe'), { title: `Mapa: ${props.text}`, src: `https://www.google.com/maps?q=${encodeURIComponent(props.query)}&output=embed`, allowFullscreen: true });
+    const box = $('.mapa-marco', root); box.hidden = false; box.replaceChildren(frame); show.remove();
+  });
+};
+
 export const SECTIONS = {
   banner: {
     label: 'Banner', hint: 'Foto grande con texto. Con varias fotos se vuelve carrusel.', icon: 'foto',
@@ -79,6 +93,7 @@ export const SECTIONS = {
       { key: 'layout', label: 'Acomodo', type: 'choice', options: [['encima', 'Texto encima'], ['lado', 'Al lado'], ['abajo', 'Texto abajo']] },
       { key: 'height', label: 'Altura', type: 'choice', options: HEIGHTS }, { key: 'align', label: 'Lado del texto', type: 'choice', options: [['izquierda', 'Izquierda'], ['centro', 'Centro'], ['derecha', 'Derecha']] },
       { key: 'veil', label: 'Sombra sobre la foto', type: 'range', min: 0, max: 85, unit: '%', when: (props) => props.layout === 'encima' }, { key: 'autoplay', label: 'Cambiar solo cada', type: 'range', min: 0, max: 15, unit: 's', zero: 'No cambia', when: (props) => props.slides.length > 1 },
+      { key: 'shared', label: 'Mismo texto en todas las fotos (el de la primera)', type: 'toggle', when: (props) => props.slides.length > 1 },
       { key: 'slides', label: 'Láminas', type: 'items', itemName: 'lámina', max: 12, title: (item) => item.title, create: () => SECTIONS.banner.create().slides[0], fields: [field.image, field.eyebrow, field.title, field.text, field.linkLabel, field.link] },
     ],
     render: (props) => html`<div class="banner" data-altura="${props.height}" data-acomodo="${props.layout}" data-lado="${props.align}" style="--velo:${props.veil / 100}">
@@ -137,12 +152,18 @@ export const SECTIONS = {
   recetas: { label: 'Recetas', hint: 'Fila de recetas que se llena sola.', icon: 'recetario', create: () => ({ eyebrow: '', title: 'Recetas', category: 'Todos', amount: 8 }), fields: [field.eyebrow, field.title, { key: 'category', label: 'Categoría', type: 'choice', options: ['Todos', ...CATEGORIES].map((name) => [name, name]) }, { key: 'amount', label: 'Cuántas', type: 'range', min: 2, max: 16 }, field.tone], render: (props) => html`${heading(props)}${live.recipeRow(props)}` },
   medios: { label: 'Revistas', hint: 'Notas de las revistas, siempre al día.', icon: 'medio', create: () => ({ eyebrow: 'En el Medio', title: 'Lo que se está publicando', layout: 'compacto' }), fields: [field.eyebrow, field.title, { key: 'layout', label: 'Tamaño', type: 'choice', options: [['compacto', 'Una fila'], ['completo', 'Un banner por revista']] }, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: live.mountMedia },
   notas: { label: 'Nuestra selección', hint: 'Notas que publica el equipo.', icon: 'medio', create: () => ({ eyebrow: 'Nuestra selección', title: 'Notas del laboratorio' }), fields: [field.eyebrow, field.title, field.tone], render: (props, context) => html`${heading(props)}${live.notesGrid(context)}` },
-  resenas: { label: 'Reseñas', hint: 'Estrellas y opiniones de la comunidad.', icon: 'estrella', create: () => ({ eyebrow: 'Reseñas', title: 'Lo que opina la comunidad' }), fields: [field.eyebrow, field.title, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: live.mountReviews },
+  resenas: { label: 'Reseñas', hint: 'Calificación con estrellas de la comunidad.', icon: 'estrella', create: () => ({ eyebrow: 'Reseñas', title: 'Lo que opina la comunidad' }), fields: [field.eyebrow, field.title, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: live.mountReviews },
   foro: { label: 'Foro', hint: 'Últimos temas del foro.', icon: 'comunidad', create: () => ({ eyebrow: 'Foro', title: 'Conversación', amount: 4 }), fields: [field.eyebrow, field.title, { key: 'amount', label: 'Cuántos temas', type: 'range', min: 2, max: 10 }, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: live.mountForumPreview },
   boletin: { label: 'Boletín', hint: 'Registro para recibir correos.', icon: 'enviar', create: () => ({ eyebrow: 'Boletín', title: 'Recibe lo nuevo en tu correo', text: '' }), fields: [field.eyebrow, field.title, field.text, field.tone], render: (props) => html`<div class="boletin">${heading(props)}${live.newsletterForm()}</div>`, mount: live.mountNewsletter },
+  mapa: {
+    label: 'Mapa', hint: 'Dirección, cómo llegar y mapa de Google.', icon: 'lugar', create: () => ({ eyebrow: '', title: 'Encuéntranos', text: 'Escribe la dirección', query: 'Balcón del Zócalo, Ciudad de México', linkLabel: 'Cómo llegar' }),
+    fields: [field.eyebrow, field.title, { ...field.text, label: 'Dirección' }, { key: 'query', label: 'Lo que se busca en Google Maps', type: 'text', max: 200 }, field.linkLabel, field.tone],
+    render: (props) => html`<div class="mapa">${heading(props)}<div class="acciones">${button({ ...props, link: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(props.query)}` })}<button type="button" class="boton linea" data-map>Ver mapa aquí</button></div><div class="mapa-marco" hidden></div></div>`,
+    mount: mountMap,
+  },
   modulo: { label: 'Contenido principal', hint: '', icon: 'ajustes', fixed: true, fields: [], render: () => html`<div data-module></div>` },
 };
-export const ADDABLE = ['banner', 'fotoTexto', 'tarjetas', 'texto', 'galeria', 'cifras', 'aviso', 'creditos', 'globos', 'recetas', 'medios', 'notas', 'resenas', 'foro', 'boletin'];
+export const ADDABLE = ['banner', 'fotoTexto', 'tarjetas', 'texto', 'galeria', 'cifras', 'aviso', 'creditos', 'globos', 'recetas', 'medios', 'notas', 'resenas', 'foro', 'boletin', 'mapa'];
 
 export const renderSection = (section, context) => {
   const type = SECTIONS[section.type];

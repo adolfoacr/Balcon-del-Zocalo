@@ -46,8 +46,9 @@ select t.fails(format('select public.forum_post_topic(%L,%L)',title,body),'forbi
   ('Eres un pendejo','Mensaje normal'),('Mensaje normal','qué  P U T A  cosa'),('Mensaje normal','eres un p3nd3j0'),('Mensaje normal','puuuutos todos'),('Mensaje normal','C.A.B.R.O.N'),('Mensaje normal','¡Cabrón!'),('Mensaje normal','hijo   de puta'),('Mensaje normal','qué c0ño')) v(title,body);
 select t.ok(public.forum_post_topic(title,body) is not null,'permite: '||body) from (values ('Cocina sana','Huevos con chile y panocha, el pinche de cocina y rape.'),('Disputa','La disputa y la reputación del culantro, 100 g de cálculo.'),('Años de trabajo','Hace 5 años cocino con cono y piña.')) v(title,body);
 select t.fails($$select public.save_review(6,'')$$,'invalid_post','reseña máximo 5');
-select public.save_review(5,'Muy bueno'); select public.save_review(4,'Lo cambié');
+select public.save_review(5); select public.save_review(4,'texto que no se guarda');
 select t.ok((public.reviews_overview()->>'count')='1' and (public.reviews_overview()->>'average')='4.0','una reseña por persona, editable');
+select t.ok(position('texto que no se guarda' in public.reviews_overview()::text)=0,'las reseñas son solo estrellas');
 select t.fails(format('select public.report_content(%L,%L,%L)','topic',j#>>'{}','spam'),'content_not_found','no se reporta lo propio') from t.v where k='tema';
 
 select set_config('test.uid','00000000-0000-0000-0000-000000000002',false);

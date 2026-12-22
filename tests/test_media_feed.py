@@ -76,10 +76,29 @@ class FeedTests(unittest.TestCase):
 
     def test_removed_article_is_not_linked(self):
         other = {**NOTE, "url": "https://example.com/borrada"}
-        with patch.object(feed, "read_items", return_value=([NOTE, other], [])), patch.object(feed, "responds", side_effect=lambda url: "borrada" not in url):
+        with patch.object(feed, "read_items", return_value=([NOTE, other], [])), patch.object(feed, "visit", side_effect=lambda url: ("borrada" not in url, None)):
             result = feed.refresh_source(SOURCE, {}, NOW)
         self.assertEqual(result["items"], [NOTE])
         self.assertEqual(result["status"], "ok")
+
+    def test_photo_comes_from_the_article_when_the_feed_has_none(self):
+        pages = {
+            "compartir": b'<img src="/logo.png"><meta property="og:image" content="/wp-content/uploads/cafe.jpg">',
+            "subida": b'<img src="/logo.png"><img src="data:image/gif;base64,x" data-lazy-src="/wp-content/uploads/plato.jpg">',
+        }
+        for name, photo in (("compartir", "cafe.jpg"), ("subida", "plato.jpg")):
+            with self.subTest(name), patch.object(feed, "read_items", return_value=([NOTE], [])), patch.object(feed, "fetch", side_effect=lambda url: (pages[name], url)):
+                self.assertEqual(feed.refresh_source(SOURCE, {}, NOW)["items"][0]["image"], "https://example.com/wp-content/uploads/" + photo)
+
+    def test_known_photo_survives_a_blocked_article(self):
+        previous = {"items": [{**NOTE, "image": "https://example.com/antes.jpg"}]}
+        with patch.object(feed, "read_items", return_value=([NOTE], [])), patch.object(feed, "visit", return_value=(True, None)):
+            self.assertEqual(feed.refresh_source(SOURCE, previous, NOW)["items"][0]["image"], "https://example.com/antes.jpg")
+
+    def test_copy_is_renewed_at_least_every_twelve_hours(self):
+        self.assertTrue(feed.is_recent("2026-12-21T14:00:00Z", NOW))
+        self.assertFalse(feed.is_recent("2026-12-21T12:30:00Z", NOW))
+        self.assertFalse(feed.is_recent(None, NOW))
 
 
 SOURCE = {"id": "ejemplo", "name": "Ejemplo", "home": "https://example.com/"}

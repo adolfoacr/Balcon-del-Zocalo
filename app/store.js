@@ -8,7 +8,7 @@ import { readSite, writeDocument } from './model/site.js';
 const CACHE_KEY = 'balcon-sitio';
 const FAVORITES_KEY = 'balcon-favoritos';
 
-export const service = config.demo ? new DemoService() : new SupabaseService(config.service);
+export const service = config.demo ? new DemoService(() => new SupabaseService(config.service).published()) : new SupabaseService(config.service);
 export const state = { document: null, revision: 0, site: null, account: null, bookRecipes: [], media: null, editing: false, offline: false };
 
 const readJSON = async (path) => { const response = await fetch(path, { cache: 'no-cache' }); if (!response.ok) throw new Error(`No se pudo leer ${path}`); return response.json(); };
@@ -33,6 +33,10 @@ export const loadContent = async () => {
   return { hasCopy: Boolean(cached), fresh };
 };
 export const loadMedia = async () => { state.media ??= await readJSON('data/media-news.json').catch(() => ({ sources: [] })); return state.media; };
+
+let examples = null;
+// Los proyectos de ejemplo que ya tenía la galería: se ven mientras un administrador no los quite.
+export const exampleWorks = async () => { examples ??= await readJSON('data/trabajos-ejemplo.json').then((data) => data.works).catch(() => []); return examples.filter((work) => !(state.site.hiddenWorks ?? []).includes(work.id)); };
 
 export const loadAccount = async () => {
   state.account = null;

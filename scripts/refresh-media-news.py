@@ -28,6 +28,7 @@ AGENT = "Mozilla/5.0 (compatible; BalconNews/2.0)"
 ESPERAS_REINTENTO = (20,)  # segundos antes del segundo intento de cada dirección
 TIEMPO_LECTURA = 25
 NOTAS_POR_REVISTA = 6
+HORAS_ENTRE_COPIAS = 11  # aunque no haya notas nuevas, la fecha de revisión se guarda al menos cada 12 horas
 DIAS_PARA_AVISAR = 3
 
 
@@ -100,7 +101,7 @@ class TextAndImages(HTMLParser):
         if tag in ("script", "style"):
             self.skip += 1
         elif tag == "img":
-            self.images.append(attrs.get("data-src") or attrs.get("src") or "")
+            self.images.append(attrs.get("data-src") or attrs.get("data-lazy-src") or attrs.get("src") or "")
         elif tag == "link" and "alternate" in attrs.get("rel", "") and attrs.get("type") in ("application/rss+xml", "application/atom+xml"):
             self.feeds.append(attrs.get("href", ""))
         elif tag == "meta" and attrs.get("content"):
@@ -223,9 +224,16 @@ def read_page(url):
     return page, final
 
 
+def photo_of(page, url):
+    """Foto de una nota: la que la revista ofrece para compartirla o, si no hay, la primera que subió a la nota."""
+    shared = (page.meta.get(name, "") for name in ("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"))
+    uploaded = (image for image in page.images if "/uploads/" in image)
+    return next((photo for value in (*shared, *uploaded) if (photo := https_url(value, url))), "")
+
+
 def parse_article(url):
-    meta = read_page(url)[0].meta
-    return item(meta.get("og:title", ""), url, meta.get("og:description", ""), meta.get("og:image", ""), meta.get("article:published_time", ""))
+    page = read_page(url)[0]
+    return item(page.meta.get("og:title", ""), url, page.meta.get("og:description", ""), photo_of(page, url), page.meta.get("article:published_time", ""))
 
 
 def read_front_page(home):
@@ -273,43 +281,58 @@ def read_items(source):
         return [], [*errors, f"{describe(error)} en la portada"]
 
 
-def responds(url):
-    """True si la página contesta a un lector. Un 401, 403 o 429 es un filtro contra programas, no una caída."""
+def visit(url):
+    """(contesta, página). Un 401, 403 o 429 es un filtro contra programas, no una caída."""
     try:
-        fetch(url)
-        return True
+        return True, read_page(url)[0]
     except urllib.error.HTTPError as error:
-        return error.code in (401, 403, 429)
+        return error.code in (401, 403, 429), None
     except ValueError:
-        return True  # contestó, pero la página pesa más que el límite de lectura
+        return True, None  # contestó, pero la página pesa más que el límite de lectura
     except OSError:
-        return False
+        return False, None
+
+
+def checked(entry):
+    """La nota si su página abre, con su foto completada cuando el feed no la trae. None si ya no existe."""
+    is_up, page = visit(entry["url"])
+    if not is_up:
+        return None
+    return {**entry, "image": entry["image"] or (photo_of(page, entry["url"]) if page else "")}
 
 
 def refresh_source(source, previous, now):
     """Une lo recién leído con la última copia. `status` decide si la app enlaza directo o abre un resumen."""
     items, errors = read_items(source)
     newest = sorted({entry["url"]: entry for entry in items}.values(), key=lambda entry: entry["publishedAt"], reverse=True)[:NOTAS_POR_REVISTA]
-    alive = [entry for entry in newest if responds(entry["url"])]  # cada nota se comprueba en cada corrida
-    is_up = bool(alive) or responds(source["home"])
+    known_photos = {entry["url"]: entry["image"] for entry in previous.get("items", [])}
+    alive = [entry for entry in map(checked, newest) if entry]  # cada nota se comprueba en cada corrida
+    alive = [{**entry, "image": entry["image"] or known_photos.get(entry["url"], "")} for entry in alive]
+    is_up = bool(alive) or visit(source["home"])[0]
     result = {"id": source["id"], "name": source["name"], "home": source["home"], "status": "ok" if is_up else "sin_respuesta", "lastOkAt": now if alive else previous.get("lastOkAt", ""), "items": alive or previous.get("items", [])}
     if errors and not alive:
         print(f"{source['name']}: " + "; ".join(errors))
     return result
 
 
-def days_without_news(source, now):
-    if not source["lastOkAt"]:
-        return DIAS_PARA_AVISAR
+def elapsed(since, now):
     parse = lambda value: dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
-    return (parse(now) - parse(source["lastOkAt"])).days
+    return parse(now) - parse(since)
+
+
+def days_without_news(source, now):
+    return elapsed(source["lastOkAt"], now).days if source["lastOkAt"] else DIAS_PARA_AVISAR
+
+
+def is_recent(updated_at, now):
+    return bool(updated_at) and elapsed(updated_at, now) < dt.timedelta(hours=HORAS_ENTRE_COPIAS)
 
 
 def report(sources, now):
     """Deja a la vista en GitHub qué revista falla: una corrida verde no debe esconder una fuente caída."""
-    rows = ["| Revista | Estado | Notas | Última lectura |", "|---|---|---|---|"]
+    rows = ["| Revista | Estado | Notas | Con foto | Última lectura |", "|---|---|---|---|---|"]
     for source in sources:
-        rows.append(f"| {source['name']} | {source['status']} | {len(source['items'])} | {source['lastOkAt'] or 'nunca'} |")
+        rows.append(f"| {source['name']} | {source['status']} | {len(source['items'])} | {sum(bool(entry['image']) for entry in source['items'])} | {source['lastOkAt'] or 'nunca'} |")
         if days_without_news(source, now) >= DIAS_PARA_AVISAR:
             print(f"::warning title=Revista sin actualizar::{source['name']} lleva {DIAS_PARA_AVISAR} días o más sin poder leerse.")
     print("\n".join(rows))
@@ -326,15 +349,15 @@ def main():
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     configured = json.loads((ROOT / "data/media-sources.json").read_text())["sources"]
     path = ROOT / "data/media-news.json"
-    stored = json.loads(path.read_text()).get("sources", []) if path.exists() else []
+    copy = json.loads(path.read_text()) if path.exists() else {}
+    stored = copy.get("sources", [])
     previous = {source["id"]: source for source in stored}
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(configured)) as pool:
         sources = list(pool.map(lambda source: refresh_source(source, previous.get(source["id"], {}), now), configured))
     report(sources, now)
     if all(source["status"] != "ok" for source in sources):
         raise ValueError("Ninguna revista respondió; se conserva la última copia.")
-    today_already_saved = all(source["lastOkAt"][:10] == previous.get(source["id"], {}).get("lastOkAt", "")[:10] for source in sources)
-    if visible_part(sources) == visible_part(stored) and today_already_saved:
+    if visible_part(sources) == visible_part(stored) and is_recent(copy.get("updatedAt"), now):
         print("Sin notas nuevas; no hace falta publicar de nuevo.")
         return
     path.write_text(json.dumps({"version": 2, "updatedAt": now, "sources": sources}, ensure_ascii=False, indent=1) + "\n")

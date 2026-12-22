@@ -20,12 +20,12 @@ export const normalizeImage = (value) => {
   return { src: imageSource(image.src) ? image.src : '', alt: String(image.alt ?? '').slice(0, 200), x: clamp(image.x, 0, 100, 50), y: clamp(image.y, 0, 100, 50), zoom: clamp(image.zoom, 1, 3, 1), fit: image.fit === 'contain' ? 'contain' : 'cover' };
 };
 export const photoStyle = (image) => `--x:${image.x}%;--y:${image.y}%;--z:${image.zoom}`;
-export const photo = (value, { className = '', eager = false, fallbackLabel = '', attributes = '' } = {}) => {
+export const photo = (value, { className = '', eager = false, fallbackLabel = '', attributes = '', remote = false } = {}) => {
   const image = normalizeImage(value);
   const source = imageSource(image.src);
   if (!source) return html`<span class="foto foto-vacia ${className}" ${raw(attributes)}>${fallbackLabel && html`<b>${fallbackLabel}</b>`}</span>`;
   const backdrop = image.fit === 'contain' ? raw(`<i class="foto-fondo" style="background-image:url(&quot;${escapeText(encodeURI(decodeURI(source)))}&quot;)"></i>`) : '';
-  return html`<span class="foto ${className}" data-fit="${image.fit}" style="${photoStyle(image)}" ${raw(attributes)}>${backdrop}<img src="${source}" alt="${image.alt}" ${raw(eager ? 'fetchpriority="high"' : 'loading="lazy"')} decoding="async"></span>`;
+  return html`<span class="foto ${className}" data-fit="${image.fit}" style="${photoStyle(image)}" ${raw(attributes)}>${backdrop}<img src="${source}" alt="${image.alt}" ${raw(remote ? 'referrerpolicy="no-referrer"' : '')} ${raw(eager ? 'fetchpriority="high"' : 'loading="lazy"')} decoding="async"></span>`;
 };
 
 const MAX_SIDE = 1920;

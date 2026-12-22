@@ -155,10 +155,25 @@ test('solo quien tiene cuenta escribe en el foro, y el filtro detiene groserías
   await become(page, 'otra'); await go(page, '#comunidad/foro'); await page.getByText('Una duda de masa madre').click(); await page.locator('[data-kind=topic] [data-menu]').click(); await page.click('[data-action=report]'); await page.click('dialog form .boton'); await toast(page, 'El equipo revisará'); await page.locator('[data-kind=topic] [data-menu]').click(); await page.click('[data-action=block]'); await page.locator('dialog').getByRole('button', { name: 'Bloquear', exact: true }).click(); await page.waitForTimeout(300); await go(page, '#comunidad/foro'); assert.equal(await page.getByText('Una duda de masa madre').count(), 0);
   await become(page, 'admin'); await go(page, '#admin/moderacion'); await page.locator('.reporte').getByText('Una duda de masa madre').waitFor(); await page.click('[data-action=hide]'); await page.getByText('No hay reportes pendientes').waitFor(); await close(page);
 });
-test('una persona deja una sola reseña y puede cambiarla', async () => {
-  const page = await open('cuenta'); const reviews = page.locator('.resenas'); await reviews.scrollIntoViewIfNeeded();
-  for (const [value, text] of [[4, 'Muy útil'], [5, 'Todavía mejor']]) { await page.click('[data-write]'); await page.locator(`dialog label[for=e${value}]`).click(); await page.locator('dialog textarea').fill(text); await page.locator('dialog form .boton').first().click(); await page.locator('.resenas').getByText(text).first().waitFor(); }
-  assert.equal(await page.evaluate(async () => (await import('/app/store.js')).service.data.reviews.filter((item) => item.author_id === 'u-ana').length), 1); await close(page);
+test('una persona deja una sola reseña, solo con estrellas, y puede cambiarla', async () => {
+  const page = await open('visitante'); const reviews = page.locator('.resenas'); await reviews.scrollIntoViewIfNeeded(); await page.click('[data-rate="3"]'); await page.getByText('Entra con tu cuenta').waitFor(); await become(page, 'cuenta'); await reviews.scrollIntoViewIfNeeded();
+  for (const value of [4, 5]) { await page.click(`[data-rate="${value}"]`); await page.locator(`[data-rate="${value}"][aria-pressed=true]`).waitFor(); }
+  assert.equal(await page.locator('.s-resenas textarea, .s-resenas input').count(), 0); assert.deepEqual(await page.evaluate(async () => (await import('/app/store.js')).service.data.reviews.filter((item) => item.author_id === 'u-ana').map((item) => item.rating)), [5]); await close(page);
+});
+test('Visítanos muestra los tres restaurantes, cada uno con su reserva, y el mapa', async () => {
+  const page = await open('visitante', '#visitanos');
+  for (const [id, path] of [['balcon', 'el-balcon-del-zocalo'], ['salon-central', 'salon-central'], ['taco-tasting-room', 'taco-tasting-room']]) { const link = await page.locator(`#visitanos-${id} .lamina.activa .boton`).getAttribute('href'); assert.ok(link.startsWith(`https://www.opentable.com/r/${path}`), link); }
+  await page.click('[data-map]'); assert.match(await page.locator('.mapa-marco iframe').getAttribute('src'), /google\.com\/maps/); await close(page);
+});
+test('la demostración parte del contenido publicado, con sus fotos', async () => {
+  const page = await open(); const blocks = [{ id: 'b', type: 'carousel', title: 'Salón Central', buttonLabel: 'RESERVA', slides: [{ image: 'assets/fotos/repisa.webp' }, { image: 'assets/fotos/mesa.webp' }] }];
+  await page.route(/cms_site/, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json: [{ revision: 7, document: { cmsVersion: 1, pages: [{ id: 'p', title: 'Empresas hermanas', blocks }] } }] }));
+  await page.reload(); await ready(page); await go(page, '#visitanos'); assert.equal(await page.locator('#visitanos-salon-central .lamina').count(), 2); await page.locator('#visitanos-salon-central').getByText('RESERVA').first().waitFor(); await close(page);
+});
+test('los proyectos de ejemplo se leen completos y un administrador puede quitarlos', async () => {
+  const page = await open('admin', '#comunidad'); await page.locator('[data-example]').first().waitFor(); assert.equal(await page.locator('[data-example]').count(), 4);
+  await page.locator('[data-open-example]').first().click(); await page.locator('dialog').getByText('Siguiente paso').waitFor(); await page.keyboard.press('Escape');
+  await page.locator('[data-remove-example]').first().click(); await page.locator('dialog').getByRole('button', { name: 'Quitar' }).click(); await toast(page, 'Ejemplo quitado'); await become(page, 'visitante'); await page.locator('[data-example]').first().waitFor(); assert.equal(await page.locator('[data-example]').count(), 3); await close(page);
 });
 test('un trabajo se envía, se responde y se borra', async () => {
   const page = await open('cuenta', '#comunidad/comparte'); await page.fill('[name=title]', 'Vinagre de plátano'); await page.fill('[name=summary]', 'Sobraban cáscaras de plátano cada semana.'); await page.fill('textarea[name=body]', 'Cáscaras, agua y azúcar. Fermentar dos semanas, colar y dejar oxidar al aire un mes más.'); await page.click('form .boton.dorado'); await toast(page, 'Recibimos tu trabajo');

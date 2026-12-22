@@ -15,8 +15,33 @@ const LEGACY = {
 test('el contenido anterior pasa completo y sin recetas de prueba', () => {
   const site = readSite(LEGACY);
   assert.deepEqual(site.recipes.map((recipe) => recipe.name), ['Shoyu de garbanzo']); assert.deepEqual([site.recipes[0].image.x, site.recipes[0].image.y], [20, 80]);
-  assert.deepEqual(site.notes.map((note) => note.id), ['n1']); assert.deepEqual(site.customPages.map((page) => page.id), ['eventos']); assert.equal(site.customPages[0].sections[0].text, 'Viernes');
+  assert.deepEqual(site.notes.map((note) => note.id), ['n1']); assert.deepEqual(site.customPages.map((page) => page.id), ['eventos']); assert.deepEqual(site.customPages[0].sections.map((section) => section.title), ['Eventos', 'Cena']); assert.equal(site.customPages[0].sections[1].text, 'Viernes');
   assert.ok(site.pages.visitanos.some((section) => section.slides?.[0]?.title === 'Salón Central')); assert.equal(site.pages.recetario.at(-1).slides[0].link, '#medio'); assert.deepEqual(siteProblems(site), []);
+});
+// Forma real de los restaurantes en la app publicada: nombre y botón en el bloque, fotos sin texto y retoques aparte.
+const OPENTABLE = 'https://www.opentable.com/r/';
+const restaurant = (id, title, extra = {}) => ({ id, type: 'carousel', textMode: 'shared', presentation: 'overlay', reservationTemplateVersion: 1, imageFit: 'cover', title, text: '', buttonLabel: 'RESERVA', link: `${OPENTABLE}${id}`, slides: [1, 2, 3].map((number) => ({ image: `https://fotos.example/${id}-${number}.webp`, title: '', buttonLabel: '', imageFocusX: number * 10 })), ...extra });
+const visitWith = (blocks, elementOverrides = {}) => readSite({ ...LEGACY, elementOverrides, pages: [{ id: 'section-fbc97490-7ba', title: 'Empresas hermanas', template: 'sister-companies', blocks }] }).pages.visitanos;
+test('Visítanos conserva cada restaurante con sus fotos y su reserva', () => {
+  const visit = visitWith([restaurant('block-1', 'SALON CENTRAL'), restaurant('block-2', 'TACO TASTING ROOM', { slides: [{ image: 'https://fotos.example/t.webp', title: 'Otra historia' }] }), { id: 'block-3', type: 'text', title: 'Horarios', text: 'De 8 a 23 h' }]);
+  assert.deepEqual(visit.map((section) => section.type), ['encabezado', 'banner', 'banner', 'banner', 'texto', 'mapa']);
+  const [balcon, salon, taco] = visit.filter((section) => section.type === 'banner');
+  assert.equal(balcon.slides[0].title, 'Balcón del Zócalo'); assert.ok(balcon.slides[0].link.startsWith(`${OPENTABLE}el-balcon-del-zocalo`));
+  assert.deepEqual([salon.shared, salon.slides.length, salon.slides[2].title, salon.slides[2].linkLabel, salon.slides[2].link], [true, 3, 'SALON CENTRAL', 'RESERVA', `${OPENTABLE}block-1`]);
+  assert.deepEqual([salon.slides[1].image.src, salon.slides[1].image.x], ['https://fotos.example/block-1-2.webp', 20]); assert.equal(taco.slides[0].title, 'TACO TASTING ROOM');
+});
+test('un restaurante sin enlace guardado reserva en su página de OpenTable, y los retoques visuales se respetan', () => {
+  const key = (path) => `page-section-fbc97490-7ba:article-block-block-1.${path}`;
+  const [, , salon] = visitWith([restaurant('block-1', 'Nuestros espacios', { link: undefined, reservationTemplateVersion: undefined })], {
+    [key('div-0.div-0.div-0.div-0.h2-0')]: { text: 'Salón Central' }, [key('div-0.div-0.div-0.div-0.a-0')]: { text: 'Reserva aquí' }, [key('div-0.div-0.div-1.button-0.img-0')]: { image: 'https://fotos.example/nueva.webp' }, [key('div-0.div-0.div-1.button-0.span-0')]: { text: '02' },
+  });
+  assert.deepEqual([salon.slides[0].title, salon.slides[0].linkLabel, salon.slides[0].eyebrow], ['Salón Central', 'Reserva aquí', '']);
+  assert.equal(salon.slides[0].link, `${OPENTABLE}salon-central-ciudad-de-mexico`); assert.equal(salon.slides[1].image.src, 'https://fotos.example/nueva.webp');
+});
+test('la dirección, la portada y las fotos propias del inicio también pasan', () => {
+  const site = readSite({ ...LEGACY, home: { slides: [{ image: '@chef-jars' }, { image: 'https://fotos.example/inicio.webp' }] }, bookPage: { cover: 'https://fotos.example/portada.webp' }, location: { title: 'Ven', address: 'Calle 1', query: 'Balcón', buttonLabel: 'Llegar' } });
+  const map = site.pages.visitanos.at(-1); assert.deepEqual([map.title, map.text, map.query, map.linkLabel], ['Ven', 'Calle 1', 'Balcón', 'Llegar']);
+  assert.equal(site.book.cover.src, 'https://fotos.example/portada.webp'); assert.deepEqual(site.pages.conocer.at(-1).images.map((item) => item.image.src), ['https://fotos.example/inicio.webp']);
 });
 test('publicar conserva el formato anterior y se vuelve a leer igual', () => {
   const site = readSite(LEGACY); const document = writeDocument(LEGACY, site);

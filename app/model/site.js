@@ -14,6 +14,13 @@ export const MENU = [
 ];
 export const SYSTEM_PAGES = { inicio: 'Inicio', conocer: 'Conocer más', recetario: 'Recetario', libro: 'Libro', comunidad: 'Comunidad', medio: 'En el Medio', visitanos: 'Visítanos' };
 
+// Los restaurantes de la casa y su página de reservas en OpenTable.
+const VENUES = [
+  { id: 'balcon', eyebrow: 'Restaurante', title: 'Balcón del Zócalo', text: 'Lo que sale del laboratorio llega a esta mesa, frente al Zócalo.', link: 'https://www.opentable.com/r/el-balcon-del-zocalo-ciudad-de-mexico', images: [photoOf('chef-zocalo', 60, 45, 'Vista al Zócalo desde Balcón'), photoOf('mesa', 50, 50, 'Mesa puesta con velas en Balcón del Zócalo')] },
+  { id: 'salon-central', eyebrow: 'Bar', title: 'Salón Central', text: 'Cubas y coctelería clásica en el Centro Histórico.', link: 'https://www.opentable.com/r/salon-central-ciudad-de-mexico', images: [{}] },
+  { id: 'taco-tasting-room', eyebrow: 'Barra de tacos', title: 'Taco Tasting Room', text: 'Un menú de degustación de tacos en el Centro Histórico.', link: 'https://www.opentable.com/r/taco-tasting-room-ciudad-de-mexico', images: [{}] },
+];
+
 const defaultPages = () => ({
   inicio: [
     section('banner', 'inicio-nuevo', { height: 'alta', layout: 'encima', align: 'izquierda', veil: 45, autoplay: 6, slides: [
@@ -76,7 +83,8 @@ const defaultPages = () => ({
   ],
   visitanos: [
     section('encabezado', 'visitanos-titulo', { eyebrow: '', title: 'Visítanos', text: 'Lo que sale del laboratorio se prueba en la mesa.' }),
-    section('tarjetas', 'visitanos-casas', { eyebrow: '', title: '', columns: 1, items: [{ id: 'casa-balcon', eyebrow: 'Restaurante', title: 'Balcón del Zócalo', text: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México.', link: 'https://www.google.com/maps/search/?api=1&query=Balc%C3%B3n+del+Z%C3%B3calo+5+de+Mayo+61', linkLabel: 'Cómo llegar', image: photoOf('chef-zocalo', 60, 45, 'Vista al Zócalo desde Balcón') }] }),
+    ...VENUES.map(({ id, ...venue }) => section('banner', `visitanos-${id}`, { height: 'media', layout: 'encima', align: 'izquierda', veil: 50, autoplay: 6, shared: true, slides: venue.images.map((image, index) => ({ id: `${id}-${index}`, eyebrow: venue.eyebrow, title: venue.title, text: venue.text, linkLabel: 'Reservar', link: venue.link, image })) })),
+    section('mapa', 'visitanos-mapa', { tone: 'elevado', eyebrow: 'Cómo llegar', title: 'Encuéntranos en el corazón de la ciudad', text: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México', query: 'Balcón del Zócalo, Av. 5 de Mayo 61, Ciudad de México', linkLabel: 'Cómo llegar' }),
   ],
 });
 
@@ -92,17 +100,68 @@ export const defaultSite = () => ({
 const isTest = (text) => /prueba\s*,?\s*ignorar|^prueba$/i.test(String(text ?? '').trim());
 const LEGACY_LINKS = { '#noticias': '#inicio', '#novedades': '#medio', '#comparte': '#comunidad' };
 const legacyLink = (link) => LEGACY_LINKS[link] ?? safeLink(link, '');
-const legacyImage = (item, key = 'image') => normalizeImage({ src: item[key], x: item.imageFocusX, y: item.imageFocusY, zoom: item.imageZoom ? item.imageZoom / (item.imageZoom > 3 ? 100 : 1) : 1, fit: item.imageFit, alt: item.alt });
-const toSlide = (item, block = item) => ({ id: uid('d'), eyebrow: item.eyebrow ?? '', title: item.title ?? block.title ?? '', text: item.text ?? item.description ?? block.text ?? '', linkLabel: item.buttonLabel ?? '', link: legacyLink(item.buttonLink ?? item.link), image: legacyImage(item) });
-const fromBlock = (block) => {
-  const id = `b-${String(block.id || uid('b')).slice(0, 60)}`;
-  if (block.type === 'carousel') return section('banner', id, { height: 'media', layout: block.presentation === 'overlay' ? 'encima' : 'lado', align: 'izquierda', veil: 50, autoplay: block.autoplay === false ? 0 : Math.round((block.interval || 5000) / 1000), slides: (block.slides || []).map((slide) => toSlide(slide, block)) });
-  if (block.type === 'banner') return section('banner', id, { height: 'media', layout: 'encima', align: 'izquierda', veil: 50, autoplay: 0, slides: [toSlide(block)] });
-  if (block.type === 'image') return section('galeria', id, { title: '', images: [{ id: uid('g'), image: legacyImage(block), caption: block.text ?? '' }] });
-  if (block.type === 'group') return (block.blocks || block.items || []).flatMap((child) => fromBlock(child));
-  if (block.image) return section('fotoTexto', id, { side: 'derecha', eyebrow: block.eyebrow ?? '', title: block.title ?? '', text: block.text ?? '', linkLabel: block.buttonLabel ?? '', link: legacyLink(block.buttonLink ?? block.link), image: legacyImage(block), facts: [] });
-  return section('texto', id, { eyebrow: block.eyebrow ?? '', title: block.title ?? '', text: block.text ?? '', linkLabel: block.buttonLabel ?? block.label ?? '', link: legacyLink(block.buttonLink ?? block.link), align: 'izquierda' });
+const legacyImage = (item, block = {}) => { const read = (key) => (item[key] ?? '') === '' ? block[key] : item[key]; const zoom = read('imageZoom'); return normalizeImage({ src: item.image, x: read('imageFocusX'), y: read('imageFocusY'), zoom: zoom ? zoom / (zoom > 3 ? 100 : 1) : 1, fit: read('imageFit'), alt: item.alt }); };
+const plain = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const venueIn = (...texts) => VENUES.find((venue) => plain(texts.join(' ')).includes(plain(venue.title)));
+
+// Lo que se editaba directo sobre la página se guardaba aparte, con la ruta del elemento como clave:
+// «…block-<bloque>.div-0.div-0.div-<foto>.div-0.h2-0». Aquí vuelve a su bloque y a su foto.
+const EDITED_FIELD = { h1: 'title', h2: 'title', h3: 'title', p: 'text', span: 'eyebrow', a: 'button', img: 'image' };
+const visualEdits = (block, overrides) => {
+  const edits = {};
+  for (const [key, value] of Object.entries(overrides ?? {})) {
+    const path = key.split(`block-${block.id}.`)[1];
+    const name = EDITED_FIELD[path?.match(/([a-z0-9]+)-0$/)?.[1]];
+    if (!value || !name || (name !== 'image' && path.includes('button-'))) continue;
+    const slide = path.match(/^div-0\.div-0\.div-(\d+)/)?.[1] ?? 0;
+    edits[slide] = { ...edits[slide], [name]: value };
+  }
+  return edits;
 };
+const legacyCopy = (item) => ({ eyebrow: item.eyebrow, title: item.title, text: item.text ?? item.description, linkLabel: item.buttonLabel, link: item.buttonLink ?? item.link });
+const mergeCopy = (first, second, isEmpty) => Object.fromEntries(Object.keys(first).map((key) => [key, (isEmpty(first[key]) ? second[key] : first[key]) ?? '']));
+const applyEdits = (copy, edits = {}) => {
+  const edited = (name, current) => (edits[name]?.removed ? '' : edits[name]?.text ?? current ?? '');
+  return { eyebrow: edited('eyebrow', copy.eyebrow), title: edited('title', copy.title), text: edited('text', copy.text), linkLabel: edited('button', copy.linkLabel), link: legacyLink(edits.button?.link || copy.link) };
+};
+const editedImage = (item, block, edits) => legacyImage({ ...item, ...(edits?.image?.image && { image: edits.image.image }) }, block);
+
+const fromCarousel = (block, id, edits) => {
+  const slides = block.slides ?? []; const shared = (block.textMode || 'shared') === 'shared';
+  const blockCopy = legacyCopy(block); const first = legacyCopy(slides[0] ?? {});
+  const isBlank = (value) => !value; const isMissing = (value) => value === undefined || value === null;
+  const venue = venueIn(block.title, ...slides.map((slide) => slide.title), ...Object.values(edits).map((edit) => edit.title?.text));
+  // Antes de tener texto compartido, los restaurantes guardaban su nombre y su reserva en la primera foto.
+  const common = venue && !block.reservationTemplateVersion ? mergeCopy(first, blockCopy, isBlank) : blockCopy;
+  const copyFor = (slide, index) => applyEdits(shared ? common : mergeCopy(legacyCopy(slide), blockCopy, isMissing), edits[shared ? 0 : index]);
+  return section('banner', id, {
+    height: 'media', layout: block.presentation === 'overlay' ? 'encima' : 'lado', align: 'izquierda', veil: 50, autoplay: block.autoplay === false ? 0 : Math.round((block.interval || 5000) / 1000), shared,
+    slides: slides.map((slide, index) => ({ id: uid('d'), ...copyFor(slide, index), image: editedImage(slide, block, edits[index]) })),
+  });
+};
+const fromBlock = (block, overrides) => {
+  const id = `b-${String(block.id || uid('b')).slice(0, 60)}`;
+  if (block.type === 'group') return (block.blocks || block.items || []).flatMap((child) => fromBlock(child, overrides));
+  const edits = visualEdits(block, overrides);
+  if (block.type === 'carousel') return fromCarousel(block, id, edits);
+  const copy = applyEdits({ ...legacyCopy(block), linkLabel: block.buttonLabel ?? block.label }, edits[0]); const image = editedImage(block, {}, edits[0]);
+  if (block.type === 'banner') return section('banner', id, { height: 'media', layout: 'encima', align: 'izquierda', veil: 50, autoplay: 0, shared: false, slides: [{ id: uid('d'), ...copy, image }] });
+  if (block.type === 'image') return section('galeria', id, { title: '', images: [{ id: uid('g'), image, caption: copy.text }] });
+  if (image.src) return section('fotoTexto', id, { side: 'derecha', ...copy, image, facts: [] });
+  return section('texto', id, { ...copy, align: 'izquierda' });
+};
+// Cada restaurante ocupa su lugar en «Visítanos» con sus fotos; si no guardó enlace, se usa el de su reserva.
+const placeVenues = (visit, sections) => {
+  const others = [];
+  for (const item of sections) {
+    const venue = item.type === 'banner' && venueIn(...item.slides.map((slide) => slide.title));
+    const place = venue ? visit.findIndex((entry) => entry.id === `visitanos-${venue.id}`) : -1;
+    if (place < 0) { others.push(item); continue; }
+    visit[place] = { ...item, id: visit[place].id, slides: item.slides.map((slide) => ({ ...slide, linkLabel: slide.linkLabel || 'Reservar', link: /^https:/.test(slide.link) ? slide.link : venue.link })) };
+  }
+  visit.splice(visit.findIndex((entry) => entry.type === 'mapa'), 0, ...others);
+};
+const isOwnPhoto = (value) => typeof value === 'string' && value !== '' && !value.startsWith('@');
 const LEGACY_PAGES = { noticias: 'inicio', novedades: 'medio', recetario: 'recetario', libro: 'libro', comparte: 'comunidad' };
 
 const migrateLegacy = (legacy) => {
@@ -113,13 +172,21 @@ const migrateLegacy = (legacy) => {
   }));
   site.notes = (legacy.news ?? []).filter((note) => note.title && note.verification !== 'demo' && note.channel !== 'medio' && !isTest(note.title)).map((note) => ({ id: note.id, title: note.title, kind: note.kind ?? '', excerpt: note.excerpt ?? '', body: note.body ?? '', image: legacyImage(note), link: legacyLink(note.sourceURL ?? ''), date: note.date ?? '', hidden: false }));
   const banner = legacy.home?.bookBanner;
-  if (banner?.title && banner.title !== 'Cerveza de pan') site.pages.inicio[0].slides.unshift({ ...toSlide(banner), eyebrow: 'Lo nuevo' });
+  if (banner?.title && banner.title !== 'Cerveza de pan') site.pages.inicio[0].slides.unshift({ id: uid('d'), ...applyEdits(legacyCopy(banner)), eyebrow: 'Lo nuevo', image: legacyImage(banner) });
   if (/^https:/.test(legacy.bookPage?.pdfURL ?? '')) site.book.pdf = legacy.bookPage.pdfURL;
-  for (const [from, to] of Object.entries(LEGACY_PAGES)) site.pages[to].push(...(legacy.sectionBlocks?.[from] ?? []).filter((block) => !isTest(block.title)).flatMap(fromBlock));
-  site.customPages = (legacy.pages ?? []).filter((page) => !isTest(page.title)).map((page) => ({ id: page.id, title: page.title, sections: (page.blocks ?? []).flatMap(fromBlock) }));
+  for (const [from, to] of Object.entries(LEGACY_PAGES)) site.pages[to].push(...(legacy.sectionBlocks?.[from] ?? []).filter((block) => !isTest(block.title)).flatMap((block) => fromBlock(block, legacy.elementOverrides)));
+  if (isOwnPhoto(legacy.bookPage?.cover)) site.book.cover = legacyImage({ image: legacy.bookPage.cover, alt: 'Portada del libro' });
+  const homePhotos = (legacy.home?.slides ?? []).filter((slide) => isOwnPhoto(slide.image));
+  if (homePhotos.length) site.pages.conocer.push(section('galeria', 'conocer-galeria', { title: 'El laboratorio en fotos', images: homePhotos.map((slide) => ({ id: uid('g'), image: legacyImage(slide), caption: '' })) }));
+  const { location } = legacy; const map = site.pages.visitanos.find((entry) => entry.type === 'mapa');
+  if (location) Object.assign(map, { title: location.title || map.title, text: location.address || map.text, query: location.query || map.query, linkLabel: location.buttonLabel || map.linkLabel });
+  const pages = (legacy.pages ?? []).filter((page) => !isTest(page.title));
+  const sectionsOf = (page) => (page.blocks ?? []).flatMap((block) => fromBlock(block, legacy.elementOverrides));
   // «Empresas hermanas» pasa a «Visítanos»; las demás secciones propias conservan su lugar en el menú.
-  const sisters = site.customPages.find((page) => /empresas?\s+herman/i.test(page.title));
-  if (sisters) { site.pages.visitanos.push(...sisters.sections); site.customPages = site.customPages.filter((page) => page !== sisters); }
+  const isSisters = (page) => page.template === 'sister-companies' || /empresas?\s+herman/i.test(page.title);
+  const sisters = pages.find(isSisters);
+  if (sisters) { placeVenues(site.pages.visitanos, sectionsOf(sisters)); if (sisters.description) site.pages.visitanos[0].text = sisters.description; }
+  site.customPages = pages.filter((page) => page !== sisters).map((page) => ({ id: page.id, title: page.title, sections: [section('encabezado', `${page.id}-titulo`, { eyebrow: page.eyebrow ?? '', title: page.title, text: page.description ?? '' }), ...sectionsOf(page)] }));
   const visible = new Set((legacy.navigation ?? []).filter((item) => item.visible !== false).map((item) => item.id));
   site.menu.push(...site.customPages.map((page) => ({ id: page.id, label: page.title, hidden: !visible.has(page.id) })));
   site.hiddenWorks = legacy.workPage?.removedWorkIds ?? [];

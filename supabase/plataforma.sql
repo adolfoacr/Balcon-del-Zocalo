@@ -256,20 +256,20 @@ language sql stable security definer set search_path='' as $$
     'count',(select count(*) from public.site_reviews where not hidden),
     'average',(select round(avg(rating),1) from public.site_reviews where not hidden),
     'stars',(select jsonb_object_agg(s,(select count(*) from public.site_reviews where rating=s and not hidden)) from generate_series(1,5) s),
-    'mine',(select jsonb_build_object('id',id,'rating',rating,'body',body,'hidden',hidden) from public.site_reviews where author_id=auth.uid()),
+    'mine',(select jsonb_build_object('id',id,'rating',rating,'hidden',hidden) from public.site_reviews where author_id=auth.uid()),
     'items',coalesce((select jsonb_agg(to_jsonb(x)) from (
-      select r.id,r.rating,r.body,r.hidden,public.member_name(r.author_id) author_name,r.author_id is not distinct from auth.uid() mine,r.updated_at created_at
+      select r.id,r.rating,r.hidden,public.member_name(r.author_id) author_name,r.author_id is not distinct from auth.uid() mine,r.updated_at created_at
       from public.site_reviews r where not r.hidden and (p_stars is null or r.rating=p_stars) and not public.i_blocked(r.author_id)
       order by r.updated_at desc,r.id limit greatest(1,least(coalesce(p_take,12),50)) offset greatest(0,coalesce(p_skip,0))) x),'[]'::jsonb));
 $$;
+-- Las reseñas son solo estrellas. Se conserva p_body para no romper una versión abierta de la app, pero no se guarda.
 create or replace function public.save_review(p_rating integer,p_body text default '') returns void
 language plpgsql security definer set search_path='' as $$
-declare me uuid := public.require_member(); b text := trim(coalesce(p_body,''));
+declare me uuid := public.require_member();
 begin
-  if p_rating is null or p_rating not between 1 and 5 or length(b)>600 then raise exception 'invalid_post' using errcode='22023'; end if;
-  perform public.require_clean(b);
-  insert into public.site_reviews(author_id,rating,body) values(me,p_rating,b)
-  on conflict(author_id) do update set rating=excluded.rating,body=excluded.body,updated_at=now();
+  if p_rating is null or p_rating not between 1 and 5 then raise exception 'invalid_post' using errcode='22023'; end if;
+  insert into public.site_reviews(author_id,rating) values(me,p_rating)
+  on conflict(author_id) do update set rating=excluded.rating,body='',updated_at=now();
 end $$;
 
 -- ───────────── Trabajos: me gusta, guardados y filtros ─────────────
@@ -607,7 +607,7 @@ begin
         public.member_name(public.content_author(r.target_kind,r.target_id)) author_name,
         coalesce((select p.banned from public.member_profiles p where p.user_id=public.content_author(r.target_kind,r.target_id)),false) banned,
         case r.target_kind when 'topic' then (select t.title||E'\n'||t.body from public.forum_topics t where t.id=r.target_id) when 'reply' then (select t.body from public.forum_replies t where t.id=r.target_id)
-          when 'review' then (select t.body from public.site_reviews t where t.id=r.target_id) else (select t.title||E'\n'||t.summary from public.work_submissions t where t.id=r.target_id) end content,
+          when 'review' then (select t.rating||' de 5 estrellas' from public.site_reviews t where t.id=r.target_id) else (select t.title||E'\n'||t.summary from public.work_submissions t where t.id=r.target_id) end content,
         case r.target_kind when 'topic' then (select t.hidden from public.forum_topics t where t.id=r.target_id) when 'reply' then (select t.hidden from public.forum_replies t where t.id=r.target_id)
           when 'review' then (select t.hidden from public.site_reviews t where t.id=r.target_id) else (select t.hidden from public.work_submissions t where t.id=r.target_id) end hidden
       from public.content_reports r where not r.resolved and public.content_author(r.target_kind,r.target_id) is not null group by r.target_kind,r.target_id order by max(r.created_at) desc limit 100) x),'[]'::jsonb),

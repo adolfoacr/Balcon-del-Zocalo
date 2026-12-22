@@ -35,6 +35,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Leer las seis revistas
         run: python3 scripts/refresh-media-news.py
+      - name: Mostrar la copia que se publicaría
+        run: cat data/media-news.json
       - uses: actions/upload-artifact@v4
         with:
           name: vista-previa-noticias-del-medio

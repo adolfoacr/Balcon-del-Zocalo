@@ -1,6 +1,7 @@
 // Avisos de Stripe. Es el único camino por el que un pago se convierte en acceso.
 // Secretos: STRIPE_SECRET_KEY y STRIPE_WEBHOOK_SECRET. Publicar con --no-verify-jwt: la firma de Stripe hace esa función.
-import { applySubscription, database, env, stripe } from '../_compartido/stripe.ts';
+import { database, env } from '../_compartido/base.ts';
+import { applySubscription, stripe } from '../_compartido/stripe.ts';
 
 const SIGNATURE_TOLERANCE_SECONDS = 300;
 

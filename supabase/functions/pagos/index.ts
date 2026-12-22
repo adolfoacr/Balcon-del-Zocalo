@@ -1,24 +1,7 @@
 // Pagos desde la web: abrir Stripe Checkout, abrir el portal del cliente y cancelar antes de borrar la cuenta.
 // Secretos: STRIPE_SECRET_KEY y APP_URL (dirección pública de la app; admite varias separadas por coma).
-import { applySubscription, database, env, stripe } from '../_compartido/stripe.ts';
-
-type User = { id: string; email: string; email_confirmed_at?: string };
-
-const allowedOrigins = () => env('APP_URL').split(',').map((url) => url.trim()).filter(Boolean);
-
-const corsHeaders = (origin: string) => ({
-  'Access-Control-Allow-Origin': allowedOrigins().some((url) => new URL(url).origin === origin) ? origin : 'null',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  Vary: 'Origin',
-});
-
-const signedInUser = async (request: Request): Promise<User | null> => {
-  const response = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, {
-    headers: { apikey: env('SUPABASE_ANON_KEY'), Authorization: request.headers.get('Authorization') ?? '' },
-  });
-  return response.ok ? await response.json() : null;
-};
+import { allowedOrigins, corsHeaders, database, env, signedInUser, type User } from '../_compartido/base.ts';
+import { applySubscription, stripe } from '../_compartido/stripe.ts';
 
 const customerFor = async (user: User, knownCustomer: string | null): Promise<string> => {
   if (knownCustomer) return knownCustomer;

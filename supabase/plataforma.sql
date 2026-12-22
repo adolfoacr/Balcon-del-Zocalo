@@ -325,6 +325,11 @@ insert into public.products(id,kind,name,description,position) values
  ('suscripcion-mensual','month','Suscripción mensual','Todas las recetas para suscriptores y el libro completo, mes a mes.',2),
  ('libro-pdf','item','Libro en PDF','Del descarte al descubrimiento I+D balcón, para descargar y conservar.',3)
 on conflict do nothing;
+-- Identificadores que deben llevar estos productos en App Store Connect. Vacío: no se vende en el iPhone.
+update public.products p set apple_product_id=a.apple from (values
+ ('suscripcion-anual','com.balcondelzocalo.idbalcon.anual'),('suscripcion-mensual','com.balcondelzocalo.idbalcon.mensual'),('libro-pdf','com.balcondelzocalo.idbalcon.libro')) a(id,apple)
+where p.id=a.id and p.apple_product_id='';
+create unique index if not exists products_apple on public.products(apple_product_id) where apple_product_id<>'';
 create table if not exists public.entitlements(
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -339,14 +344,17 @@ create table if not exists public.entitlements(
   unique(source,external_id,product_id)
 );
 create index if not exists entitlements_user on public.entitlements(user_id,product_id);
+-- Solo Apple: fecha del último cobro y de la última firma. Con ellas un recibo viejo no pisa a uno nuevo.
+alter table public.entitlements add column if not exists purchased_at timestamptz, add column if not exists signed_at timestamptz;
 create or replace function public.has_access(p_product text default 'suscripcion') returns boolean
 language sql stable security definer set search_path='' as $$
   select exists(select 1 from public.entitlements e where e.user_id=auth.uid() and not e.revoked
     and e.starts_at<=now() and (e.expires_at is null or e.expires_at>now()) and e.product_id in('suscripcion',p_product));
 $$;
-create or replace function public.list_products() returns table(id text,kind text,name text,description text,price_cents integer,currency text,active boolean)
+drop function if exists public.list_products(); -- cambió lo que devuelve
+create function public.list_products() returns table(id text,kind text,name text,description text,price_cents integer,currency text,active boolean,apple_product_id text)
 language sql stable security definer set search_path='' as $$
-  select p.id,p.kind,p.name,p.description,p.price_cents,p.currency,p.active from public.products p where p.active or public.is_site_admin() order by p.position,p.id;
+  select p.id,p.kind,p.name,p.description,p.price_cents,p.currency,p.active,p.apple_product_id from public.products p where p.active or public.is_site_admin() order by p.position,p.id;
 $$;
 create or replace function public.admin_save_product(p_id text,p_kind text,p_name text,p_description text,p_price_cents integer,p_active boolean) returns void
 language plpgsql security definer set search_path='' as $$
@@ -719,6 +727,32 @@ begin
   update public.entitlements set revoked=true,renews=false,updated_at=now() where source='stripe' and external_id=p_external;
 end $$;
 
+-- ───────────── Apple: solo lo llama el servidor (service_role), con recibos cuya firma ya se comprobó ─────────────
+-- p_claimant: cuenta con la sesión abierta en el iPhone (null en los avisos de Apple). p_buyer: cuenta que la app anotó al comprar.
+-- Una compra pertenece a una sola cuenta: la que ya la tiene, la que la hizo o, si se canjeó un código fuera de la app, la primera que la presenta.
+-- Repetir el mismo recibo, o recibirlos en desorden, deja el mismo resultado.
+create or replace function public.apple_apply(p_claimant uuid,p_buyer uuid,p_apple_product text,p_external text,p_expires timestamptz,p_revoked boolean,p_renews boolean,p_purchased timestamptz,p_signed timestamptz) returns text
+language plpgsql security definer set search_path='' as $$
+declare sold public.products; product text; holder uuid;
+begin
+  select * into sold from public.products where apple_product_id=p_apple_product and p_apple_product<>'';
+  if sold.id is null then return 'unknown_product'; end if;
+  product := case sold.kind when 'item' then sold.id else 'suscripcion' end;
+  perform pg_advisory_xact_lock(hashtextextended('apple:'||p_external,0));
+  select user_id into holder from public.entitlements where source='apple' and external_id=p_external and product_id=product;
+  holder := coalesce(holder,(select id from auth.users where id=p_buyer),p_claimant);
+  if holder is null then return 'unclaimed'; end if;
+  insert into public.entitlements as e(user_id,product_id,source,external_id,expires_at,revoked,renews,purchased_at,signed_at)
+  values(holder,product,'apple',p_external,p_expires,p_revoked,not p_revoked and p_expires is not null and coalesce(p_renews,true),p_purchased,p_signed)
+  on conflict(source,external_id,product_id) do update set
+    -- Sin datos de renovación (recibo del teléfono) se conserva lo que Apple ya había avisado de este mismo periodo.
+    expires_at=case when p_renews is null and e.purchased_at=excluded.purchased_at then greatest(e.expires_at,excluded.expires_at) else excluded.expires_at end,
+    renews=case when p_renews is null and not p_revoked and e.purchased_at=excluded.purchased_at then e.renews else excluded.renews end,
+    revoked=excluded.revoked,purchased_at=excluded.purchased_at,signed_at=excluded.signed_at,updated_at=now()
+  where (excluded.purchased_at,excluded.signed_at)>=(e.purchased_at,e.signed_at);
+  return case when p_claimant is null or p_claimant=holder then 'ok' else 'other_account' end;
+end $$;
+
 -- ───────────── Cierre de permisos ─────────────
 do $$
 declare t text; f record;
@@ -726,7 +760,7 @@ declare t text; f record;
   signed_in text[] := array['forum_post_topic','forum_post_reply','delete_content','report_content','block_author','my_blocks','unblock_author','save_review','set_mark','get_premium','redeem_offer','my_account','set_member_name','delete_my_account',
     'admin_save_product','admin_save_premium','admin_create_offer','admin_list_offers','admin_offer_codes','admin_set_offer','admin_revoke_code','admin_reissue_code','admin_moderation','admin_moderate','admin_unsuspend','admin_set_word','admin_members','admin_grant_access','admin_revoke_access','admin_inbox','admin_attend_message'];
   internal text[] := array['member_name','require_member','require_admin','notify_safe','plain_text','forbidden_word','require_clean','content_author','i_blocked','email_identity','code_fingerprint','new_offer_code','valid_email'];
-  server_only text[] := array['stripe_checkout_context','stripe_link_customer','stripe_customer_of','stripe_apply','stripe_revoke'];
+  server_only text[] := array['stripe_checkout_context','stripe_link_customer','stripe_customer_of','stripe_apply','stripe_revoke','apple_apply'];
 begin
   foreach t in array array['member_profiles','member_marks','banned_words','forum_topics','forum_replies','site_reviews','content_reports','member_blocks','products','entitlements','premium_content','offers','offer_codes','offer_attempts','disposable_domains','newsletter_subscribers','contact_messages','stripe_customers','stripe_events'] loop
     execute format('alter table public.%I enable row level security',t);

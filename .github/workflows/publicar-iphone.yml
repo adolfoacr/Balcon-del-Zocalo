@@ -1,0 +1,52 @@
+name: Enviar la app a App Store Connect
+
+# Se ejecuta a mano. Arma la app, la firma en la nube de Apple y la sube a TestFlight. No la publica: eso se decide en App Store Connect.
+# Necesita la cuenta de desarrollador y cuatro secretos de GitHub. Guía: iphone/PUBLICAR.md
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión que verán las personas (por ejemplo 1.0)'
+        required: true
+        default: '1.0'
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: iphone
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+      APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+      APPLE_KEY: ${{ secrets.APPLE_KEY }}
+      APP_URL: ${{ vars.APP_URL }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que están los datos de Apple
+        run: |
+          for dato in APPLE_TEAM_ID APPLE_KEY_ID APPLE_ISSUER_ID APPLE_KEY APP_URL; do test -n "${!dato}" || { echo "Falta $dato en GitHub. Consulta iphone/PUBLICAR.md."; exit 1; }; done
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "La versión debe ser como 1.0 o 1.0.1"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run preparar
+      # Se arma sin firma y se firma al exportar: así no hace falta registrar un iPhone de desarrollo en la cuenta.
+      - name: Armar
+        run: xcodebuild archive -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/datos MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Firmar y subir
+        run: |
+          llave="$RUNNER_TEMP/AuthKey.p8"; (umask 077; printf '%s\n' "$APPLE_KEY" > "$llave"); trap 'rm -f "$llave"' EXIT
+          plutil -create xml1 build/exportar.plist
+          plutil -insert method -string app-store-connect build/exportar.plist
+          plutil -insert destination -string upload build/exportar.plist
+          plutil -insert signingStyle -string automatic build/exportar.plist
+          plutil -insert teamID -string "$APPLE_TEAM_ID" build/exportar.plist
+          xcodebuild -exportArchive -archivePath build/app.xcarchive -exportOptionsPlist build/exportar.plist -exportPath build/salida -allowProvisioningUpdates -authenticationKeyPath "$llave" -authenticationKeyID "$APPLE_KEY_ID" -authenticationKeyIssuerID "$APPLE_ISSUER_ID"

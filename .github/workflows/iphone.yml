@@ -45,3 +45,25 @@ jobs:
             iphone/capturas
             iphone/resultado.xcresult
           if-no-files-found: ignore
+
+  tienda:
+    name: Versión para la App Store, sin firmar
+    runs-on: xcode-27
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: iphone
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run preparar
+      - run: xcodebuild archive -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/datos CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Comprobar nombre, identificador y que no lleve la demostración
+        run: |
+          app=build/app.xcarchive/Products/Applications/App.app
+          test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = 'I+D Balcón'
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.balcondelzocalo.idbalcon
+          test -f "$app/PrivacyInfo.xcprivacy"
+          ! grep -q '"demo":true' "$app/public/index.html"

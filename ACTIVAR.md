@@ -44,6 +44,10 @@ Haz todo primero en **modo de prueba**.
 
 Cuando funcione, cambia las dos claves de Stripe por las reales y vuelve a crear el webhook en modo real.
 
+## 5. Cobros en el iPhone
+
+Los hace Apple, no Stripe. Necesitan la cuenta de desarrollador de Apple. Los pasos están en [iphone/PUBLICAR.md](iphone/PUBLICAR.md).
+
 Las claves secretas se escriben solo en Supabase, Stripe y GitHub Secrets. Nunca en un archivo del repositorio.
 
 ## Qué protege los QR

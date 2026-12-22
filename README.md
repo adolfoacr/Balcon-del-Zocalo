@@ -2,10 +2,12 @@
 
 App web de investigación y desarrollo de Balcón del Zócalo: recetario, libro, comunidad, «En el Medio», suscripción y panel de administración.
 
-Es un sitio estático sin compilación: lo que está en el repositorio es lo que se publica. Las cuentas, el contenido y los permisos viven en Supabase; los pagos, en Stripe.
+Es un sitio estático sin compilación: lo que está en el repositorio es lo que se publica. Las cuentas, el contenido y los permisos viven en Supabase; los pagos, en Stripe (web) y en la App Store (iPhone).
 
 - **Probar sin tocar nada real:** abre `index.html?demo=1`. Arriba se elige entre visitante, dos cuentas y administrador.
+- **Ver la versión de iPhone en el navegador:** `index.html?demo=1&canal=ios`, con compras simuladas.
 - **Activar foro, QR y pagos:** [ACTIVAR.md](ACTIVAR.md)
+- **Publicar en la App Store:** [iphone/PUBLICAR.md](iphone/PUBLICAR.md)
 
 ## Dónde está cada cosa
 
@@ -20,6 +22,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 | `app/services/` | Conexión con Supabase y su doble para la demostración, con los mismos métodos |
 | `data/` | Recetas del libro y noticias de las revistas |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
+| `iphone/` | App de iPhone: lleva dentro esta misma app web y agrega la compra de Apple |
 | `assets/marca/` | Logo e íconos. Para cambiar de logo se reemplazan estos archivos o se sube uno desde el panel |
 
 `assets/img` y `assets/projects` guardan fotos que usa el contenido publicado antes de esta versión.
@@ -28,7 +31,8 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 
 - El repositorio es público: ninguna clave secreta ni receta de pago va aquí. Las recetas reservadas se guardan en la base y se entregan solo a quien tiene acceso.
 - Los permisos de suscripción se escriben únicamente desde el servidor.
-- `?canal=ios` oculta pagos, códigos y precios, como pide Apple. La app de iPhone debe abrirse con ese canal.
+- En el iPhone (`?canal=ios`) solo se vende con la compra de Apple: nada de Stripe, códigos QR ni enlaces a pagar en la web.
+- Un recibo de Apple da acceso únicamente después de comprobar su firma en el servidor.
 - La dirección del sitio no está fija en el código. Al mudar de alojamiento se cambia `APP_URL` en Supabase y `SITIO` en `service-health.yml`.
 
 ## Revistas
@@ -39,7 +43,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 
 ```sh
 node --test tests/modelo.test.mjs
-node --experimental-strip-types --test tests/pagos.test.mjs
+node --experimental-strip-types --test tests/pagos.test.mjs tests/apple.test.mjs
 python3 -m unittest discover -s tests -p 'test_media_feed.py'
 bash tests/sql/correr.sh                 # necesita PostgreSQL
 node --test tests/navegador.test.mjs     # necesita Playwright con Chromium
@@ -47,4 +51,4 @@ node --test tests/navegador.test.mjs     # necesita Playwright con Chromium
 
 ## Componentes de terceros
 
-PDF.js (Apache 2.0), qrcode-generator (MIT), jsQR (Apache 2.0), Urbanist y Shantell Sans (SIL OFL 1.1).
+En el iPhone: Capacitor (MIT) y @capgo/native-purchases (MPL 2.0). En la web: PDF.js (Apache 2.0), qrcode-generator (MIT), jsQR (Apache 2.0), Urbanist y Shantell Sans (SIL OFL 1.1).

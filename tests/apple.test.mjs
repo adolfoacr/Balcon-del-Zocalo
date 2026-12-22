@@ -69,6 +69,11 @@ test('un certificado que Apple no dio para firmar recibos no sirve', async () =>
     await assert.rejects(verifyChain(certificates.prueba.slice(1), at), /chain_length/);
   } finally { trust.root = mine; }
 });
+test('la app de iPhone, el servidor y la base usan los mismos identificadores', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  assert.equal(JSON.parse(read('iphone/capacitor.config.json')).appId, BUNDLE_ID);
+  for (const product of ['anual', 'mensual', 'libro']) for (const file of ['supabase/plataforma.sql', 'app/services/demo.js', 'iphone/PUBLICAR.md', 'iphone/ios/App/Pruebas/Tienda.storekit']) assert.ok(read(file).includes(`${BUNDLE_ID}.${product}`), `${product} en ${file}`);
+});
 test('comprar en el iPhone da acceso a la cuenta que tiene la sesión', async () => {
   const response = await confirm([receipt()]);
   assert.deepEqual(await response.json(), { results: ['ok'] }); assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'capacitor://localhost');

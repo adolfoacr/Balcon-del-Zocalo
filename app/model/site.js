@@ -41,8 +41,7 @@ const defaultPages = () => ({
     section('recetas', 'inicio-recetas', { eyebrow: '', title: 'Para empezar', category: 'Todos', amount: 8 }),
     section('cifras', 'inicio-resultados', { tone: 'elevado', eyebrow: 'Resultados', title: 'Lo que hemos visto hasta hoy', items: [
       { id: 'r-recetas', value: '41', label: 'recetas probadas y documentadas en el libro' },
-      { id: 'r-rentabilidad', value: '2 %', label: 'más rentabilidad con design thinking, según DPL News (julio de 2024)', pending: true },
-      { id: 'r-escuelas', value: '35', label: 'escuelas en el programa de practicantes, según DPL News (julio de 2024)', pending: true },
+      { id: 'r-escuelas', value: '35', label: 'escuelas de la Ciudad de México y sus alrededores colaboran con nuestro programa de practicantes' },
     ] }),
     section('texto', 'inicio-aplicaciones', { eyebrow: 'Aplicaciones', title: 'De la prueba al plato', text: 'Un fermento no termina en el frasco. En Aplicaciones reunimos usos concretos: salsas, sales, jarabes y masas que salen de una merma y vuelven a la carta.', linkLabel: 'Ver aplicaciones', link: '#recetario/categoria/aplicaciones', align: 'centro' }),
     section('medios', 'inicio-medios', { eyebrow: 'En el Medio', title: 'Lo que se está publicando', layout: 'compacto' }),

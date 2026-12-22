@@ -4,7 +4,7 @@ import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
 import { service, state, allRecipes, findRecipe, favorites, toggleFavorite, canOpen } from '../store.js';
 import { CATEGORIES } from '../model/site.js';
-import { config } from '../config.js';
+import { config, appURL } from '../config.js';
 import { recipeCard, emptyState } from './live.js';
 
 const slug = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -36,7 +36,7 @@ export const listenFavorites = () => document.addEventListener('click', async (e
   event.preventDefault(); const on = await toggleFavorite(heart.dataset.favorite); heart.setAttribute('aria-pressed', on); toast(on ? 'Guardada en Favoritos' : 'Quitada de Favoritos');
 });
 
-const wall = () => html`<div class="muro">${icon('candado')}<h2>Receta para suscriptores</h2><p>Con la suscripción ves los ingredientes, la preparación y los cuidados de todas las recetas.</p>${config.features.stripe ? html`<a class="boton dorado" href="#planes">Ver planes</a>` : ''}${!service.user && html`<a class="boton linea" href="#cuenta">Ya tengo cuenta</a>`}</div>`;
+const wall = () => html`<div class="muro">${icon('candado')}<h2>Receta para suscriptores</h2><p>Con la suscripción ves los ingredientes, la preparación y los cuidados de todas las recetas.</p>${config.features.plans && html`<a class="boton dorado" href="#planes">Ver planes</a>`}${!service.user && html`<a class="boton linea" href="#cuenta">Ya tengo cuenta</a>`}</div>`;
 const preparation = (recipe) => html`<div class="receta-cuerpo"><section><h2>Ingredientes</h2><ul class="ingredientes">${recipe.ingredients.map((item) => html`<li><label><input type="checkbox"><span>${item}</span></label></li>`)}</ul></section>
   <section><h2>Preparación</h2><ol class="pasos">${recipe.steps.map((step) => html`<li><div>${step.title && html`<b>${step.title}</b>`}<p>${lines(step.text)}</p></div></li>`)}</ol>${recipe.safety && html`<aside class="cuidado">${icon('alerta')}<div><b>Qué cuidar</b><p>${recipe.safety}</p></div></aside>`}</section></div>`;
 
@@ -53,7 +53,7 @@ export const recipePage = {
     if (recipe.access !== 'suscripcion') render(body, preparation(recipe));
     else if (!canOpen(recipe)) render(body, wall());
     else withBusy(null, async () => { const content = await service.rpc('get_premium', { p_id: recipe.id }); render(body, preparation({ ...recipe, ...content, ingredients: content?.ingredients ?? recipe.ingredients, steps: content?.steps ?? recipe.steps })); });
-    $('[data-share]', root)?.addEventListener('click', async () => { const data = { title: recipe.name, url: location.href }; if (navigator.share) await navigator.share(data).catch(() => null); else { await navigator.clipboard.writeText(data.url); toast('Enlace copiado'); } });
+    $('[data-share]', root)?.addEventListener('click', async () => { const data = { title: recipe.name, url: appURL() + location.hash }; if (navigator.share) await navigator.share(data).catch(() => null); else { await navigator.clipboard.writeText(data.url); toast('Enlace copiado'); } });
   },
 };
 

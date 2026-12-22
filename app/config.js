@@ -10,8 +10,9 @@ export const config = {
   channel,
   demo: new URLSearchParams(location.search).has('demo'),
   // En iPhone, Apple exige su propia compra integrada y no admite códigos externos que abran contenido.
-  features: { stripe: channel === 'web', offers: channel === 'web' },
+  features: { stripe: channel === 'web', offers: channel === 'web', apple: channel === 'ios', plans: channel === 'web' || channel === 'ios' },
   address: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México',
 };
 // La dirección se toma de donde esté publicada la app: al mudar de alojamiento no hay nada que cambiar.
-export const appURL = () => location.origin + location.pathname;
+// La app de iPhone trae sus propios archivos, así que lleva anotada la dirección pública (iphone/preparar.mjs).
+export const appURL = () => serviceConfig.web ?? location.origin + location.pathname;

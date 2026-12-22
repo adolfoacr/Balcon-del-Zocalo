@@ -184,6 +184,28 @@ test('una revista caída muestra el resumen y nunca lleva a una página rota', a
   const page = await open('visitante', '#medio'); await page.waitForSelector('.revista'); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); assert.equal(await page.locator('.revista').count(), media.sources.length); const down = media.sources.find((source) => source.status !== 'ok');
   if (down) { await page.locator(`.revista-principal[data-source="${down.id}"]`).click(); await page.locator('dialog').getByText('Buscar la nota').waitFor(); } await close(page);
 });
-test('la versión de iPhone no ofrece pagos ni códigos', async () => {
-  const context = await browser.newContext({ viewport: PHONE }); const page = await context.newPage(); await page.goto(`${base}&canal=ios`); await ready(page); for (const route of ['#inicio', '#planes', '#canjear', '#libro', '#cuenta']) { await page.evaluate((hash) => { location.hash = hash; }, route); await page.waitForTimeout(200); assert.equal(await page.locator('[data-buy], a[href="#planes"]:visible, a[href="#canjear"]:visible').count(), 0, route); } await context.close();
+// ───── iPhone: compra de Apple simulada ─────
+const openIPhone = async (person, hash) => {
+  const page = await open(person, '#inicio', PHONE);
+  await page.evaluate(async () => { const { service } = await import('/app/store.js'); const { data } = service; data.products[0].price_cents = 99900; data.products[2].price_cents = 29900; service.become(data.person); });
+  await page.goto(`${base}&canal=ios${hash}`); await ready(page); await page.waitForTimeout(200); return page;
+};
+test('la versión de iPhone no ofrece Stripe ni códigos QR', async () => {
+  const page = await openIPhone('cuenta', '#inicio');
+  for (const route of ['#inicio', '#planes', '#canjear', '#libro', '#cuenta', '#recetario']) { await go(page, route); assert.equal(await page.locator('[data-portal], a[href="#canjear"]:visible').count(), 0, route); assert.equal(await page.getByText(/Stripe|canjéalo/i).count(), 0, route); }
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0); await close(page);
+});
+test('en el iPhone la suscripción se compra con Apple y queda en la cuenta', async () => {
+  const page = await openIPhone('cuenta', '#planes');
+  await page.getByText('$999.00').waitFor(); assert.ok(await page.locator('[data-buy=suscripcion-mensual]').isDisabled(), 'sin precio de Apple no se vende'); assert.equal(await page.locator('a[href*="stdeula"], .pagina a[href="#privacidad"], .pagina a[href="#terminos"]').count(), 3);
+  await page.click('[data-buy=suscripcion-anual]'); await toast(page, 'Listo. Tu compra ya está en tu cuenta.'); await toast(page, 'Tu suscripción está activa');
+  assert.ok(await page.locator('[data-buy=suscripcion-anual]').isDisabled(), 'no se paga dos veces');
+  await go(page, '#cuenta'); await page.getByText(/App Store · Se renueva/).waitFor(); assert.ok(await page.locator('[data-apple-manage]').isVisible());
+  await page.click('[data-delete-account]'); await page.getByText(/no se cancela al borrar la cuenta/).waitFor(); await page.keyboard.press('Escape');
+  await page.goto(base); await ready(page); await go(page, '#cuenta'); await page.getByText('Contrataste tu suscripción en el iPhone').waitFor(); await close(page);
+});
+test('en el iPhone el libro se compra aparte y sin cuenta se pide entrar', async () => {
+  const page = await openIPhone('visitante', '#planes'); await page.click('[data-buy=libro-pdf]'); await page.getByText('Entra con tu cuenta').waitFor(); await page.keyboard.press('Escape');
+  await page.evaluate(async () => { (await import('/app/store.js')).service.become('cuenta'); }); await page.reload(); await ready(page); await page.click('[data-buy=libro-pdf]'); await toast(page, 'Listo. Tu compra');
+  await go(page, '#libro'); await page.getByText('Ya tienes acceso a la descarga.').waitFor(); await close(page);
 });

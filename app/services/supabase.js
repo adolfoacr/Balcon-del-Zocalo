@@ -121,6 +121,8 @@ export class SupabaseService {
     if (data?.error) throw toServiceError(400, { message: data.error });
     return data;
   }
+  // Entrega los recibos firmados por Apple. Responde, para cada uno, si quedó en la cuenta.
+  async confirmApple(receipts) { const { results } = await this.request('/functions/v1/apple', { method: 'POST', json: { receipts } }); return results; }
   async deleteAccount() {
     const works = await this.works(true).catch(() => []);
     const files = works.flatMap((work) => work.attachment_paths ?? []);

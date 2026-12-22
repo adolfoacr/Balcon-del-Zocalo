@@ -10,6 +10,7 @@ import { mountBook, readerPage } from './views/book.js';
 import { mountCommunity } from './views/community.js';
 import { accountPage } from './views/account.js';
 import { plansPage, redeemPage } from './views/plans.js';
+import { startAppStore } from './services/apple.js';
 import { contactPage, rulesPage, privacyPage, termsPage } from './views/info.js';
 import { emptyState } from './views/live.js';
 import { PEOPLE } from './services/demo.js';
@@ -18,7 +19,7 @@ const LEGACY_ROUTES = { noticias: 'inicio', novedades: 'medio', comparte: 'comun
 const modules = { recetario: mountRecipeBook, libro: mountBook, comunidad: mountCommunity };
 const adminPage = { title: () => 'Panel', render: () => html`<div class="ancho pagina" data-admin></div>`, mount: async (root, params) => (await import('./admin/panel.js')).mountPanel($('[data-admin]', root), params) };
 const PAGES = { cuenta: accountPage, contacto: contactPage, normas: rulesPage, privacidad: privacyPage, terminos: termsPage, admin: adminPage, nota: notePage };
-if (config.features.stripe) PAGES.planes = plansPage;
+if (config.features.plans) PAGES.planes = plansPage;
 if (config.features.offers) PAGES.canjear = redeemPage;
 
 const main = $('#contenido');
@@ -63,9 +64,9 @@ export const drawFrame = () => {
   const menu = visibleMenu(); const { brand } = state.site; const phoneTabs = menu.filter((item) => PHONE_TABS.includes(item.id));
   render($('#encabezado'), html`<a class="logo" href="#inicio" aria-label="${brand.name}, inicio"><img src="${brand.logo || 'assets/marca/logo.svg'}" alt="${brand.name}"></a>
     <nav class="menu" aria-label="Principal">${menu.map((item) => html`<a href="#${item.id}" data-nav="${item.id}">${item.label}</a>`)}</nav>
-    <div class="menu-derecha">${config.features.stripe && !state.account?.subscribed && html`<a class="suscribirme" href="#planes" data-nav="planes">Suscripción</a>`}${service.isAdmin && html`<a class="redondo" href="#admin" data-nav="admin" aria-label="Panel de administración">${icon('ajustes')}</a>`}<a class="redondo" href="#cuenta" data-nav="cuenta" aria-label="${service.user ? 'Mi cuenta' : 'Entrar'}">${icon('cuenta')}</a></div>`);
+    <div class="menu-derecha">${config.features.plans && !state.account?.subscribed && html`<a class="suscribirme" href="#planes" data-nav="planes">Suscripción</a>`}${service.isAdmin && html`<a class="redondo" href="#admin" data-nav="admin" aria-label="Panel de administración">${icon('ajustes')}</a>`}<a class="redondo" href="#cuenta" data-nav="cuenta" aria-label="${service.user ? 'Mi cuenta' : 'Entrar'}">${icon('cuenta')}</a></div>`);
   render($('#barra-telefono'), html`${phoneTabs.map((item) => html`<a href="#${item.id}" data-nav="${item.id}">${icon(item.icon)}<span>${item.label}</span></a>`)}<button type="button" data-more aria-expanded="false" aria-controls="menu-mas">${icon('mas')}<span>Más</span></button>`);
-  render($('#menu-mas'), html`${menu.filter((item) => !PHONE_TABS.includes(item.id)).map((item) => html`<a href="#${item.id}">${icon(item.icon)}${item.label}</a>`)}<a href="#conocer">${icon('estrella')}Conocer más</a>${config.features.stripe && html`<a href="#planes">${icon('regalo')}Suscripción</a>`}<a href="#cuenta">${icon('cuenta')}${service.user ? 'Mi cuenta' : 'Entrar o crear cuenta'}</a>${service.isAdmin && html`<a href="#admin">${icon('ajustes')}Panel de administración</a>`}`);
+  render($('#menu-mas'), html`${menu.filter((item) => !PHONE_TABS.includes(item.id)).map((item) => html`<a href="#${item.id}">${icon(item.icon)}${item.label}</a>`)}<a href="#conocer">${icon('estrella')}Conocer más</a>${config.features.plans && html`<a href="#planes">${icon('regalo')}Suscripción</a>`}<a href="#cuenta">${icon('cuenta')}${service.user ? 'Mi cuenta' : 'Entrar o crear cuenta'}</a>${service.isAdmin && html`<a href="#admin">${icon('ajustes')}Panel de administración</a>`}`);
   render($('#pie'), html`<div class="ancho"><div><img src="assets/marca/logo.svg" alt="${brand.name}" loading="lazy"><p>${brand.footer}</p><p class="suave">${config.address}</p><a href="#visitanos">Reservar y cómo llegar</a></div><nav aria-label="Secciones">${menu.map((item) => html`<a href="#${item.id}">${item.label}</a>`)}</nav><nav aria-label="Ayuda"><a href="#contacto">Contacto</a><a href="#normas">Normas de la comunidad</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a></nav></div>`);
 };
 const listenFrame = () => {
@@ -100,7 +101,7 @@ const start = async () => {
   addEventListener('editar', startEditor);
   addEventListener('hashchange', () => drawPage()); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
   fresh.then((changed) => { if (changed && !state.editing) { drawFrame(); drawPage({ keepScroll: true }); } if (state.offline) toast('Sin conexión con el servicio: ves la última copia guardada.', 'error'); });
-  await session; await loadAccount();
+  await session; await loadAccount(); if (config.features.apple) startAppStore();
   if (service.user || service.issue) { drawFrame(); if (service.notice || service.issue || service.isAdmin || state.account?.subscribed || ['cuenta', 'admin', 'comunidad', 'inicio'].includes(routeParts().page)) drawPage({ keepScroll: true }); }
 };
 start();

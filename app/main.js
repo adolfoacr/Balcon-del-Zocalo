@@ -3,7 +3,7 @@ import { html, $, $$, render, toast } from './lib/dom.js';
 import { icon } from './lib/icons.js';
 import { config } from './config.js';
 import { service, state, loadContent, loadAccount } from './store.js';
-import { MENU, SYSTEM_PAGES, pageSections } from './model/site.js';
+import { MENU, SYSTEM_PAGES, pageSections, readSite } from './model/site.js';
 import { renderSection, mountSection } from './sections.js';
 import { mountRecipeBook, listenFavorites, recipePage, notePage } from './views/recipes.js';
 import { mountBook, readerPage } from './views/book.js';
@@ -82,14 +82,22 @@ const drawDemoBar = () => {
   $('#demo button').addEventListener('click', () => { service.reset(); localStorage.removeItem('balcon-favoritos'); location.reload(); });
 };
 
+// ───── Editor ─────
+const showPublished = () => { state.site = readSite(state.document); drawFrame(); drawPage({ keepScroll: true }); };
+export const startEditor = async () => { if (state.editing || !service.isAdmin) return; const { openEditor } = await import('./editor/editor.js'); await openEditor({ drawPage, drawFrame, redrawSection, routeParts, showPublished }); };
+// Vista de teléfono del editor: la misma app, leyendo el borrador guardado en este equipo.
+const showDraft = async () => { const { readDraft, onDraftSaved } = await import('./editor/draft.js'); const use = async () => { const draft = await readDraft(); if (draft) { state.site = draft.site; drawFrame(); drawPage({ keepScroll: true }); } }; await use(); onDraftSaved(use); };
+
 const start = async () => {
   document.body.dataset.canal = config.channel;
-  if (config.demo) drawDemoBar();
+  if (config.demo && !new URLSearchParams(location.search).has('borrador')) drawDemoBar();
   const content = loadContent(); const session = service.restore().catch((error) => { console.error(error); });
   const { fresh, hasCopy } = await content;
   // Sin copia guardada se espera a la versión publicada para no mostrar contenido que cambia enseguida.
   if (!hasCopy && !config.demo) await Promise.race([fresh, new Promise((resolve) => { setTimeout(resolve, 2500); })]);
   drawFrame(); listenFrame(); listenFavorites(); drawPage(); document.body.classList.remove('cargando');
+  const previewing = new URLSearchParams(location.search).has('borrador'); if (previewing) { document.body.classList.add('vista-previa'); await showDraft(); return; }
+  addEventListener('editar', startEditor);
   addEventListener('hashchange', () => drawPage()); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
   fresh.then((changed) => { if (changed && !state.editing) { drawFrame(); drawPage({ keepScroll: true }); } if (state.offline) toast('Sin conexión con el servicio: ves la última copia guardada.', 'error'); });
   await session; await loadAccount();

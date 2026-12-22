@@ -22,6 +22,7 @@ const REASONS = {
   invalid_email: 'Revisa que el correo esté escrito correctamente.', chef_required: 'Solo la cuenta asignada al chef puede responder propuestas.', invalid_submission: 'Revisa la extensión de los textos y que el enlace empiece con https.',
   daily_submission_limit: 'Puedes enviar hasta cinco trabajos por día.', invalid_attachment: 'No pudimos verificar tus archivos adjuntos.', admin_required: 'Tu cuenta no tiene permisos de administración.', owner_required: 'Solo la cuenta propietaria puede hacer esto.',
   revision_conflict: 'Otra persona publicó cambios mientras editabas. Carga la última versión; tu borrador se conserva.', owner_cannot_be_changed_here: 'La cuenta propietaria no se cambia desde este panel.', registered_confirmed_account_required: 'Esa cuenta debe estar registrada y con el correo confirmado.',
+  demo_lleno: 'La demostración ya no tiene espacio en este navegador. Usa «Empezar de cero».',
   not_configured: 'Los pagos todavía no están activados.', price_missing: 'Este producto todavía no tiene precio.', already_owned: 'Ya tienes acceso a esto en tu cuenta.', no_customer: 'Tu cuenta todavía no tiene pagos.', payment_unavailable: 'No pudimos abrir el pago. No se hizo ningún cargo; intenta de nuevo.',
 };
 export const REDEEM_REASONS = {

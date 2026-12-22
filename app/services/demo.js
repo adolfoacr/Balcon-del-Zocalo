@@ -1,6 +1,5 @@
 // Servicio simulado: la app completa funciona en el navegador, sin tocar la base real.
 // Repite las reglas de supabase/plataforma.sql para poder probarlas con distintas cuentas.
-import { blobToDataURL } from '../lib/image.js';
 import { forbiddenWord } from './filter.js';
 import { toServiceError } from './errors.js';
 
@@ -63,7 +62,8 @@ export class DemoService {
   }
   async history() { return this.data.revisions; }
   async works(mineOnly) { return this.data.works.filter((work) => !mineOnly || work.author_id === this.user?.id).map((work) => ({ ...work, author_name: this.#name(work.author_id) })); }
-  async upload(file) { return blobToDataURL(file); }
+  // La demostración guarda todo en este navegador: las fotos se reducen para que quepan.
+  async upload(file) { const bitmap = await createImageBitmap(file); const ratio = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height)); const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width * ratio, height: bitmap.height * ratio }); canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height); return canvas.toDataURL('image/webp', 0.7); }
   async uploadWork() { return 'demo/archivo.pdf'; }
   async uploadBook() { this.data.bookUploaded = true; this.#save(); return 'libro.pdf'; }
   async workFile() { return 'assets/books/libro-bz-20261110.pdf'; }

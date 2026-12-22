@@ -9,7 +9,9 @@ const toMarkup = (value) => {
   if (Array.isArray(value)) return value.map(toMarkup).join('');
   return value === false || value === null || value === undefined || value === true ? '' : escapeText(value);
 };
-export const html = (strings, ...values) => new Safe(strings.reduce((out, part, index) => out + toMarkup(values[index - 1]) + part));
+// Dentro de un atributo (aria-pressed="${activo}") un booleano se escribe; fuera, no pinta nada.
+const place = (value, before) => (typeof value === 'boolean' && before.endsWith('="') ? String(value) : toMarkup(value));
+export const html = (strings, ...values) => new Safe(strings.reduce((out, part, index) => out + place(values[index - 1], strings[index - 1]) + part));
 export const raw = (text) => new Safe(text);
 export const lines = (text) => String(text ?? '').split('\n').map((line, index) => html`${index > 0 && raw('<br>')}${line}`);
 export const paragraphs = (text) => String(text ?? '').split(/\n{2,}/).filter(Boolean).map((part) => html`<p>${lines(part)}</p>`);

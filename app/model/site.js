@@ -16,8 +16,8 @@ export const SYSTEM_PAGES = { inicio: 'Inicio', conocer: 'Conocer más', recetar
 
 const defaultPages = () => ({
   inicio: [
-    section('banner', 'inicio-nuevo', { height: 'alta', layout: 'encima', align: 'izquierda', veil: 55, autoplay: 6, slides: [
-      { id: 'nuevo-1', eyebrow: 'Lo nuevo', title: 'Cerveza de pan', text: 'El pan que sobra también tiene una segunda vida. Conoce esta prueba de aprovechamiento del laboratorio.', linkLabel: 'Ver la receta', link: '#recetario/libro-cerveza-de-pan', image: photoOf('laboratorio', 60, 22, 'Botellas, jarras de cerveza de pan, panes y fermentos en la barra del laboratorio') },
+    section('banner', 'inicio-nuevo', { height: 'alta', layout: 'encima', align: 'izquierda', veil: 45, autoplay: 6, slides: [
+      { id: 'nuevo-1', eyebrow: 'Lo nuevo', title: 'Cerveza de pan', text: 'El pan que sobra también tiene una segunda vida. Conoce esta prueba de aprovechamiento del laboratorio.', linkLabel: 'Ver la receta', link: '#recetario/libro-cerveza-de-pan', image: photoOf('cerveza-de-pan', 12, 60, 'Pan tostado en trozos, frascos y agua para empezar una cerveza de pan') },
     ] }),
     section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir.', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
       { id: 'q-quien', label: 'Quiénes', value: 'El chef Checo y el equipo de cocina de Balcón del Zócalo' },
@@ -44,7 +44,7 @@ const defaultPages = () => ({
   ],
   conocer: [
     section('globos', 'conocer-globos', { eyebrow: 'Conocer más', title: 'Toca un globo', text: 'Cada uno cuenta una parte de lo que hacemos en el laboratorio.', items: [
-      { id: 'g-que', label: '¿Qué hacemos?', text: 'Investigación y desarrollo de cocina: fermentación, conservación y aprovechamiento. Cada preparación se prueba, se ajusta y se documenta.', image: photoOf('pruebas') },
+      { id: 'g-que', label: '¿Qué hacemos?', text: 'Investigación y desarrollo de cocina: fermentación, conservación y aprovechamiento. Cada preparación se prueba, se ajusta y se documenta.', image: photoOf('laboratorio', 50, 72) },
       { id: 'g-quienes', label: '¿Quiénes?', text: 'El chef Checo dirige I+D con el equipo de cocina de Balcón del Zócalo.', image: photoOf('equipo', 50, 35) },
       { id: 'g-donde', label: '¿Dónde?', text: 'En la cocina de Balcón del Zócalo, Av. 5 de Mayo 61, Centro Histórico de la Ciudad de México.', image: photoOf('chef-zocalo', 60, 40) },
       { id: 'g-cuando', label: '¿Desde cuándo?', text: 'Desde alrededor de 2018.', image: photoOf('pizarron'), pending: true },
@@ -95,7 +95,7 @@ const legacyLink = (link) => LEGACY_LINKS[link] ?? safeLink(link, '');
 const legacyImage = (item, key = 'image') => normalizeImage({ src: item[key], x: item.imageFocusX, y: item.imageFocusY, zoom: item.imageZoom ? item.imageZoom / (item.imageZoom > 3 ? 100 : 1) : 1, fit: item.imageFit, alt: item.alt });
 const toSlide = (item, block = item) => ({ id: uid('d'), eyebrow: item.eyebrow ?? '', title: item.title ?? block.title ?? '', text: item.text ?? item.description ?? block.text ?? '', linkLabel: item.buttonLabel ?? '', link: legacyLink(item.buttonLink ?? item.link), image: legacyImage(item) });
 const fromBlock = (block) => {
-  const id = String(block.id || uid('b')).slice(0, 60);
+  const id = `b-${String(block.id || uid('b')).slice(0, 60)}`;
   if (block.type === 'carousel') return section('banner', id, { height: 'media', layout: block.presentation === 'overlay' ? 'encima' : 'lado', align: 'izquierda', veil: 50, autoplay: block.autoplay === false ? 0 : Math.round((block.interval || 5000) / 1000), slides: (block.slides || []).map((slide) => toSlide(slide, block)) });
   if (block.type === 'banner') return section('banner', id, { height: 'media', layout: 'encima', align: 'izquierda', veil: 50, autoplay: 0, slides: [toSlide(block)] });
   if (block.type === 'image') return section('galeria', id, { title: '', images: [{ id: uid('g'), image: legacyImage(block), caption: block.text ?? '' }] });
@@ -146,7 +146,7 @@ export const writeDocument = (previous, site) => ({
   v2: site,
 });
 
-export const isLocalImage = (value) => typeof value === 'string' && /^(data:|blob:)/.test(value);
+export const isLocalImage = (value) => typeof value === 'string' && /^blob:/.test(value);
 export const siteProblems = (site) => {
   const problems = [];
   const check = (value, trail) => {

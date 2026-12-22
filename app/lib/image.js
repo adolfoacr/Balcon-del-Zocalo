@@ -45,4 +45,3 @@ export const compressImage = async (file) => {
   if (blob?.type !== 'image/webp') blob = await encode('image/jpeg', 0.86); // Safari antiguo
   return new File([blob], `foto.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: blob.type });
 };
-export const blobToDataURL = (blob) => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); });

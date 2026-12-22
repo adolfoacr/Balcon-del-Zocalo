@@ -224,3 +224,14 @@ test('en el iPhone el libro se compra aparte y sin cuenta se pide entrar', async
   await page.evaluate(async () => { (await import('/app/store.js')).service.become('cuenta'); }); await page.reload(); await ready(page); await page.click('[data-buy=libro-pdf]'); await toast(page, 'Listo. Tu compra');
   await go(page, '#libro'); await page.getByText('Ya tienes acceso a la descarga.').waitFor(); await close(page);
 });
+test('la barra del teléfono se desliza y deja a la vista la sección abierta', async () => {
+  const page = await open('visitante', '#inicio', PHONE); const strip = page.locator('#barra-telefono > div');
+  assert.deepEqual(await strip.locator('a').evaluateAll((links) => links.map((link) => link.dataset.nav)), ['inicio', 'recetario', 'libro', 'comunidad', 'medio', 'visitanos', 'conocer', 'planes', 'cuenta']);
+  assert.equal(await strip.getAttribute('class'), 'sigue-derecha');
+  for (const id of ['visitanos', 'cuenta', 'conocer', 'inicio']) {
+    await strip.locator(`[data-nav=${id}]`).click(); await page.waitForTimeout(250);
+    const [link, screen] = await strip.locator('[aria-current]').evaluate((node) => [{ id: node.dataset.nav, left: node.getBoundingClientRect().left, right: node.getBoundingClientRect().right }, innerWidth]);
+    assert.equal(link.id, id); assert.ok(link.left >= 0 && link.right <= screen, `${id} quedó fuera de la pantalla`);
+  }
+  await close(page);
+});

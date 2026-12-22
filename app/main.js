@@ -14,6 +14,7 @@ import { startAppStore } from './services/apple.js';
 import { contactPage, rulesPage, privacyPage, termsPage } from './views/info.js';
 import { emptyState } from './views/live.js';
 import { PEOPLE } from './services/demo.js';
+import { drawPhoneBar, markCurrent } from './phone-bar.js';
 
 const LEGACY_ROUTES = { noticias: 'inicio', novedades: 'medio', comparte: 'comunidad', 'section-fbc97490-7ba': 'visitanos', recuperar: 'cuenta/recuperar', 'nueva-clave': 'cuenta/nueva-clave' };
 const modules = { recetario: mountRecipeBook, libro: mountBook, comunidad: mountCommunity };
@@ -52,27 +53,27 @@ export const drawPage = ({ keepScroll = false } = {}) => {
   }
   document.title = requested === 'inicio' ? `${config.appName} · Investigación y desarrollo` : `${title} · ${config.appName}`;
   document.body.dataset.ruta = requested; document.body.classList.toggle('leyendo', requested === 'libro' && params[0] === 'leer');
-  $$('[data-nav]').forEach((link) => { if (link.dataset.nav === requested) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); });
+  markCurrent(requested);
   if (currentRoute && currentRoute !== location.hash) { main.focus({ preventScroll: true }); }
   currentRoute = location.hash; dispatchEvent(new CustomEvent('pagina', { detail: { page: requested, params } }));
 };
 
 // ───── Encabezado, menú y pie ─────
 const visibleMenu = () => state.site.menu.filter((item) => !item.hidden).map((item) => ({ ...item, icon: MENU.find((entry) => entry.id === item.id)?.icon ?? 'mas' }));
-const PHONE_TABS = ['inicio', 'recetario', 'comunidad', 'medio'];
+const phoneItems = (menu) => [
+  ...menu, !menu.some((item) => item.id === 'conocer') && { id: 'conocer', label: 'Conocer más', icon: 'estrella' },
+  config.features.plans && { id: 'planes', label: 'Suscripción', icon: 'regalo' }, { id: 'cuenta', label: service.user ? 'Mi cuenta' : 'Entrar', icon: 'cuenta' },
+  service.isAdmin && { id: 'admin', label: 'Panel', icon: 'ajustes' },
+].filter(Boolean);
 export const drawFrame = () => {
-  const menu = visibleMenu(); const { brand } = state.site; const phoneTabs = menu.filter((item) => PHONE_TABS.includes(item.id));
+  const menu = visibleMenu(); const { brand } = state.site;
   render($('#encabezado'), html`<a class="logo" href="#inicio" aria-label="${brand.name}, inicio"><img src="${brand.logo || 'assets/marca/logo.svg'}" alt="${brand.name}"></a>
     <nav class="menu" aria-label="Principal">${menu.map((item) => html`<a href="#${item.id}" data-nav="${item.id}">${item.label}</a>`)}</nav>
     <div class="menu-derecha">${config.features.plans && !state.account?.subscribed && html`<a class="suscribirme" href="#planes" data-nav="planes">Suscripción</a>`}${service.isAdmin && html`<a class="redondo" href="#admin" data-nav="admin" aria-label="Panel de administración">${icon('ajustes')}</a>`}<a class="redondo" href="#cuenta" data-nav="cuenta" aria-label="${service.user ? 'Mi cuenta' : 'Entrar'}">${icon('cuenta')}</a></div>`);
-  render($('#barra-telefono'), html`${phoneTabs.map((item) => html`<a href="#${item.id}" data-nav="${item.id}">${icon(item.icon)}<span>${item.label}</span></a>`)}<button type="button" data-more aria-expanded="false" aria-controls="menu-mas">${icon('mas')}<span>Más</span></button>`);
-  render($('#menu-mas'), html`${menu.filter((item) => !PHONE_TABS.includes(item.id)).map((item) => html`<a href="#${item.id}">${icon(item.icon)}${item.label}</a>`)}<a href="#conocer">${icon('estrella')}Conocer más</a>${config.features.plans && html`<a href="#planes">${icon('regalo')}Suscripción</a>`}<a href="#cuenta">${icon('cuenta')}${service.user ? 'Mi cuenta' : 'Entrar o crear cuenta'}</a>${service.isAdmin && html`<a href="#admin">${icon('ajustes')}Panel de administración</a>`}`);
+  drawPhoneBar(phoneItems(menu)); markCurrent(routeParts().page);
   render($('#pie'), html`<div class="ancho"><div><img src="assets/marca/logo.svg" alt="${brand.name}" loading="lazy"><p>${brand.footer}</p><p class="suave">${config.address}</p><a href="#visitanos">Reservar y cómo llegar</a></div><nav aria-label="Secciones">${menu.map((item) => html`<a href="#${item.id}">${item.label}</a>`)}</nav><nav aria-label="Ayuda"><a href="#contacto">Contacto</a><a href="#normas">Normas de la comunidad</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a></nav></div>`);
 };
 const listenFrame = () => {
-  const sheet = $('#menu-mas'); const toggle = (open) => { sheet.hidden = !open; $('[data-more]')?.setAttribute('aria-expanded', open); };
-  document.addEventListener('click', (event) => { if (event.target.closest('[data-more]') && event.target.closest('#barra-telefono')) toggle(sheet.hidden); else if (!sheet.hidden && (event.target.closest('#menu-mas a') || !event.target.closest('#menu-mas'))) toggle(false); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') toggle(false); });
   let last = 0; addEventListener('scroll', () => { const header = $('#encabezado'); header.classList.toggle('despegado', scrollY > 24); header.classList.toggle('escondido', scrollY > last && scrollY > 400 && !state.editing); last = scrollY; }, { passive: true });
 };
 const drawDemoBar = () => {

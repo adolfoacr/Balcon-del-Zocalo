@@ -9,7 +9,7 @@ const publishedVersion = async () => {
   return response.ok && date ? Math.floor(new Date(date).getTime() / 1000) : null;
 };
 // Recargar no debe borrar lo que alguien está escribiendo ni cerrar lo que está leyendo.
-const isBusy = () => state.editing || Boolean($('dialog[open]')) || document.body.classList.contains('leyendo') || $$('form input:not([type=radio],[type=checkbox]), form textarea').some((field) => field.value !== field.defaultValue);
+const isBusy = () => state.editing || Boolean($('dialog[open]')) || document.body.classList.contains('leyendo') || Boolean($('[data-pendiente]')) || $$('form input:not([type=radio],[type=checkbox]), form textarea').some((field) => field.value !== field.defaultValue);
 const refreshOnReturn = async () => {
   if (document.hidden) return;
   const published = await publishedVersion().catch(() => null);

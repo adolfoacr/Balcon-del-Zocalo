@@ -1,5 +1,5 @@
 // Formularios del editor: se construyen solos a partir de los campos que declara cada sección.
-import { html, $, $$, render, uid, safeLink } from '../lib/dom.js';
+import { html, $, $$, render, uid, safeLink, toast } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
 import { SYSTEM_PAGES } from '../model/site.js';
@@ -24,7 +24,7 @@ const CONTROLS = {
       ${kind === 'receta' && html`<label><span class="oculto-visual">Receta</span><select data-link-value>${allRecipes(site).map((item) => html`<option value="#recetario/${item.id}" ${value === `#recetario/${item.id}` && 'selected'}>${item.name}</option>`)}</select></label>`}
       ${kind === 'otro' && html`<label><span class="oculto-visual">Dirección</span><input data-link-value inputmode="url" value="${value === 'https://' ? '' : value}" placeholder="https://…"></label><small data-link-error hidden>Escribe la dirección completa, por ejemplo https://ejemplo.com</small>`}</div>`;
   },
-  items: (field, value) => html`<div class="ed-lista" data-items="${field.key}"><p class="ed-subtitulo">${field.label}</p><ol>${(value ?? []).map((item, index) => html`<li data-id="${item.id}"><div class="ed-fila"><button type="button" class="ed-asa" data-handle aria-label="Mover ${field.itemName}. Usa las flechas arriba y abajo.">${icon('mover')}</button><button type="button" class="ed-abrir" data-open-item aria-expanded="false">${item.image !== undefined && photo(item.image)}<span>${field.title(item) || `${field.itemName} ${index + 1}`}</span></button><button type="button" class="ed-mini" data-copy-item aria-label="Duplicar">${icon('copiar')}</button><button type="button" class="ed-mini" data-delete-item aria-label="Quitar">${icon('basura')}</button></div><div class="ed-dentro" hidden></div></li>`)}</ol>${(value ?? []).length < field.max && html`<button type="button" class="ed-agregar" data-add-item>${icon('agregar')}Agregar ${field.itemName}</button>`}</div>`,
+  items: (field, value) => html`<div class="ed-lista" data-items="${field.key}"><p class="ed-subtitulo">${field.label}</p><ol>${(value ?? []).map((item, index) => html`<li data-id="${item.id}"><div class="ed-fila"><button type="button" class="ed-asa" data-handle aria-label="Mover ${field.itemName}. Usa las flechas arriba y abajo.">${icon('mover')}</button><button type="button" class="ed-abrir" data-open-item aria-expanded="false">${item.image !== undefined && photo(item.image)}<span>${field.title(item) || `${field.itemName} ${index + 1}`}</span></button>${!field.listOnly && html`<button type="button" class="ed-mini" data-copy-item aria-label="Duplicar">${icon('copiar')}</button>`}<button type="button" class="ed-mini" data-delete-item aria-label="Quitar">${icon('basura')}</button></div><div class="ed-dentro" hidden></div></li>`)}</ol>${!field.listOnly && (value ?? []).length < field.max && html`<button type="button" class="ed-agregar" data-add-item>${icon('agregar')}Agregar ${field.itemName}</button>`}</div>`,
 };
 
 // Pinta los campos de `target` en `box` y llama a `changed({ typing })` después de cada modificación.
@@ -42,7 +42,7 @@ export const mountFields = (box, fields, target, { site, changed, openItem, rati
       const button = event.target.closest('button'); if (!button || button.closest('.ed-lista') !== list) return;
       if (button.matches('[data-add-item]')) { const item = field.create(); items.push(item); redraw(item.id); }
       if (button.matches('[data-copy-item]')) { const index = find(button); items.splice(index + 1, 0, { ...structuredClone(items[index]), id: uid('i') }); redraw(); }
-      if (button.matches('[data-delete-item]')) { if (items.length === 1 && field.key === 'slides') return; items.splice(find(button), 1); redraw(); }
+      if (button.matches('[data-delete-item]')) { if (items.length === 1 && field.key === 'slides') { toast('Deja al menos una foto.', 'error'); return; } items.splice(find(button), 1); redraw(); }
       if (button.matches('[data-open-item]')) {
         const row = button.closest('li'); const inside = $('.ed-dentro', row); const open = inside.hidden;
         $$(':scope > ol > li', list).forEach((other) => { $('.ed-dentro', other).hidden = true; $('.ed-dentro', other).replaceChildren(); $('[data-open-item]', other).setAttribute('aria-expanded', 'false'); });

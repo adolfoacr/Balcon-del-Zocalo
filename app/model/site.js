@@ -5,6 +5,7 @@ import { normalizeImage } from '../lib/image.js';
 export const MODEL_VERSION = 2;
 export const CATEGORIES = ['Aprovechamientos', 'Aplicaciones', 'Bebidas', 'Alimentos', 'Fermentos'];
 export const BOOK_TITLE = 'Del descarte al descubrimiento I+D balcón';
+export const NEWS_ID = 'inicio-nuevo'; // el carrusel de hasta arriba de Inicio
 const photoOf = (name, x = 50, y = 50, alt = '') => ({ src: `assets/fotos/${name}.webp`, x, y, zoom: 1, fit: 'cover', alt });
 const section = (type, id, props = {}) => ({ id, type, hidden: false, tone: 'oscuro', ...props });
 
@@ -23,8 +24,10 @@ const VENUES = [
 
 const defaultPages = () => ({
   inicio: [
-    section('banner', 'inicio-nuevo', { height: 'alta', layout: 'encima', align: 'izquierda', veil: 45, autoplay: 6, slides: [
-      { id: 'nuevo-1', eyebrow: 'Lo nuevo', title: 'Cerveza de pan', text: 'El pan que sobra también tiene una segunda vida. Conoce esta prueba de aprovechamiento del laboratorio.', linkLabel: 'Ver la receta', link: '#recetario/libro-cerveza-de-pan', image: photoOf('cerveza-de-pan', 12, 60, 'Pan tostado en trozos, frascos y agua para empezar una cerveza de pan') },
+    section('banner', NEWS_ID, { tag: 'Lo Nuevo', height: 'alta', layout: 'encima', align: 'izquierda', veil: 45, autoplay: 6, slides: [
+      { id: 'nuevo-1', eyebrow: '', title: 'Cerveza de pan', text: 'El pan que sobra también tiene una segunda vida. Conoce esta prueba de aprovechamiento del laboratorio.', linkLabel: 'Ver la receta', link: '#recetario/libro-cerveza-de-pan', image: photoOf('cerveza-de-pan', 12, 60, 'Pan tostado en trozos, frascos y agua para empezar una cerveza de pan') },
+      { id: 'nuevo-2', eyebrow: '', title: 'El libro ya está en la app', text: '41 recetas del laboratorio para leer en línea.', linkLabel: 'Ver el libro', link: '#libro', image: photoOf('cuaderno', 50, 50, 'Cuaderno de notas del laboratorio') },
+      { id: 'nuevo-3', eyebrow: '', title: 'Abrimos el foro', text: 'Pregunta, responde y cuenta qué te salió.', linkLabel: 'Entrar al foro', link: '#comunidad/foro', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo') },
     ] }),
     section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir.', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.\n\nEmpezamos en 2018. En 2026 decidimos hacer esta aplicación para llegar a más gente, formar comunidad y llevar más lejos ese sentido ecológico de reciclar y aprovechar.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
       { id: 'q-quien', label: 'Quiénes', value: 'El chef Checo y el equipo de cocina de Balcón del Zócalo' },
@@ -176,7 +179,7 @@ const migrateLegacy = (legacy) => {
   }));
   site.notes = (legacy.news ?? []).filter((note) => note.title && note.verification !== 'demo' && note.channel !== 'medio' && !isTest(note.title)).map((note) => ({ id: note.id, title: note.title, kind: note.kind ?? '', excerpt: note.excerpt ?? '', body: note.body ?? '', image: legacyImage(note), link: legacyLink(note.sourceURL ?? ''), date: note.date ?? '', hidden: false }));
   const banner = legacy.home?.bookBanner;
-  if (banner?.title && banner.title !== 'Cerveza de pan') site.pages.inicio[0].slides.unshift({ id: uid('d'), ...applyEdits(legacyCopy(banner)), eyebrow: 'Lo nuevo', image: legacyImage(banner) });
+  if (banner?.title && banner.title !== 'Cerveza de pan') site.pages.inicio[0].slides.unshift({ id: uid('d'), ...applyEdits(legacyCopy(banner)), eyebrow: '', image: legacyImage(banner) });
   if (/^https:/.test(legacy.bookPage?.pdfURL ?? '')) site.book.pdf = legacy.bookPage.pdfURL;
   for (const [from, to] of Object.entries(LEGACY_PAGES)) site.pages[to].push(...(legacy.sectionBlocks?.[from] ?? []).filter((block) => !isTest(block.title)).flatMap((block) => fromBlock(block, legacy.elementOverrides)));
   if (isOwnPhoto(legacy.bookPage?.cover)) site.book.cover = legacyImage({ image: legacy.bookPage.cover, alt: 'Portada del libro' });
@@ -221,7 +224,7 @@ export const isLocalImage = (value) => typeof value === 'string' && /^blob:/.tes
 export const siteProblems = (site) => {
   const problems = [];
   const check = (value, trail) => {
-    if (typeof value === 'string') { if (value.length > 20000) problems.push(`Hay un texto demasiado largo en ${trail}.`); if (isLocalImage(value)) problems.push(`Una foto de ${trail} no terminó de subir.`); } else if (Array.isArray(value)) value.forEach((item) => check(item, trail));
+    if (typeof value === 'string') { if (value.length > 20000 && !value.startsWith('data:image/')) problems.push(`Hay un texto demasiado largo en ${trail}.`); if (isLocalImage(value)) problems.push(`Una foto de ${trail} no terminó de subir.`); } else if (Array.isArray(value)) value.forEach((item) => check(item, trail));
     else if (value && typeof value === 'object') Object.values(value).forEach((item) => check(item, item?.title || value.title || trail));
   };
   check(site, 'el sitio');

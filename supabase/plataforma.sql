@@ -729,7 +729,8 @@ end $$;
 
 -- ───────────── Apple: solo lo llama el servidor (service_role), con recibos cuya firma ya se comprobó ─────────────
 -- p_claimant: cuenta con la sesión abierta en el iPhone (null en los avisos de Apple). p_buyer: cuenta que la app anotó al comprar.
--- Una compra pertenece a una sola cuenta: la que ya la tiene, la que la hizo o, si se canjeó un código fuera de la app, la primera que la presenta.
+-- Una compra pertenece a una sola cuenta: la que la hizo o, si se canjeó un código fuera de la app, la primera que la presenta.
+-- Si la suscripción venció y la misma persona vuelve a pagar con otra cuenta de la app, pasa a esa cuenta.
 -- Repetir el mismo recibo, o recibirlos en desorden, deja el mismo resultado.
 create or replace function public.apple_apply(p_claimant uuid,p_buyer uuid,p_apple_product text,p_external text,p_expires timestamptz,p_revoked boolean,p_renews boolean,p_purchased timestamptz,p_signed timestamptz) returns text
 language plpgsql security definer set search_path='' as $$
@@ -740,16 +741,18 @@ begin
   product := case sold.kind when 'item' then sold.id else 'suscripcion' end;
   perform pg_advisory_xact_lock(hashtextextended('apple:'||p_external,0));
   select user_id into holder from public.entitlements where source='apple' and external_id=p_external and product_id=product;
-  holder := coalesce(holder,(select id from auth.users where id=p_buyer),p_claimant);
+  holder := coalesce((select id from auth.users where id=p_buyer),holder,p_claimant);
   if holder is null then return 'unclaimed'; end if;
   insert into public.entitlements as e(user_id,product_id,source,external_id,expires_at,revoked,renews,purchased_at,signed_at)
   values(holder,product,'apple',p_external,p_expires,p_revoked,not p_revoked and p_expires is not null and coalesce(p_renews,true),p_purchased,p_signed)
   on conflict(source,external_id,product_id) do update set
+    user_id=excluded.user_id,
     -- Sin datos de renovación (recibo del teléfono) se conserva lo que Apple ya había avisado de este mismo periodo.
     expires_at=case when p_renews is null and e.purchased_at=excluded.purchased_at then greatest(e.expires_at,excluded.expires_at) else excluded.expires_at end,
     renews=case when p_renews is null and not p_revoked and e.purchased_at=excluded.purchased_at then e.renews else excluded.renews end,
     revoked=excluded.revoked,purchased_at=excluded.purchased_at,signed_at=excluded.signed_at,updated_at=now()
   where (excluded.purchased_at,excluded.signed_at)>=(e.purchased_at,e.signed_at);
+  select user_id into holder from public.entitlements where source='apple' and external_id=p_external and product_id=product;
   return case when p_claimant is null or p_claimant=holder then 'ok' else 'other_account' end;
 end $$;
 

@@ -18,7 +18,7 @@ final class ComprasTests: XCTestCase {
         tienda.disableDialogs = true
         tienda.clearTransactions()
         pagina = try await buscarPagina()
-        try await abrir(persona: "cuenta", ruta: "#planes")
+        try await abrir(persona: "cuenta", ruta: "#planes", sinCompras: true)
     }
 
     func testCompraRenuevaYNoSePagaDosVeces() async throws {
@@ -63,10 +63,14 @@ final class ComprasTests: XCTestCase {
 
     func testSiElServidorFallaLaCompraSeEntregaDespues() async throws {
         try await esperar("hay precio", "document.body.innerText.includes('777')")
-        try await evaluar("const { service } = await import('/app/store.js'); service.confirmApple = async () => { throw new Error('sin internet'); }; return true;", cuerpo: true)
+        let cuenta = UUID() // en la app real la cuenta es un UUID; la de la demostración no
+        try await evaluar("const { service } = await import('/app/store.js'); const { PEOPLE } = await import('/app/services/demo.js'); PEOPLE.cuenta.id = '\(cuenta.uuidString.lowercased())'; service.confirmApple = async () => { throw new Error('sin internet'); }; return true;", cuerpo: true)
         try await tocar("[data-buy=suscripcion-anual]")
         try await esperar("pide no pagar otra vez", "document.body.innerText.includes('No vuelvas a pagar')")
         try await comprobarSinAcceso()
+        var ligadas: [UUID?] = []
+        for await resultado in Transaction.unfinished { ligadas.append(resultado.unsafePayloadValue.appAccountToken) }
+        XCTAssertEqual(ligadas, [cuenta], "la compra queda sin terminar y ligada a la cuenta que pagó")
         try await abrir(persona: "cuenta", ruta: "#planes") // como volver a abrir la app
         try await esperar("la compra llega sola", "document.body.innerText.includes('Tu suscripción está activa')")
         try await comprobarTerminadas()
@@ -97,7 +101,8 @@ final class ComprasTests: XCTestCase {
             if let web = ventanas.lazy.compactMap({ self.web(en: $0) }).first { return web }
             try await Task.sleep(for: .milliseconds(100))
         }
-        throw XCTSkip("la app no abrió su página")
+        XCTFail("la app no abrió su página")
+        throw CancellationError()
     }
     private func web(en vista: UIView) -> WKWebView? { (vista as? WKWebView) ?? vista.subviews.lazy.compactMap { self.web(en: $0) }.first }
 
@@ -115,11 +120,12 @@ final class ComprasTests: XCTestCase {
         XCTFail("No pasó: \(que)\n\(texto ?? "")", line: linea)
         throw CancellationError()
     }
-    private func abrir(persona: String, ruta: String) async throws {
-        try await esperar("la app arranca", "!document.body.classList.contains('cargando')")
+    private func abrir(persona: String, ruta: String, sinCompras: Bool = false) async throws {
+        // Mientras carga, WebKit muestra una página en blanco que también responde: hay que esperar a la de la app.
+        try await esperar("la app arranca", "location.protocol === 'capacitor:' && !document.body.classList.contains('cargando') && document.querySelector('#contenido > *')", segundos: 90)
         let marca = Int.random(in: 1...1_000_000)
-        try await evaluar("window.vieja = \(marca); const { service } = await import('/app/store.js'); service.become('\(persona)'); location.hash = '\(ruta)'; setTimeout(() => location.reload(), 50); return true;", cuerpo: true)
-        try await esperar("la app vuelve a abrir", "window.vieja !== \(marca) && !document.body.classList.contains('cargando') && document.querySelector('#contenido > *')")
+        try await evaluar("window.vieja = \(marca); const { service } = await import('/app/store.js'); \(sinCompras ? "service.data.entitlements = [];" : "") service.become('\(persona)'); location.hash = '\(ruta)'; setTimeout(() => location.reload(), 50); return true;", cuerpo: true)
+        try await esperar("la app vuelve a abrir", "window.vieja !== \(marca) && !document.body.classList.contains('cargando') && document.querySelector('#contenido > *')", segundos: 60)
     }
     private func tocar(_ selector: String) async throws {
         try await esperar("se puede tocar \(selector)", "document.querySelector('\(selector)') && !document.querySelector('\(selector)').disabled")

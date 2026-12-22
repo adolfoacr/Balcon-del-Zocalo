@@ -4,7 +4,13 @@
    "id": "culinaria-mexicana",
    "name": "Culinaria Mexicana",
    "home": "https://www.culinariamexicana.com.mx/",
-   "feed": "https://www.culinariamexicana.com.mx/feed/"
+   "feed": "https://www.culinariamexicana.com.mx/feed/",
+   "archive": {
+    "https://www.culinariamexicana.com.mx/": "https://web.archive.org/web/20261002225631/https://www.culinariamexicana.com.mx/",
+    "https://www.culinariamexicana.com.mx/turkish-airlines-lounge-gastronomia-estambul/": "https://web.archive.org/web/20261016054928/https://www.culinariamexicana.com.mx/turkish-airlines-lounge-gastronomia-estambul/",
+    "https://www.culinariamexicana.com.mx/casa-madero-aeropuerto-monterrey/": "https://web.archive.org/web/20261002225302/https://www.culinariamexicana.com.mx/casa-madero-aeropuerto-monterrey/",
+    "https://www.culinariamexicana.com.mx/apapaxoa-2026-en-numeros/": "https://web.archive.org/web/20261007234647/https://www.culinariamexicana.com.mx/apapaxoa-2026-en-numeros/"
+   }
   },
   {
    "id": "7-canibales",

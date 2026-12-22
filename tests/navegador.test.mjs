@@ -186,9 +186,14 @@ test('un trabajo se envía, se responde y se borra', async () => {
   await become(page, 'admin'); await go(page, '#admin/trabajos'); await page.getByText('Vinagre de plátano').click(); await page.selectOption('dialog select', 'selected'); await page.fill('dialog textarea', 'Lo probamos en el laboratorio.'); await page.click('dialog form .boton'); await toast(page, 'Respuesta enviada');
   await become(page, 'cuenta'); await go(page, '#comunidad/comparte'); await page.getByText('Lo probamos en el laboratorio.').waitFor(); await page.click('[data-mine] [data-delete]'); await page.locator('dialog').getByRole('button', { name: 'Borrar' }).click(); await page.getByText('Todavía no envías ninguno').waitFor(); await close(page);
 });
-test('una revista caída muestra el resumen y nunca lleva a una página rota', async () => {
-  const page = await open('visitante', '#medio'); await page.waitForSelector('.revista'); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); assert.equal(await page.locator('.revista').count(), media.sources.length); const down = media.sources.find((source) => source.status !== 'ok');
-  if (down) { await page.locator(`.revista-principal[data-source="${down.id}"]`).click(); await page.locator('dialog').getByText('Buscar la nota').waitFor(); } await close(page);
+test('una revista caída abre su copia guardada o un resumen, nunca una página rota', async () => {
+  const page = await open('visitante', '#medio'); await page.waitForSelector('.revista'); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); assert.equal(await page.locator('.revista').count(), media.sources.length);
+  for (const down of media.sources.filter((source) => source.status !== 'ok')) {
+    const banner = page.locator(`.revista[data-revista="${down.name}"]`); const links = await banner.locator('a').evaluateAll((list) => list.map((link) => link.href)); assert.ok(links.every((link) => !link.startsWith(down.home)), `enlace a la página caída: ${links}`);
+    if (down.archive) { assert.match(await banner.locator('.revista-principal').getAttribute('href'), /^https:\/\/web\.archive\.org\//); assert.equal(await banner.locator('.revista-pie a').getAttribute('href'), down.archive[down.home]); }
+    const summary = page.locator(`[data-source="${down.id}"]`).first(); if (await summary.count()) { await summary.click(); await page.locator('dialog').getByText('Buscar la nota').waitFor(); await page.keyboard.press('Escape'); }
+  }
+  await close(page);
 });
 test('Mi cuenta abre al recargar con la sesión iniciada', async () => {
   const page = await open('cuenta', '#cuenta'); await page.reload(); await ready(page); await page.getByRole('heading', { name: /^Hola, Ana/ }).waitFor(); await close(page);

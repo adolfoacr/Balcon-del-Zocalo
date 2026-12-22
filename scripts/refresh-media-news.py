@@ -326,6 +326,8 @@ def refresh_source(source, previous, now):
     alive = [{**entry, "image": entry["image"] or known_photos.get(entry["url"], "")} for entry in alive]
     is_up = bool(alive) or visit(source["home"])[0]
     result = {"id": source["id"], "name": source["name"], "home": source["home"], "status": "ok" if is_up else "sin_respuesta", "lastOkAt": now if alive else previous.get("lastOkAt", ""), "items": alive or previous.get("items", [])}
+    if not is_up and source.get("archive"):
+        result["archive"] = source["archive"]  # copias en Internet Archive ya comprobadas; se retiran solas cuando el sitio vuelve
     if errors and not alive:
         print(f"{source['name']}: " + "; ".join(errors))
     return result

@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-22T19:15:41Z",
+ "updatedAt": "2026-12-22T23:51:00Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-22T19:15:41Z",
+   "lastOkAt": "2026-12-22T23:51:00Z",
    "items": [
+    {
+     "id": "external-19c6f89d8166a3a8",
+     "title": "Cocineras y Cocineros Tradicionales tendrán una Red Nacional para preservar su gastronomía",
+     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/red-nacional-cocineras-tradicionales-mexico-amores",
+     "excerpt": "La gastronomía de México vive un momento extraordinario. En 2010, la cocina tradicional mexicana fue reconocida por la UNESCO como Patrimonio Cultural Inmaterial de la Humanidad y, desde entonces, nue",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/red-nacional-cocineras-tradicionales.webp",
+     "publishedAt": "2026-12-22T17:00:42Z"
+    },
     {
      "id": "external-2071874a1da790f9",
      "title": "Prepara este delicioso caldo de camarón, la sopa que acompaña las cenas de Año Nuevo",
@@ -168,14 +176,6 @@
      "excerpt": "Si este 24 de diciembre buscas un plan distinto y olvidarte de la cocina, te presentamos opciones de restaurantes en CDMX para cenar en Navidad y Nochebuena, clasificados según tu presupuesto. Así que",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/donde-cenar-cdmx-navidad.webp",
      "publishedAt": "2026-12-21T12:00:55Z"
-    },
-    {
-     "id": "external-ad7ffc829d9f1547",
-     "title": "¿Comerías camarón con todo y vena? Esto es lo que te puede pasar sino se la retiras",
-     "url": "https://grupoanimal.mx/gastronomia/tips/camaron-vena-negra-riesgos-salud",
-     "excerpt": "Muchas veces nos han dicho que es importante limpiar los camarones, retirar la vena negra pero ¿qué pasa si no lo hacemos? ¿estamos poniendo en riesgo nuestra salud? te cuento. Línea negra de los cama",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/retirar-linea-negra-camaron.webp",
-     "publishedAt": "2026-12-21T10:00:56Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T19:15:41Z",
+   "lastOkAt": "2026-12-22T23:51:00Z",
    "items": [
     {
      "id": "external-427e186930413982",
@@ -241,8 +241,16 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T19:15:41Z",
+   "lastOkAt": "2026-12-22T23:51:00Z",
    "items": [
+    {
+     "id": "external-0baa1df42c7bba92",
+     "title": "¿A dónde viajar en 2027 según tu signo zodiacal? Un experto nos responde",
+     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/a-donde-viajar-en-2027-segun-tu-signo-zodiacal-un-experto-nos-responde/",
+     "excerpt": "¿Qué destino va con tu signo zodiacal en 2027? Descubre los viajes que recomienda el astrólogo José Carlos Barranco para cada signo y prepárate para explorar nuevos horizontes.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/viajes_2027_signos_zodiaco_destacada.jpg",
+     "publishedAt": "2026-12-22T20:06:03Z"
+    },
     {
      "id": "external-f7290cdd6af46893",
      "title": "Tendencias de viaje 2027: nuevas razones para hacer las maletas",
@@ -282,14 +290,6 @@
      "excerpt": "Una casona porfiriana, seis formas de disfrutar la gastronomía y una nueva cocina al fuego que trae los sabores del norte a la colonia Roma.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Salamanca_85_destacada.jpg",
      "publishedAt": "2026-12-22T18:05:20Z"
-    },
-    {
-     "id": "external-f61b3fec5c74f724",
-     "title": "6 lugares imperdibles para tu primer viaje a Houston",
-     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/6-lugares-imperdibles-para-tu-primer-viaje-a-houston/",
-     "excerpt": "Descubre 6 lugares imperdibles para tu primer viaje a Houston: arte, cultura, espectáculos, deporte y gastronomía en una ciudad texana llena de experiencias por explorar.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Houston_primera_vez_destacada.jpg",
-     "publishedAt": "2026-12-22T17:38:29Z"
     }
    ]
   },
@@ -297,7 +297,7 @@
    "id": "vatel",
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
-   "status": "ok",
+   "status": "sin_respuesta",
    "lastOkAt": "2026-12-22T19:15:41Z",
    "items": [
     {

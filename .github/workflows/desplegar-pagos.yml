@@ -1,0 +1,26 @@
+name: Instalar los pagos en Supabase
+
+# Se ejecuta a mano, una vez, y de nuevo solo si cambia supabase/functions. Guía: ACTIVAR.md
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobar que está la llave de Supabase
+        run: test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Falta el secreto SUPABASE_ACCESS_TOKEN en GitHub. Consulta ACTIVAR.md."; exit 1; }
+      - name: Instalar las dos funciones
+        run: |
+          proyecto=$(node -p "new URL(JSON.parse(require('fs').readFileSync('index.html','utf8').match(/id=\"service-config\">(.*?)<\/script>/s)[1]).url).hostname.split('.')[0]")
+          npx --yes supabase@2 functions deploy pagos stripe-webhook --no-verify-jwt --project-ref "$proyecto"

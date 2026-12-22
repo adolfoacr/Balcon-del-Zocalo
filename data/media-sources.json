@@ -1,6 +1,35 @@
 {
-  "sourceURL": "https://www.culinariamexicana.com.mx/",
-  "sourceName": "Culinaria Mexicana",
-  "feedURL": "https://www.culinariamexicana.com.mx/feed/",
-  "limit": 8
+ "sources": [
+  {
+   "id": "culinaria-mexicana",
+   "name": "Culinaria Mexicana",
+   "home": "https://www.culinariamexicana.com.mx/",
+   "feed": "https://www.culinariamexicana.com.mx/feed/"
+  },
+  {
+   "id": "7-canibales",
+   "name": "7 Caníbales",
+   "home": "https://www.7canibales.com/"
+  },
+  {
+   "id": "animal-gourmet",
+   "name": "Animal Gourmet",
+   "home": "https://grupoanimal.mx/gastronomia"
+  },
+  {
+   "id": "saborearte",
+   "name": "Saborearte",
+   "home": "https://www.saborearte.com.mx/"
+  },
+  {
+   "id": "food-and-travel",
+   "name": "Food and Travel México",
+   "home": "https://foodandtravel.mx/"
+  },
+  {
+   "id": "vatel",
+   "name": "Vatel Magazine",
+   "home": "https://vatelmagazine.com/"
+  }
+ ]
 }

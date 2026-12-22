@@ -1,0 +1,61 @@
+name: Comprobaciones
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  codigo:
+    name: Contenido, filtro, pagos y revistas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/modelo.test.mjs
+      - run: node --experimental-strip-types --test tests/pagos.test.mjs
+      - run: python3 -m unittest discover -s tests -p 'test_media_feed.py'
+
+  base:
+    name: Base de datos y QR
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: prueba
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: prueba
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash tests/sql/correr.sh
+
+  navegador:
+    name: Recorridos en navegador (${{ matrix.parte }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ['desborda', 'editor|secciones|sección|fotos|banner|página nueva', 'QR|oferta|receta|notas|foro|reseña|trabajo|revista|iPhone|Visítanos|demostración|ejemplo|Mi cuenta']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node --test --test-name-pattern="${{ matrix.parte }}" tests/navegador.test.mjs

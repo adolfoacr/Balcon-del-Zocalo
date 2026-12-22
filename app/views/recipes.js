@@ -1,0 +1,67 @@
+// Recetario: buscador, categorías, favoritos y ficha de receta.
+import { html, $, render, debounce, formatDate, paragraphs, withBusy, toast, linkAttributes, lines } from '../lib/dom.js';
+import { icon } from '../lib/icons.js';
+import { photo } from '../lib/image.js';
+import { service, state, allRecipes, findRecipe, favorites, toggleFavorite, canOpen } from '../store.js';
+import { CATEGORIES } from '../model/site.js';
+import { config } from '../config.js';
+import { recipeCard, emptyState } from './live.js';
+
+const slug = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const FILTERS = ['Todos', ...CATEGORIES, 'Favoritos'];
+const memory = { filter: 'Todos', query: '' };
+
+export const mountRecipeBook = (box, context) => {
+  const requested = context.params[0] === 'categoria' ? FILTERS.find((name) => slug(name) === context.params[1]) : null;
+  if (requested) memory.filter = requested;
+  render(box, html`<div class="barra-filtros"><label class="buscador">${icon('buscar')}<span class="oculto-visual">Buscar receta o ingrediente</span><input type="search" value="${memory.query}" placeholder="Busca receta o ingrediente"></label><div class="chips" role="group" aria-label="Categorías">${FILTERS.map((name) => html`<button type="button" class="chip" data-filter="${name}" aria-pressed="${name === memory.filter}">${name === 'Favoritos' && icon('corazon')}${name}</button>`)}</div></div><div class="rejilla-recetas" aria-live="polite"></div>`);
+  const grid = $('.rejilla-recetas', box);
+  const draw = () => {
+    const words = slug(memory.query).split(/\s+/).filter(Boolean); const saved = favorites();
+    const found = allRecipes().filter((recipe) => (memory.filter === 'Todos' || (memory.filter === 'Favoritos' ? saved.has(recipe.id) : recipe.categories.includes(memory.filter)))
+      && words.every((word) => slug([recipe.name, recipe.description, ...recipe.categories, ...recipe.ingredients].join(' ')).includes(word)));
+    render(grid, found.length ? found.map(recipeCard) : memory.filter === 'Favoritos' && !memory.query ? emptyState('Aún no guardas recetas', 'Toca el corazón de una receta para encontrarla aquí.') : emptyState('No encontramos recetas', 'Prueba con otro ingrediente o quita el filtro.', html`<button type="button" class="boton linea" data-clear>Quitar filtros</button>`));
+  };
+  box.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-filter]');
+    if (chip || event.target.closest('[data-clear]')) { memory.filter = chip?.dataset.filter ?? 'Todos'; if (!chip) { memory.query = ''; $('input', box).value = ''; } box.querySelectorAll('[data-filter]').forEach((item) => item.setAttribute('aria-pressed', item.dataset.filter === memory.filter)); draw(); }
+    if (event.target.closest('[data-favorite]') && memory.filter === 'Favoritos') setTimeout(draw, 50);
+  });
+  $('input', box).addEventListener('input', debounce((event) => { memory.query = event.target.value; draw(); }, 120));
+  draw();
+};
+// Un solo punto escucha todos los corazones de la app.
+export const listenFavorites = () => document.addEventListener('click', async (event) => {
+  const heart = event.target.closest('[data-favorite]'); if (!heart || state.editing) return;
+  event.preventDefault(); const on = await toggleFavorite(heart.dataset.favorite); heart.setAttribute('aria-pressed', on); toast(on ? 'Guardada en Favoritos' : 'Quitada de Favoritos');
+});
+
+const wall = () => html`<div class="muro">${icon('candado')}<h2>Receta para suscriptores</h2><p>Con la suscripción ves los ingredientes, la preparación y los cuidados de todas las recetas.</p>${config.features.stripe ? html`<a class="boton dorado" href="#planes">Ver planes</a>` : ''}${!service.user && html`<a class="boton linea" href="#cuenta">Ya tengo cuenta</a>`}</div>`;
+const preparation = (recipe) => html`<div class="receta-cuerpo"><section><h2>Ingredientes</h2><ul class="ingredientes">${recipe.ingredients.map((item) => html`<li><label><input type="checkbox"><span>${item}</span></label></li>`)}</ul></section>
+  <section><h2>Preparación</h2><ol class="pasos">${recipe.steps.map((step) => html`<li><div>${step.title && html`<b>${step.title}</b>`}<p>${lines(step.text)}</p></div></li>`)}</ol>${recipe.safety && html`<aside class="cuidado">${icon('alerta')}<div><b>Qué cuidar</b><p>${recipe.safety}</p></div></aside>`}</section></div>`;
+
+export const recipePage = {
+  title: (params) => findRecipe(params[0])?.name ?? 'Receta',
+  render: ([id]) => {
+    const recipe = findRecipe(id);
+    if (!recipe) return html`<div class="ancho pagina">${emptyState('No encontramos esta receta', 'Puede que haya cambiado de nombre.', html`<a class="boton dorado" href="#recetario">Volver al recetario</a>`)}</div>`;
+    return html`<article class="ficha ancho"><a class="volver" href="#recetario">${icon('atras')}Recetario</a><header class="ficha-cabeza ${recipe.cutout && 'recortada'}">${photo(recipe.image, { eager: true, fallbackLabel: recipe.name })}<div><p class="cinta">${recipe.categories.join(' · ')}</p><h1>${recipe.name}</h1><p class="bajada">${recipe.description}</p>${recipe.time && html`<p class="tiempo">${icon('reloj')}${recipe.time}</p>`}
+      <div class="acciones"><button type="button" class="boton linea" data-favorite="${recipe.id}" aria-pressed="${favorites().has(recipe.id)}">${icon('corazon')}Guardar</button><button type="button" class="boton linea" data-share>${icon('enviar')}Compartir</button></div>${recipe.bookPage && html`<p class="suave">Página ${recipe.bookPage} del libro.</p>`}</div></header><div data-body></div></article>`;
+  },
+  mount: (root, [id]) => {
+    const recipe = findRecipe(id); const body = $('[data-body]', root); if (!recipe) return;
+    if (recipe.access !== 'suscripcion') render(body, preparation(recipe));
+    else if (!canOpen(recipe)) render(body, wall());
+    else withBusy(null, async () => { const content = await service.rpc('get_premium', { p_id: recipe.id }); render(body, preparation({ ...recipe, ...content, ingredients: content?.ingredients ?? recipe.ingredients, steps: content?.steps ?? recipe.steps })); });
+    $('[data-share]', root)?.addEventListener('click', async () => { const data = { title: recipe.name, url: location.href }; if (navigator.share) await navigator.share(data).catch(() => null); else { await navigator.clipboard.writeText(data.url); toast('Enlace copiado'); } });
+  },
+};
+
+export const notePage = {
+  title: ([id]) => state.site.notes.find((note) => note.id === id)?.title ?? 'Nota',
+  render: ([id]) => {
+    const note = state.site.notes.find((item) => item.id === id && (!item.hidden || service.isAdmin));
+    if (!note) return html`<div class="ancho pagina">${emptyState('Esta nota ya no está', 'Mira lo más reciente en En el Medio.', html`<a class="boton dorado" href="#medio">Ir a En el Medio</a>`)}</div>`;
+    return html`<article class="ancho articulo"><a class="volver" href="#medio">${icon('atras')}En el Medio</a>${note.kind && html`<p class="cinta">${note.kind}</p>`}<h1>${note.title}</h1>${note.date && html`<p class="suave">${formatDate(note.date)}</p>`}${note.image?.src && photo(note.image, { eager: true })}<div class="prosa">${paragraphs(note.body || note.excerpt)}</div>${note.link && html`<a class="boton linea" ${linkAttributes(note.link)}>Ver la fuente${icon('externo')}</a>`}</article>`;
+  },
+};

@@ -35,17 +35,6 @@ class FeedTests(unittest.TestCase):
         self.assertEqual(items[0]["url"], payload[0]["link"])
         self.assertEqual(items[0]["image"], "https://example.com/imagen.jpg")
 
-    def test_published_source_overrides_default(self):
-        rows = [{"news": {"mediaSourceURL": "https://example.com/", "mediaFeedURL": "https://example.com/rss", "mediaSourceName": "Mi medio"}}]
-        with patch.object(feed, "fetch", return_value=(json.dumps(rows).encode(), "")):
-            config = feed.configured_source()
-        self.assertEqual(config["sourceURL"], "https://example.com/")
-        self.assertEqual(config["feedURL"], "https://example.com/rss")
-
-    def test_disabled_source_does_not_fetch_publisher(self):
-        with patch.object(feed, "fetch", return_value=(b'[{"news":{"mediaEnabled":false}}]', "")):
-            self.assertIsNone(feed.configured_source())
-
     def test_empty_and_local_urls_are_rejected(self):
         for value in ("", "javascript:alert(1)", "http://example.com/", "https://127.0.0.1/", "https://localhost/", "https://user:pass@example.com/"):
             self.assertEqual(feed.https_url(value, "https://example.com/"), "")
@@ -56,76 +45,73 @@ class FeedTests(unittest.TestCase):
             if "/wp-json/" in url:
                 return json.dumps(payload).encode(), url
             raise OSError("RSS no disponible")
-        with patch.object(feed, "public_url", side_effect=lambda url: url), patch.object(feed, "fetch", side_effect=fetch):
-            result = feed.collect({"sourceURL": "https://example.com/", "sourceName": "Ejemplo", "limit": 8})
-        self.assertEqual(len(result["items"]), 1)
-        self.assertEqual(result["sourceName"], "Ejemplo")
+        with patch.object(feed, "fetch", side_effect=fetch):
+            items, errors = feed.read_items(SOURCE)
+        self.assertEqual(items[0]["title"], "Una nota")
+        self.assertEqual(len(errors), 1)
 
-
-class TransientFailureTests(unittest.TestCase):
-    CONFIG = {"sourceURL": "https://example.com/", "sourceName": "Ejemplo", "feedURL": "https://example.com/feed/", "limit": 8}
-    RSS = b'''<rss><channel><title>Medio</title><item><title>Nota tras la espera</title><link>https://example.com/nota</link><pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate></item></channel></rss>'''
-
-    @staticmethod
-    def error_503(url):
-        return urllib.error.HTTPError(url, 503, "Service Unavailable", {}, None)
-
-    def collect_with(self, fetch):
-        with patch.object(feed, "public_url", side_effect=lambda url: url), patch.object(feed, "fetch", side_effect=fetch), patch.object(feed, "ESPERAS_REINTENTO", (0, 0)):
-            return feed.collect(dict(self.CONFIG))
-
-    def test_transient_classification(self):
-        self.assertTrue(feed.es_transitorio(self.error_503("https://example.com/")))
-        self.assertTrue(feed.es_transitorio(urllib.error.HTTPError("https://example.com/", 429, "Too Many Requests", {}, None)))
-        self.assertTrue(feed.es_transitorio(urllib.error.URLError("sin red")))
-        self.assertTrue(feed.es_transitorio(TimeoutError("tardó de más")))
-        self.assertFalse(feed.es_transitorio(urllib.error.HTTPError("https://example.com/", 404, "Not Found", {}, None)))
-        self.assertFalse(feed.es_transitorio(ValueError("feed inválido")))
-
-    def test_all_attempts_503_returns_none(self):
+    def test_front_page_without_feed(self):
+        pages = {
+            "https://example.com/gastronomia": b'<a href="/gastronomia/tips/como-guardar-pan-duro">x</a><a href="/gastronomia/tips">seccion</a><a href="/politica/una-nota-de-otra-seccion">x</a><a href="https://otro.com/gastronomia/a-b-c-d-e">x</a>',
+            "https://example.com/gastronomia/tips/como-guardar-pan-duro": b'<meta property="og:title" content="Pan duro | Revista de prueba"><meta property="og:image" content="https://example.com/pan.jpg"><meta property="article:published_time" content="2026-12-20T10:00:00Z">',
+        }
         def fetch(url):
-            raise self.error_503(url)
-        self.assertIsNone(self.collect_with(fetch))
+            if url in pages:
+                return pages[url], url
+            raise urllib.error.HTTPError(url, 404, "no", {}, None)
+        with patch.object(feed, "fetch", side_effect=fetch):
+            items, _ = feed.read_items({**SOURCE, "home": "https://example.com/gastronomia"})
+        self.assertEqual([entry["title"] for entry in items], ["Pan duro"])
+        self.assertEqual(items[0]["image"], "https://example.com/pan.jpg")
 
-    def test_recovers_when_source_answers_on_retry(self):
-        calls = []
-        def fetch(url):
-            calls.append(url)
-            if len(calls) <= 4:
-                raise self.error_503(url)
-            return self.RSS, url
-        result = self.collect_with(fetch)
-        self.assertEqual(len(result["items"]), 1)
-        self.assertEqual(result["items"][0]["title"], "Nota tras la espera")
+    def test_dead_site_keeps_copy_and_is_marked(self):
+        previous = {"status": "ok", "lastOkAt": "2026-12-01T00:00:00Z", "items": [NOTE]}
+        with patch.object(feed, "fetch", side_effect=TimeoutError()):
+            result = feed.refresh_source(SOURCE, previous, NOW)
+        self.assertEqual((result["status"], result["items"], result["lastOkAt"]), ("sin_respuesta", [NOTE], "2026-12-01T00:00:00Z"))
 
-    def test_slow_answer_after_timeout_recovers(self):
-        calls = []
-        def fetch(url):
-            calls.append(url)
-            if len(calls) == 1:
-                raise TimeoutError("la fuente tardó más del límite")
-            if "wp-json" in url:
-                raise self.error_503(url)
-            return self.RSS, url
-        result = self.collect_with(fetch)
-        self.assertEqual(len(result["items"]), 1)
+    def test_bot_filter_is_not_an_outage(self):
+        with patch.object(feed, "fetch", side_effect=urllib.error.HTTPError("https://example.com", 403, "no", {}, None)):
+            self.assertEqual(feed.refresh_source(SOURCE, {"items": [NOTE]}, NOW)["status"], "ok")
 
-    def test_broken_feed_still_raises(self):
-        with self.assertRaises(ValueError):
-            self.collect_with(lambda url: (b"<html>esto no es un feed</html>", url))
+    def test_removed_article_is_not_linked(self):
+        other = {**NOTE, "url": "https://example.com/borrada"}
+        with patch.object(feed, "read_items", return_value=([NOTE, other], [])), patch.object(feed, "visit", side_effect=lambda url: ("borrada" not in url, None)):
+            result = feed.refresh_source(SOURCE, {}, NOW)
+        self.assertEqual(result["items"], [NOTE])
+        self.assertEqual(result["status"], "ok")
 
-    def test_404_still_raises(self):
-        def fetch(url):
-            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
-        with self.assertRaises(ValueError):
-            self.collect_with(fetch)
+    def test_photo_comes_from_the_article_when_the_feed_has_none(self):
+        pages = {
+            "compartir": b'<img src="/logo.png"><meta property="og:image" content="/wp-content/uploads/cafe.jpg">',
+            "subida": b'<img src="/logo.png"><img src="data:image/gif;base64,x" data-lazy-src="/wp-content/uploads/plato.jpg">',
+        }
+        for name, photo in (("compartir", "cafe.jpg"), ("subida", "plato.jpg")):
+            with self.subTest(name), patch.object(feed, "read_items", return_value=([NOTE], [])), patch.object(feed, "fetch", side_effect=lambda url: (pages[name], url)):
+                self.assertEqual(feed.refresh_source(SOURCE, {}, NOW)["items"][0]["image"], "https://example.com/wp-content/uploads/" + photo)
 
-    def test_main_ends_cleanly_when_source_is_down(self):
-        def fetch(url):
-            raise self.error_503(url)
-        with patch.object(feed, "configured_source", return_value=dict(self.CONFIG)), patch.object(feed, "public_url", side_effect=lambda url: url), patch.object(feed, "fetch", side_effect=fetch), patch.object(feed, "ESPERAS_REINTENTO", (0, 0)):
-            self.assertIsNone(feed.main())
+    def test_known_photo_survives_a_blocked_article(self):
+        previous = {"items": [{**NOTE, "image": "https://example.com/antes.jpg"}]}
+        with patch.object(feed, "read_items", return_value=([NOTE], [])), patch.object(feed, "visit", return_value=(True, None)):
+            self.assertEqual(feed.refresh_source(SOURCE, previous, NOW)["items"][0]["image"], "https://example.com/antes.jpg")
 
+    def test_dripping_server_is_cut_off(self):
+        class Dripping:
+            def read1(self, _):
+                return b"x"
+        with self.assertRaises(TimeoutError):
+            feed.read_within(Dripping(), 0)
+
+    def test_copy_is_renewed_at_least_every_twelve_hours(self):
+        self.assertTrue(feed.is_recent("2026-12-21T14:00:00Z", NOW))
+        self.assertFalse(feed.is_recent("2026-12-21T12:30:00Z", NOW))
+        self.assertFalse(feed.is_recent(None, NOW))
+
+
+SOURCE = {"id": "ejemplo", "name": "Ejemplo", "home": "https://example.com/"}
+NOTE = {"id": "external-1", "title": "Una nota", "url": "https://example.com/nota", "excerpt": "", "image": "", "publishedAt": "2026-12-01T00:00:00Z"}
+NOW = "2026-12-22T00:00:00Z"
+feed.ESPERAS_REINTENTO = (0,)
 
 if __name__ == "__main__":
     unittest.main()

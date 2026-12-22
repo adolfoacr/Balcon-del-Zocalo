@@ -1,0 +1,50 @@
+# I+D Balcón
+
+App web de investigación y desarrollo de Balcón del Zócalo: recetario, libro, comunidad, «En el Medio», suscripción y panel de administración.
+
+Es un sitio estático sin compilación: lo que está en el repositorio es lo que se publica. Las cuentas, el contenido y los permisos viven en Supabase; los pagos, en Stripe.
+
+- **Probar sin tocar nada real:** abre `index.html?demo=1`. Arriba se elige entre visitante, dos cuentas y administrador.
+- **Activar foro, QR y pagos:** [ACTIVAR.md](ACTIVAR.md)
+
+## Dónde está cada cosa
+
+| Carpeta | Qué contiene |
+| --- | --- |
+| `app/main.js` | Arranque y navegación |
+| `app/sections.js` | Tipos de sección. Agregar uno aquí lo hace aparecer en la página y en el editor |
+| `app/model/site.js` | Forma del contenido, valores iniciales y paso desde el formato anterior |
+| `app/views/` | Recetario, libro, comunidad, cuenta y planes |
+| `app/editor/` | Editor sobre la página: borrador, fotos, secciones y páginas |
+| `app/admin/` | Panel: recetas, notas, ofertas, precios, moderación, personas |
+| `app/services/` | Conexión con Supabase y su doble para la demostración, con los mismos métodos |
+| `data/` | Recetas del libro y noticias de las revistas |
+| `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
+| `assets/marca/` | Logo e íconos. Para cambiar de logo se reemplazan estos archivos o se sube uno desde el panel |
+
+`assets/img` y `assets/projects` guardan fotos que usa el contenido publicado antes de esta versión.
+
+## Reglas que no conviene romper
+
+- El repositorio es público: ninguna clave secreta ni receta de pago va aquí. Las recetas reservadas se guardan en la base y se entregan solo a quien tiene acceso.
+- Los permisos de suscripción se escriben únicamente desde el servidor.
+- `?canal=ios` oculta pagos, códigos y precios, como pide Apple. La app de iPhone debe abrirse con ese canal.
+- La dirección del sitio no está fija en el código. Al mudar de alojamiento se cambia `APP_URL` en Supabase y `SITIO` en `service-health.yml`.
+
+## Revistas
+
+`data/media-sources.json` lista las seis revistas. Cada hora `media-news.yml` las lee y guarda título, resumen, foto y enlace. Si el feed no trae foto, se toma la que la propia nota ofrece para compartirse. Aunque no haya notas nuevas, la fecha de revisión se guarda al menos cada 12 horas. Si una revista no responde, se conserva su última copia y la app muestra el resumen en lugar de enviar a una página que no abre.
+
+## Pruebas
+
+```sh
+node --test tests/modelo.test.mjs
+node --experimental-strip-types --test tests/pagos.test.mjs
+python3 -m unittest discover -s tests -p 'test_media_feed.py'
+bash tests/sql/correr.sh                 # necesita PostgreSQL
+node --test tests/navegador.test.mjs     # necesita Playwright con Chromium
+```
+
+## Componentes de terceros
+
+PDF.js (Apache 2.0), qrcode-generator (MIT), jsQR (Apache 2.0), Urbanist y Shantell Sans (SIL OFL 1.1).

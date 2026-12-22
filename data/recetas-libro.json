@@ -1,0 +1,1705 @@
+{
+ "version": 1,
+ "source": "Libro Balcón del Zócalo · Cocina I+D (PDF publicado el 10 de noviembre de 2026)",
+ "recipes": [
+  {
+   "id": "libro-cerveza-de-pan",
+   "name": "Cerveza de pan",
+   "categories": [
+    "Aprovechamientos",
+    "Bebidas",
+    "Fermentos"
+   ],
+   "chapter": "Aprovechamientos",
+   "description": "Cerveza en la que pan seco sustituye una parte de la malta. La malta aporta enzimas para convertir almidones y la levadura transforma los azúcares en alcohol y gas.",
+   "ingredients": [
+    "Pan seco sin grasa excesiva",
+    "Malta cervecera",
+    "Agua",
+    "Lúpulo y levadura"
+   ],
+   "steps": [
+    {
+     "title": "Secado",
+     "text": "Secar y trocear el pan."
+    },
+    {
+     "title": "Maceración",
+     "text": "Macerar con malta en agua caliente para liberar azúcares."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Filtrar, hervir con lúpulo y enfriar rápidamente."
+    },
+    {
+     "title": "Inoculación",
+     "text": "Inocular levadura, fermentar y embotellar con control de presión."
+    }
+   ],
+   "safety": "Sanitizar todo el equipo. Controlar densidad y carbonatación; una fermentación incompleta puede crear sobrepresión. Cumplir normativa local sobre alcohol.",
+   "time": "",
+   "image": "assets/recetas/cerveza-de-pan.webp",
+   "cutout": true,
+   "bookPage": 90,
+   "access": "free"
+  },
+  {
+   "id": "libro-noquis-de-pan",
+   "name": "Ñoquis de pan",
+   "categories": [
+    "Aprovechamientos",
+    "Alimentos"
+   ],
+   "chapter": "Aprovechamientos",
+   "description": "Masa tierna hecha con pan duro rehidratado, huevo y queso o harina. Convierte sobrantes en una pasta de textura rústica y gran capacidad para absorber salsas.",
+   "ingredients": [
+    "Pan duro",
+    "Leche o agua",
+    "Huevo",
+    "Queso rallado",
+    "Harina mínima",
+    "Sal y nuez moscada"
+   ],
+   "steps": [
+    {
+     "title": "Remojo",
+     "text": "Remojar el pan y exprimir el exceso de líquido."
+    },
+    {
+     "title": "Mezcla",
+     "text": "Mezclar con huevo, queso y harina hasta formar masa suave."
+    },
+    {
+     "title": "Formado",
+     "text": "Porcionar y dar forma sin trabajar de más."
+    },
+    {
+     "title": "Cocción",
+     "text": "Cocer en agua suave hasta que floten; saltear para dorar."
+    }
+   ],
+   "safety": "Usar solo pan sin moho. Mantener la masa fría, cocer el mismo día y refrigerar sobrantes rápidamente.",
+   "time": "",
+   "image": "assets/recetas/noquis-de-pan.webp",
+   "cutout": true,
+   "bookPage": 99,
+   "access": "free"
+  },
+  {
+   "id": "libro-miso-joven-de-merma-de-vainilla",
+   "name": "Miso joven de merma de vainilla",
+   "categories": [
+    "Fermentos",
+    "Aprovechamientos"
+   ],
+   "chapter": "Fermentos",
+   "description": "Pasta tipo miso mediante el aprovechamiento de vainas de vainilla (sin relleno), las cuales aportan notas dulces, amaderadas y especiadas.",
+   "ingredients": [
+    "0.900 kg de soya cocida y escurrida",
+    "0.100 kg de merma de vaina de vainilla",
+    "0.900 kg de koji fresco de arroz",
+    "0.121 kg de sal sin yodo (6 %)",
+    "Agua, solo si la necesita (sin agregar de más sin ajustar la sal)"
+   ],
+   "steps": [
+    {
+     "title": "Selección",
+     "text": "Recuperar, separar e inspeccionar vainas de vainilla; excluir las que tengan moho, deterioro, almacenamiento desconocido o residuos lácteos. Cortar o triturar para darles tratamiento térmico."
+    },
+    {
+     "title": "Cocción de la soya",
+     "text": "Lavar los granos y dejarlos en remojo con abundante agua limpia durante al menos 24 horas; escurrir, tirar el agua de remojo y cocinar en agua limpia hasta que queden suaves."
+    },
+    {
+     "title": "Pasta",
+     "text": "Procesar la soya junto con la merma de vainilla hasta lograr una pasta homogénea."
+    },
+    {
+     "title": "Koji y sal",
+     "text": "Con las manos limpias, desmenuzar el koji. Comprobar que la soya esté entre 30 y 35 °C y mezclar hasta distribuirlo por completo; agregar la sal e incorporar."
+    },
+    {
+     "title": "Envasado",
+     "text": "Pasar a un contenedor con tapa, desinfectado y apto para alimentos. Compactar para no dejar burbujas, alisar la superficie y limpiar las paredes. Espolvorear sal de grano o atomizar alcohol apto para alimentos sobre la superficie."
+    },
+    {
+     "title": "Etiquetado",
+     "text": "Anotar nombre, fechas de inicio y término, tipo de miso, porcentaje de sal, peso total y número de lote. Tapar herméticamente."
+    },
+    {
+     "title": "Maduración",
+     "text": "Madurar de 2 a 8 semanas a temperatura constante; evaluar periódicamente olor, color y textura. Al terminar, procesar hasta obtener una pasta tersa y congelar o pasteurizar."
+    }
+   ],
+   "safety": "Vigilar la presencia de mohos no deseados durante toda la maduración.",
+   "time": "2 a 8 semanas",
+   "image": "",
+   "cutout": false,
+   "bookPage": 10,
+   "access": "free"
+  },
+  {
+   "id": "libro-queso-feta-en-aceite",
+   "name": "Queso feta en aceite",
+   "categories": [
+    "Alimentos"
+   ],
+   "chapter": "Conservas",
+   "description": "Cubos de feta cubiertos con aceite y hierbas. El aceite protege del aire y transporta aromas, pero no vuelve al queso seguro fuera de refrigeración.",
+   "ingredients": [
+    "Queso feta",
+    "Aceite de oliva",
+    "Hierbas secas",
+    "Chile seco y pimienta"
+   ],
+   "steps": [
+    {
+     "title": "Escurrido",
+     "text": "Escurrir y secar el feta; cortar en cubos."
+    },
+    {
+     "title": "Envasado",
+     "text": "Colocar en un frasco limpio con hierbas completamente secas."
+    },
+    {
+     "title": "Cobertura",
+     "text": "Cubrir sin burbujas de aire y cerrar."
+    },
+    {
+     "title": "Conservación",
+     "text": "Refrigerar de inmediato y consumir en porciones pequeñas."
+    }
+   ],
+   "safety": "Mantener a 4 °C o menos; no enlatar. Evitar ajo y hierbas frescas en aceite para almacenamiento prolongado. Usar utensilios limpios y consumir pronto.",
+   "time": "",
+   "image": "assets/fotos/fermentos.webp",
+   "cutout": false,
+   "bookPage": 56,
+   "access": "free"
+  },
+  {
+   "id": "libro-kombucha",
+   "name": "Kombucha",
+   "categories": [
+    "Bebidas",
+    "Fermentos"
+   ],
+   "chapter": "Bebidas",
+   "description": "Té endulzado fermentado por una cultura simbiótica de bacterias y levaduras. Produce ácidos orgánicos, una pequeña cantidad de alcohol y carbonatación variable.",
+   "ingredients": [
+    "Té",
+    "Agua",
+    "Azúcar",
+    "Cultivo SCOBY y líquido iniciador ácido"
+   ],
+   "steps": [
+    {
+     "title": "Preparación",
+     "text": "Preparar té dulce y enfriar."
+    },
+    {
+     "title": "Incorporación",
+     "text": "Añadir iniciador y SCOBY en frasco limpio."
+    },
+    {
+     "title": "Fermentación",
+     "text": "Fermentar cubierto con tela hasta acidez agradable."
+    },
+    {
+     "title": "Embotellado",
+     "text": "Embotellar para saborizar brevemente y refrigerar."
+    }
+   ],
+   "safety": "Medir pH con equipo fiable, evitar contacto con materiales reactivos y descartar ante moho. Puede contener alcohol; controlar presión y frío.",
+   "time": "",
+   "image": "assets/recetas/kombucha.webp",
+   "cutout": true,
+   "bookPage": 157,
+   "access": "free"
+  },
+  {
+   "id": "libro-garum-de-atun",
+   "name": "Garum de atún",
+   "categories": [
+    "Fermentos",
+    "Aprovechamientos"
+   ],
+   "chapter": "Fermentos",
+   "description": "Condimento líquido de sabor umami elaborado con merma de atún rostizada y koji de arroz.",
+   "ingredients": [
+    "1 kg de merma de atún rostizada",
+    "0.250 kg de koji de arroz",
+    "1 l de agua",
+    "0.337 kg de sal (15 %)"
+   ],
+   "steps": [
+    {
+     "title": "Limpieza",
+     "text": "Cortar la merma en trozos pequeños y retirar toda la piel; utilizar solo carne y huesos."
+    },
+    {
+     "title": "Rostizado",
+     "text": "Rostizar en horno con calor seco. Pesar el atún después de rostizarlo y picarlo."
+    },
+    {
+     "title": "Mezcla",
+     "text": "Mezclar con el koji desmoronado, el agua y la sal hasta distribuirlos uniformemente."
+    },
+    {
+     "title": "Envasado",
+     "text": "Traspasar a un recipiente con tapa, esterilizado y apto para alimentos. Compactar, limpiar las paredes, atomizar una vez con alcohol y poner polipapel al contacto. Etiquetar y tapar."
+    },
+    {
+     "title": "Maduración",
+     "text": "Mantener de 55 a 60 °C. Remover diario la primera semana y después una vez por semana, evaluando sus cualidades."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Prensar, pasar por chino fino, congelar el líquido y clarificarlo en filtro de café hasta obtener un líquido cristalino, brillante y ámbar."
+    },
+    {
+     "title": "Pasteurización",
+     "text": "Pasteurizar en bolsa al vacío en termocirculador a 60 °C por 30 minutos y enfriar de inmediato a menos de 5 °C."
+    }
+   ],
+   "safety": "",
+   "time": "",
+   "image": "assets/recetas/garum-de-atun.webp",
+   "cutout": true,
+   "bookPage": 15,
+   "access": "free"
+  },
+  {
+   "id": "libro-demi-glace-de-pan",
+   "name": "Demi-glace de pan",
+   "categories": [
+    "Aprovechamientos",
+    "Aplicaciones"
+   ],
+   "chapter": "Aprovechamientos",
+   "description": "Salsa oscura vegetal inspirada en una demi-glace: pan muy tostado aporta color, cuerpo y notas de cereal mientras verduras y hongos construyen profundidad.",
+   "ingredients": [
+    "Pan duro",
+    "Cebolla",
+    "Zanahoria",
+    "Apio",
+    "Hongos",
+    "Tomate",
+    "Hierbas y agua o fondo"
+   ],
+   "steps": [
+    {
+     "title": "Tostado",
+     "text": "Tostar pan y vegetales hasta pardo profundo sin quemar."
+    },
+    {
+     "title": "Desglasado",
+     "text": "Desglasar y cubrir con agua o fondo."
+    },
+    {
+     "title": "Cocción",
+     "text": "Cocer suavemente, colar y desgrasar."
+    },
+    {
+     "title": "Reducción",
+     "text": "Reducir hasta textura brillante y ajustar sal y acidez."
+    }
+   ],
+   "safety": "Enfriar en recipientes poco profundos y refrigerar. El pan quemado aporta amargor irreversible; buscar tostado, no carbonización.",
+   "time": "",
+   "image": "assets/recetas/demi-glace-de-pan.webp",
+   "cutout": true,
+   "bookPage": 96,
+   "access": "free"
+  },
+  {
+   "id": "libro-tepache",
+   "name": "Tepache",
+   "categories": [
+    "Bebidas",
+    "Fermentos"
+   ],
+   "chapter": "Bebidas",
+   "description": "Bebida mexicana de fermentación corta hecha con cáscara y pulpa de piña, piloncillo y especias. Es dulce, ácida y ligeramente efervescente.",
+   "ingredients": [
+    "Piña bien lavada",
+    "Agua potable",
+    "Piloncillo",
+    "Canela y clavo opcional"
+   ],
+   "steps": [
+    {
+     "title": "Lavado",
+     "text": "Lavar y cortar la piña."
+    },
+    {
+     "title": "Disolución",
+     "text": "Disolver piloncillo en agua y enfriar."
+    },
+    {
+     "title": "Fermentación",
+     "text": "Fermentar 1–3 días cubierto con tela, probando a diario."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Colar, embotellar brevemente para gas y refrigerar."
+    }
+   ],
+   "safety": "La cantidad de alcohol es variable. Usar botellas aptas para presión, refrigerar pronto y descartar ante mohos u olores desagradables.",
+   "time": "",
+   "image": "assets/recetas/tepache.webp",
+   "cutout": true,
+   "bookPage": 139,
+   "access": "free"
+  },
+  {
+   "id": "libro-naranja-negra",
+   "name": "Naranja negra",
+   "categories": [
+    "Aplicaciones"
+   ],
+   "chapter": "No fermentados",
+   "description": "Naranja deshidratada lentamente hasta adquirir color pardo oscuro. No es una categoría tradicional única: su perfil combina dulzor, amargor y aromas de cáscara tostada.",
+   "ingredients": [
+    "Naranjas pequeñas",
+    "Sal opcional"
+   ],
+   "steps": [
+    {
+     "title": "Lavado",
+     "text": "Lavar y perforar la cáscara."
+    },
+    {
+     "title": "Blanqueado",
+     "text": "Blanquear si se desea moderar el amargor."
+    },
+    {
+     "title": "Secado",
+     "text": "Deshidratar a temperatura baja, girando periódicamente."
+    },
+    {
+     "title": "Enfriamiento",
+     "text": "Enfriar, verificar sequedad interna y guardar protegida de humedad."
+    }
+   ],
+   "safety": "Por su mayor tamaño tarda más que una lima; cortar una pieza de control para confirmar que el centro esté seco antes de almacenar.",
+   "time": "",
+   "image": "assets/recetas/naranja-negra.webp",
+   "cutout": true,
+   "bookPage": 80,
+   "access": "free"
+  },
+  {
+   "id": "libro-miso-maduro-de-cafe",
+   "name": "Miso maduro de café",
+   "categories": [
+    "Fermentos",
+    "Aprovechamientos"
+   ],
+   "chapter": "Fermentos",
+   "description": "Pasta tipo miso a base de posos de café.",
+   "ingredients": [
+    "0.800 kg de soya cocida y escurrida",
+    "0.200 kg de posos de café secos",
+    "0.400 kg de koji fresco de arroz",
+    "0.191 kg de sal",
+    "Agua, de ser necesaria"
+   ],
+   "steps": [
+    {
+     "title": "Recolección",
+     "text": "Recolectar los posos de café inmediatamente y extenderlos para secar; se pueden tostar en horno para secar de manera uniforme. La merma debe ser solo café, sin azúcar, leche ni otro producto."
+    },
+    {
+     "title": "Cocción de la soya",
+     "text": "Lavar, remojar y cocer el frijol de soya en abundante agua hasta que quede suave."
+    },
+    {
+     "title": "Pasta",
+     "text": "Procesar la soya junto con los posos hasta obtener una pasta homogénea y enfriar hasta 30–35 °C."
+    },
+    {
+     "title": "Koji y sal",
+     "text": "Desmenuzar el koji de arroz y mezclar uniformemente con la pasta y la sal."
+    },
+    {
+     "title": "Envasado",
+     "text": "Pasar a un recipiente con tapa apto para fermentar, registrar el peso final y etiquetar con toda la información del lote."
+    },
+    {
+     "title": "Maduración",
+     "text": "Madurar de 6 a 24 meses con evaluaciones periódicas y rigurosas. Después procesar, porcionar y pasteurizar."
+    }
+   ],
+   "safety": "",
+   "time": "6 a 24 meses",
+   "image": "",
+   "cutout": false,
+   "bookPage": 12,
+   "access": "free"
+  },
+  {
+   "id": "libro-amazake",
+   "name": "Amazake",
+   "categories": [
+    "Fermentos",
+    "Bebidas"
+   ],
+   "chapter": "Fermentos",
+   "description": "El amazake, cuyo significado es “sake dulce”, es una bebida fermentada tradicional japonesa de sabor naturalmente dulce. Existen dos versiones principales: una elaborada mediante fermentación de koji (Aspergillus oryzae) sobre arroz cocido y otra preparada a partir de las lías del sake (sake kasu). La versión de koji no contiene alcohol, ya que su dulzor proviene de la acción enzimática del hongo, que transforma el almidón del arroz en azúcares simples como glucosa y maltosa.",
+   "ingredients": [
+    "Arroz blanco de grano corto (japonés)",
+    "Koji de arroz (Aspergillus oryzae)",
+    "Agua"
+   ],
+   "steps": [
+    {
+     "title": "Cocción del arroz",
+     "text": "El arroz se lava, remoja y cocina hasta obtener una textura suave."
+    },
+    {
+     "title": "Enfriamiento",
+     "text": "Se deja enfriar hasta aproximadamente 55-60 °C, temperatura ideal para la actividad enzimática del koji."
+    },
+    {
+     "title": "Inoculación",
+     "text": "Se mezcla cuidadosamente el arroz cocido con el arroz koji."
+    },
+    {
+     "title": "Fermentación",
+     "text": "La mezcla permanece entre 55 y 60 °C durante 8 a 12 horas, permitiendo que las enzimas conviertan el almidón en azúcares naturales."
+    },
+    {
+     "title": "Ajuste y conservación",
+     "text": "Se añade agua hasta obtener la consistencia deseada. Debe refrigerarse inmediatamente y consumirse preferentemente en una semana. ada únicamente con arroz y koji. Presenta un sabor suave, durante la elaboración del sake. Contiene una pequeña s intenso y complejo."
+    }
+   ],
+   "safety": "",
+   "time": "",
+   "image": "assets/recetas/amazake.webp",
+   "cutout": true,
+   "bookPage": 26,
+   "access": "free"
+  },
+  {
+   "id": "libro-kefir",
+   "name": "Kéfir",
+   "categories": [
+    "Fermentos",
+    "Bebidas"
+   ],
+   "chapter": "Fermentos",
+   "description": "El kéfir es un alimento fermentado originario de la región del Cáucaso, elaborado tradicionalmente mediante la fermentación de leche utilizando los llamados gránulos de kéfir, una comunidad simbiótica de bacterias ácido-lácticas, bacterias acéticas y levaduras. Durante la fermentación, estos microorganismos transforman parte de la lactosa en ácido láctico, dióxido de carbono y pequeñas cantidades de alcohol, dando como resultado una bebida ligeramente ácida, cremosa y con una suave efervescencia.",
+   "ingredients": [
+    "Leche (entera, semidescremada o descremada)",
+    "Gránulos de kéfir",
+    "Agua (para limpiar el recipiente, no los gránulos)"
+   ],
+   "steps": [
+    {
+     "title": "Preparación",
+     "text": "Se colocan los gránulos de kéfir en un recipiente de vidrio limpio y se añade la leche."
+    },
+    {
+     "title": "Fermentación",
+     "text": "La mezcla se deja reposar entre 18 y 24 horas a temperatura ambiente (20–25 °C), protegida de la luz directa."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Una vez alcanzada la fermentación deseada, se filtra la bebida para separar los gránulos, que podrán reutilizarse inmediatamente."
+    },
+    {
+     "title": "Maduración (opcional)",
+     "text": "El kéfir puede refrigerarse entre 12 y 24 horas para desarrollar un sabor más intenso y una textura más cremosa."
+    },
+    {
+     "title": "Conservación",
+     "text": "Debe mantenerse refrigerado y consumirse preferentemente dentro de los 5 a 7 días posteriores a su elaboración."
+    }
+   ],
+   "safety": "",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 35,
+   "access": "free"
+  },
+  {
+   "id": "libro-pina-fermentada",
+   "name": "Piña fermentada",
+   "categories": [
+    "Fermentos",
+    "Bebidas"
+   ],
+   "chapter": "Fermentos",
+   "description": "La piña fermentada es un fermento obtenido a partir de la fermentación natural de la piña fresca mediante la acción de levaduras y bacterias ácido-lácticas presentes de forma natural en la fruta y en su cáscara. Dependiendo del método de elaboración, puede producir una bebida ligeramente efervescente, conocida en algunos países como tepache, o utilizarse como base para otras preparaciones fermentadas. Durante el proceso, los microorganismos transforman los azúcares naturales de la fruta en ácido láctico, dióxido de carbono y pequeñas cantidades de alcohol, desarrollando un sabor dulce, ácido y refrescante.",
+   "ingredients": [
+    "Piña madura (pulpa y/o cáscara bien lavada)",
+    "Agua",
+    "Piloncillo, azúcar mascabado o azúcar de caña",
+    "Canela (opcional)",
+    "Clavo de olor (opcional)"
+   ],
+   "steps": [
+    {
+     "title": "Preparación de la fruta",
+     "text": "La piña se lava cuidadosamente. Se utiliza la pulpa, la cáscara o ambas, según la receta."
+    },
+    {
+     "title": "Elaboración de la mezcla",
+     "text": "Se colocan la piña, el agua y el endulzante en un recipiente limpio. Opcionalmente se agregan especias como canela o clavo."
+    },
+    {
+     "title": "Fermentación",
+     "text": "La mezcla se deja fermentar entre 24 y 72 horas a temperatura ambiente (20–28 °C), removiendo una o dos veces al día para favorecer una fermentación uniforme."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Una vez alcanzado el sabor deseado, se filtra para retirar los sólidos."
+    },
+    {
+     "title": "Conservación",
+     "text": "La bebida se refrigera para ralentizar la fermentación y conservar sus características sensoriales. e en:"
+    }
+   ],
+   "safety": "",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 42,
+   "access": "free"
+  },
+  {
+   "id": "libro-mole-fermentado",
+   "name": "Mole fermentado",
+   "categories": [
+    "Fermentos",
+    "Alimentos"
+   ],
+   "chapter": "Fermentos",
+   "description": "El mole fermentado es una interpretación contemporánea del mole mexicano que incorpora procesos de fermentación controlada para intensificar el desarrollo de aromas, sabores y compuestos bioactivos. Dependiendo de la receta, pueden fermentarse ingredientes como chiles, jitomate, tomate verde, frutas, ajo, cebolla, cacao o incluso la pasta completa del mole, mediante bacterias ácido-lácticas y levaduras presentes de forma natural o mediante cultivos iniciadores.",
+   "ingredients": [
+    "Chiles secos (ancho, mulato, pasilla, guajillo o combinaciones)",
+    "Jitomate y/o tomate verde",
+    "Cebolla",
+    "Ajo",
+    "Semillas (ajonjolí, pepita o cacahuate)",
+    "Almendra o nuez (opcional)",
+    "Cacao o chocolate",
+    "Especias (canela, clavo, pimienta, anís)",
+    "Tortilla o pan tostado",
+    "Sal",
+    "Agua"
+   ],
+   "steps": [
+    {
+     "title": "Preparación de los ingredientes",
+     "text": "Los chiles, tomates, cebolla y ajo se limpian y asan ligeramente para desarrollar compuestos aromáticos."
+    },
+    {
+     "title": "Fermentación",
+     "text": "Los ingredientes seleccionados (generalmente tomates, chiles y ajo) se colocan en un recipiente limpio con una concentración de sal del 2 al 3 %, permitiendo una fermentación láctica durante 3 a 10 días, dependiendo del perfil deseado."
+    },
+    {
+     "title": "Elaboración de la pasta",
+     "text": "Los ingredientes fermentados se mezclan con semillas, especias, cacao y los demás componentes del mole hasta obtener una pasta homogénea."
+    },
+    {
+     "title": "Cocción",
+     "text": "La pasta se cocina lentamente para integrar sabores y estabilizar la preparación."
+    },
+    {
+     "title": "Maduración (opcional)",
+     "text": "Algunos productores permiten que la pasta repose varios días en refrigeración antes de su utilización para favorecer una mayor integración de aromas."
+    }
+   ],
+   "safety": "",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 46,
+   "access": "free"
+  },
+  {
+   "id": "libro-koji",
+   "name": "Koji",
+   "categories": [
+    "Fermentos"
+   ],
+   "chapter": "Fermentos",
+   "description": "El koji es un sustrato donde se cultiva controladamente el hongo aspergillus oryzae obtenido al inocular un cereal o una leguminosa cocida con su espora. Durante su crecimiento, este microorganismo produce enzimas como amilasas, proteasas y lipasas, capaces de transformar almidones, proteínas y grasas en compuestos más simples, esta actividad enzimática favorece el desarrollo de dulzor, umami, aromas y nuevas texturas. Por estas razones el koji constituye una herramienta tan importante en usos tradicionales y de investigación y desarrollo de nuevas aplicaciones dentro de la cocina.",
+   "ingredients": [
+    "Arroz, cebada o soya",
+    "Esporas de Aspergillus oryzae (koji-kin)",
+    "Agua"
+   ],
+   "steps": [
+    {
+     "title": "Preparación del grano",
+     "text": "El arroz, cebada o soya se lava y remoja durante varias horas para hidratarlo."
+    },
+    {
+     "title": "Cocción",
+     "text": "Se cocina al vapor hasta obtener una textura firme pero completamente cocida."
+    },
+    {
+     "title": "Enfriado",
+     "text": "El grano se deja enfriar hasta aproximadamente 30–35 °C."
+    },
+    {
+     "title": "Inoculación",
+     "text": "Se distribuyen uniformemente las esporas de Aspergillus oryzae sobre el grano."
+    },
+    {
+     "title": "Incubación",
+     "text": "El grano inoculado se mantiene entre 30 y 35 °C, con una humedad relativa elevada (85–95 %) durante 40 a 48 horas. Durante este periodo el hongo desarrolla un fino micelio blanco que cubre los granos."
+    },
+    {
+     "title": "Maduración",
+     "text": "Una vez que el grano está completamente colonizado y desprende un aroma dulce y afrutado, el koji está listo para utilizarse o refrigerarse."
+    }
+   ],
+   "safety": "",
+   "time": "",
+   "image": "assets/recetas/koji.webp",
+   "cutout": false,
+   "bookPage": 17,
+   "access": "free"
+  },
+  {
+   "id": "libro-limones-encurtidos",
+   "name": "Limones encurtidos",
+   "categories": [
+    "Alimentos"
+   ],
+   "chapter": "Conservas",
+   "description": "Limones conservados con sal y su propio jugo. La pulpa se suaviza y la cáscara concentra aromas cítricos, salinos y ligeramente amargos.",
+   "ingredients": [
+    "Limones sin cera",
+    "Sal no yodada",
+    "Jugo de limón",
+    "Opcionales: laurel",
+    "Pimienta y canela"
+   ],
+   "steps": [
+    {
+     "title": "Lavado",
+     "text": "Lavar y escaldar el frasco."
+    },
+    {
+     "title": "Corte",
+     "text": "Cortar los limones sin separarlos por completo y rellenar con sal."
+    },
+    {
+     "title": "Prensado",
+     "text": "Compactar, cubrir con jugo y mantener toda la fruta sumergida."
+    },
+    {
+     "title": "Reposo",
+     "text": "Reposar 3–4 semanas; abrir brevemente si hay presión y refrigerar al lograr el sabor deseado."
+    }
+   ],
+   "safety": "Usar utensilios limpios, mantener sumergido y refrigerar. Descartar ante moho velloso, olor pútrido o textura viscosa anormal.",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 50,
+   "access": "free"
+  },
+  {
+   "id": "libro-ajo-fermentado-en-miel",
+   "name": "Ajo fermentado en miel",
+   "categories": [
+    "Fermentos",
+    "Alimentos"
+   ],
+   "chapter": "Conservas",
+   "description": "Dientes de ajo cubiertos con miel. El agua del ajo fluidifica la miel y permite una fermentación suave que redondea el picor y crea notas dulces y ácidas.",
+   "ingredients": [
+    "Ajo fresco y sano",
+    "Miel pura",
+    "Frasco de vidrio limpio"
+   ],
+   "steps": [
+    {
+     "title": "Pelado",
+     "text": "Pelar dientes firmes, sin golpes ni brotes dañados."
+    },
+    {
+     "title": "Cobertura",
+     "text": "Cubrir por completo con miel dejando espacio libre."
+    },
+    {
+     "title": "Fermentación",
+     "text": "Fermentar a temperatura ambiente, liberar gas y voltear el frasco a diario la primera semana."
+    },
+    {
+     "title": "Finalización",
+     "text": "Cuando el burbujeo disminuya, refrigerar y servir siempre con cuchara limpia."
+    }
+   ],
+   "safety": "No es una conserva estable a temperatura ambiente. Refrigerar, vigilar gas y descartar ante moho u olores desagradables. No ofrecer miel a menores de un año.",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 53,
+   "access": "free"
+  },
+  {
+   "id": "libro-cueritos-de-sandia",
+   "name": "Cueritos de sandía",
+   "categories": [
+    "Aprovechamientos",
+    "Alimentos"
+   ],
+   "chapter": "Conservas",
+   "description": "La parte blanca de la cáscara de sandía se convierte en un encurtido crujiente, agridulce y especiado: una forma directa de aprovechar una merma abundante.",
+   "ingredients": [
+    "Cáscara blanca de sandía",
+    "Vinagre al 5 %",
+    "Azúcar",
+    "Sal",
+    "Canela",
+    "Clavo y pimienta"
+   ],
+   "steps": [
+    {
+     "title": "Limpieza",
+     "text": "Retirar piel verde y pulpa roja; cortar la parte blanca."
+    },
+    {
+     "title": "Blanqueado",
+     "text": "Blanquear hasta que quede tierna pero firme."
+    },
+    {
+     "title": "Cocción",
+     "text": "Hervir vinagre, azúcar, sal y especias; añadir la cáscara."
+    },
+    {
+     "title": "Envasado",
+     "text": "Envasar en caliente con receta probada o enfriar y conservar en refrigeración."
+    }
+   ],
+   "safety": "Para almacenar sin frío se requiere una receta validada de enlatado. En versión rápida, mantener siempre refrigerado y cubierto por el líquido.",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 59,
+   "access": "free"
+  },
+  {
+   "id": "libro-ciruelas-umeboshi",
+   "name": "Ciruelas umeboshi",
+   "categories": [
+    "Fermentos",
+    "Alimentos"
+   ],
+   "chapter": "Conservas",
+   "description": "Interpretación con ciruela o cereza inspirada en el umeboshi japonés: fruta salada, prensada y opcionalmente secada. Produce una sazón ácida, salina y frutal.",
+   "ingredients": [
+    "Ciruelas pequeñas o cerezas firmes",
+    "Sal equivalente a 15–20 % del peso de la fruta",
+    "Shiso rojo opcional"
+   ],
+   "steps": [
+    {
+     "title": "Selección",
+     "text": "Seleccionar fruta sana, lavar y secar."
+    },
+    {
+     "title": "Mezcla",
+     "text": "Mezclar con sal y prensar bajo peso en recipiente no reactivo."
+    },
+    {
+     "title": "Maduración",
+     "text": "Esperar a que el líquido cubra la fruta; madurar varias semanas."
+    },
+    {
+     "title": "Secado",
+     "text": "Secar brevemente al sol o deshidratar y guardar en su salmuera."
+    }
+   ],
+   "safety": "No reducir la sal sin una formulación validada. Mantener fruta sumergida durante la maduración y refrigerar si se trabaja con menor sal.",
+   "time": "",
+   "image": "assets/recetas/ciruelas-umeboshi.webp",
+   "cutout": false,
+   "bookPage": 62,
+   "access": "free"
+  },
+  {
+   "id": "libro-naranjas-cristalizadas",
+   "name": "Naranjas cristalizadas",
+   "categories": [
+    "Alimentos"
+   ],
+   "chapter": "Conservas",
+   "description": "Rodajas o cáscaras cocidas gradualmente en almíbar y después secadas. El azúcar sustituye parte del agua y crea una textura brillante y masticable.",
+   "ingredients": [
+    "Naranjas",
+    "Agua",
+    "Azúcar",
+    "Opcionales: glucosa",
+    "Vainilla o chocolate"
+   ],
+   "steps": [
+    {
+     "title": "Lavado",
+     "text": "Lavar, cortar y retirar semillas."
+    },
+    {
+     "title": "Blanqueado",
+     "text": "Blanquear para moderar el amargor."
+    },
+    {
+     "title": "Cocción",
+     "text": "Cocer suavemente en almíbar hasta que la cáscara quede translúcida."
+    },
+    {
+     "title": "Escurrido",
+     "text": "Escurrir, secar y terminar con azúcar o chocolate."
+    }
+   ],
+   "safety": "Secar por completo antes de guardar. Usar recipiente hermético y descartar si aparece humedad, fermentación espontánea o moho.",
+   "time": "",
+   "image": "assets/recetas/naranjas-cristalizadas.webp",
+   "cutout": true,
+   "bookPage": 65,
+   "access": "free"
+  },
+  {
+   "id": "libro-jitomate-deshidratado",
+   "name": "Jitomate deshidratado",
+   "categories": [
+    "Alimentos"
+   ],
+   "chapter": "Conservas",
+   "description": "El secado concentra azúcares, acidez y glutamato del jitomate. La textura final puede ser flexible para cocina inmediata o crujiente para almacenamiento seco.",
+   "ingredients": [
+    "Jitomates maduros y firmes",
+    "Sal mínima",
+    "Opcionales: orégano y tomillo secos"
+   ],
+   "steps": [
+    {
+     "title": "Lavado",
+     "text": "Lavar, cortar y retirar zonas dañadas."
+    },
+    {
+     "title": "Acomodo",
+     "text": "Disponer en una sola capa con la cara cortada hacia arriba."
+    },
+    {
+     "title": "Secado",
+     "text": "Deshidratar a 55–60 °C hasta obtener textura uniforme."
+    },
+    {
+     "title": "Enfriamiento",
+     "text": "Enfriar por completo y empacar protegido de humedad y luz."
+    }
+   ],
+   "safety": "Si se conserva en aceite, refrigerar y consumir pronto; el aceite no elimina el riesgo microbiológico. Para alacena, secar hasta condición estable y hermética.",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 68,
+   "access": "free"
+  },
+  {
+   "id": "libro-ajo-negro",
+   "name": "Ajo negro",
+   "categories": [
+    "Aplicaciones",
+    "Alimentos"
+   ],
+   "chapter": "No fermentados",
+   "description": "Ajo entero envejecido durante semanas con calor y humedad controlados. El oscurecimiento proviene de reacciones de Maillard, no de una fermentación microbiana.",
+   "ingredients": [
+    "Cabezas de ajo enteras",
+    "Firmes y secas"
+   ],
+   "steps": [
+    {
+     "title": "Selección",
+     "text": "Seleccionar bulbos sin moho ni daño."
+    },
+    {
+     "title": "Cultivo",
+     "text": "Mantener 60–80 °C con humedad alta y estable."
+    },
+    {
+     "title": "Envejecido",
+     "text": "Envejecer varias semanas hasta lograr dientes negros y suaves."
+    },
+    {
+     "title": "Enfriamiento",
+     "text": "Enfriar, secar la superficie y guardar herméticamente."
+    }
+   ],
+   "safety": "Requiere control real de temperatura y humedad; una olla tibia improvisada no garantiza seguridad. Desechar bulbos con moho u olores pútridos.",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 72,
+   "access": "free"
+  },
+  {
+   "id": "libro-platano-pacificado",
+   "name": "Plátano pacificado",
+   "categories": [
+    "Alimentos"
+   ],
+   "chapter": "No fermentados",
+   "description": "Nombre de uso culinario no estandarizado. En esta guía designa un plátano madurado y cocido lentamente para suavizar fibras, concentrar dulzor y estabilizar su textura.",
+   "ingredients": [
+    "Plátano macho maduro",
+    "Sal",
+    "Grasa neutra o mantequilla opcional"
+   ],
+   "steps": [
+    {
+     "title": "Selección",
+     "text": "Seleccionar fruta madura pero firme."
+    },
+    {
+     "title": "Cocción",
+     "text": "Cocer con cáscara al vapor u horno hasta ablandar."
+    },
+    {
+     "title": "Pelado",
+     "text": "Pelar, porcionar y asar lentamente para concentrar azúcares."
+    },
+    {
+     "title": "Enfriamiento",
+     "text": "Enfriar rápidamente; conservar refrigerado o terminar a la plancha."
+    }
+   ],
+   "safety": "El término cambia entre cocinas; documentar tiempo y temperatura propios. Refrigerar el producto cocido y recalentar completamente antes de servir.",
+   "time": "",
+   "image": "assets/recetas/platano-pacificado.webp",
+   "cutout": true,
+   "bookPage": 74,
+   "access": "free"
+  },
+  {
+   "id": "libro-koji-caramelizado",
+   "name": "Koji caramelizado",
+   "categories": [
+    "Aplicaciones"
+   ],
+   "chapter": "No fermentados",
+   "description": "Koji de arroz tostado o cocinado hasta desarrollar notas de cereal, nuez y caramelo. El calor detiene la actividad del cultivo: el resultado ya no es un fermento vivo.",
+   "ingredients": [
+    "Koji fresco o seco",
+    "Pequeña cantidad de agua",
+    "Azúcar o miel opcional"
+   ],
+   "steps": [
+    {
+     "title": "Preparación",
+     "text": "Desmenuzar el koji y retirar zonas de color extraño."
+    },
+    {
+     "title": "Secado",
+     "text": "Secar ligeramente para homogeneizar la humedad."
+    },
+    {
+     "title": "Tostado",
+     "text": "Tostar a fuego bajo u horno, moviendo con frecuencia."
+    },
+    {
+     "title": "Limpieza",
+     "text": "Retirar al alcanzar color ámbar; enfriar y moler o usar entero."
+    }
+   ],
+   "safety": "Evitar quemarlo: el amargor aparece rápidamente. Mantener seco y hermético; desechar si el koji original presenta colores verdes, negros o aromas anormales.",
+   "time": "",
+   "image": "assets/recetas/koji-caramelizado.webp",
+   "cutout": false,
+   "bookPage": 76,
+   "access": "free"
+  },
+  {
+   "id": "libro-limon-negro",
+   "name": "Limón negro",
+   "categories": [
+    "Aplicaciones"
+   ],
+   "chapter": "No fermentados",
+   "description": "Limón entero blanqueado y deshidratado hasta oscurecer. El secado concentra acidez y aceites de la cáscara y aporta notas ahumadas, terrosas y amargas.",
+   "ingredients": [
+    "Limones pequeños",
+    "Agua y sal ligera"
+   ],
+   "steps": [
+    {
+     "title": "Lavado",
+     "text": "Lavar y pinchar la fruta."
+    },
+    {
+     "title": "Blanqueado",
+     "text": "Blanquear brevemente en agua salada."
+    },
+    {
+     "title": "Secado",
+     "text": "Secar al sol protegido o en deshidratador a baja temperatura."
+    },
+    {
+     "title": "Secado final",
+     "text": "Continuar hasta que quede duro, ligero y oscuro; guardar hermético."
+    }
+   ],
+   "safety": "La fruta debe quedar completamente seca. Evitar condensación y descartar si se ablanda, huele a humedad o desarrolla moho.",
+   "time": "",
+   "image": "assets/recetas/limon-negro.webp",
+   "cutout": true,
+   "bookPage": 78,
+   "access": "free"
+  },
+  {
+   "id": "libro-lima-negra",
+   "name": "Lima negra",
+   "categories": [
+    "Aplicaciones"
+   ],
+   "chapter": "No fermentados",
+   "description": "Conocida como loomi en Oriente Medio, es una lima blanqueada y secada entera. Su interior oscuro aporta acidez fragante, amargor y un carácter ligeramente ahumado.",
+   "ingredients": [
+    "Limas maduras",
+    "Agua y sal"
+   ],
+   "steps": [
+    {
+     "title": "Lavado",
+     "text": "Lavar, pinchar y blanquear en agua salada."
+    },
+    {
+     "title": "Escurrido",
+     "text": "Escurrir y secar la superficie."
+    },
+    {
+     "title": "Secado",
+     "text": "Deshidratar al sol protegido o a baja temperatura."
+    },
+    {
+     "title": "Almacenamiento",
+     "text": "Guardar entera o moler justo antes de usar."
+    }
+   ],
+   "safety": "Mantener hermética y lejos de vapor. Un interior flexible o húmedo indica secado insuficiente.",
+   "time": "",
+   "image": "assets/recetas/lima-negra.webp",
+   "cutout": true,
+   "bookPage": 82,
+   "access": "free"
+  },
+  {
+   "id": "libro-tostada-de-tempeh",
+   "name": "Tostada de tempeh",
+   "categories": [
+    "Aplicaciones",
+    "Alimentos"
+   ],
+   "chapter": "No fermentados",
+   "description": "Láminas de tempeh cocinadas hasta quedar doradas y crujientes. Aunque el tempeh nace de una fermentación, el tostado es una transformación térmica final.",
+   "ingredients": [
+    "Tempeh",
+    "Aceite",
+    "Salsa de soya o sal",
+    "Especias"
+   ],
+   "steps": [
+    {
+     "title": "Corte",
+     "text": "Cortar láminas uniformes."
+    },
+    {
+     "title": "Cocción",
+     "text": "Cocer al vapor 5–10 minutos para suavizar amargor."
+    },
+    {
+     "title": "Marinado",
+     "text": "Marinar y secar la superficie."
+    },
+    {
+     "title": "Dorado",
+     "text": "Hornear o freír hasta dorar; enfriar sobre rejilla."
+    }
+   ],
+   "safety": "Cocinar completamente, refrigerar sobrantes y consumir pronto. Evitar tempeh con manchas rosadas, verdes o negras no propias del producto.",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 84,
+   "access": "free"
+  },
+  {
+   "id": "libro-sal-de-cebolla",
+   "name": "Sal de cebolla",
+   "categories": [
+    "Aprovechamientos",
+    "Aplicaciones"
+   ],
+   "chapter": "Aprovechamientos",
+   "description": "Condimento elaborado con recortes y pieles externas limpias de cebolla, deshidratados y molidos con sal. Concentra dulzor tostado y reduce merma.",
+   "ingredients": [
+    "Pieles limpias",
+    "Capas externas sanas y puntas de cebolla",
+    "Sal fina"
+   ],
+   "steps": [
+    {
+     "title": "Separación",
+     "text": "Separar únicamente recortes secos y sin tierra."
+    },
+    {
+     "title": "Lavado",
+     "text": "Lavar si es necesario y secar por completo."
+    },
+    {
+     "title": "Secado",
+     "text": "Deshidratar a 55–60 °C hasta quebradizo."
+    },
+    {
+     "title": "Molienda",
+     "text": "Moler, tamizar y mezclar con sal al gusto."
+    }
+   ],
+   "safety": "No usar pieles con moho, suciedad persistente o daño. Enfriar antes de envasar y mantener completamente seco.",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 87,
+   "access": "free"
+  },
+  {
+   "id": "libro-jarabe-de-pan",
+   "name": "Jarabe de pan",
+   "categories": [
+    "Aprovechamientos",
+    "Aplicaciones"
+   ],
+   "chapter": "Aprovechamientos",
+   "description": "Extracto dulce y tostado obtenido al infusionar pan seco y reducir el líquido. Puede intensificarse con malta o enzimas alimentarias que convierten almidón en azúcar.",
+   "ingredients": [
+    "Pan duro",
+    "Agua",
+    "Azúcar o malta",
+    "Canela o vainilla opcional"
+   ],
+   "steps": [
+    {
+     "title": "Tostado",
+     "text": "Tostar el pan hasta dorado uniforme."
+    },
+    {
+     "title": "Infusión",
+     "text": "Infusionar o macerar en agua caliente."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Colar y presionar suavemente."
+    },
+    {
+     "title": "Incorporación",
+     "text": "Añadir azúcar si hace falta y reducir hasta consistencia de jarabe."
+    }
+   ],
+   "safety": "Enfriar rápido, envasar limpio y refrigerar. No confiar solo en la consistencia como garantía de estabilidad.",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 93,
+   "access": "free"
+  },
+  {
+   "id": "libro-queso-de-puerco",
+   "name": "Queso de puerco",
+   "categories": [
+    "Aprovechamientos",
+    "Alimentos"
+   ],
+   "chapter": "Aprovechamientos",
+   "description": "Producto cárnico prensado, no lácteo, elaborado principalmente con partes carnosas, adiposas y cutáneas de la cabeza del cerdo, sal, especias y cocción.",
+   "ingredients": [
+    "Carne y piel de cabeza de cerdo",
+    "Sal",
+    "Ajo",
+    "Laurel",
+    "Pimienta",
+    "Clavo",
+    "Tomillo y mejorana"
+   ],
+   "steps": [
+    {
+     "title": "Limpieza",
+     "text": "Limpiar y cocer las piezas hasta que la carne se desprenda."
+    },
+    {
+     "title": "Deshuesado",
+     "text": "Deshuesar, seleccionar y picar mientras aún está tibia."
+    },
+    {
+     "title": "Sazonado",
+     "text": "Sazonar, volver a calentar y colocar en molde."
+    },
+    {
+     "title": "Prensado",
+     "text": "Prensar, enfriar rápidamente y madurar en refrigeración."
+    }
+   ],
+   "safety": "Preparación cárnica de alto riesgo: exige cocción completa, enfriamiento rápido, cadena de frío y una formulación profesional. No improvisar curantes.",
+   "time": "",
+   "image": "assets/recetas/queso-de-puerco.webp",
+   "cutout": true,
+   "bookPage": 102,
+   "access": "free"
+  },
+  {
+   "id": "libro-polvo-de-merma-de-chiles",
+   "name": "Polvo de merma de chiles",
+   "categories": [
+    "Aprovechamientos",
+    "Aplicaciones"
+   ],
+   "chapter": "Aprovechamientos",
+   "description": "Tallitos, pieles y fragmentos limpios de chile se secan y muelen para crear un sazonador concentrado. Las semillas se incorporan solo si su amargor y picor son deseables.",
+   "ingredients": [
+    "Recortes sanos de chiles",
+    "Sal opcional"
+   ],
+   "steps": [
+    {
+     "title": "Separación",
+     "text": "Separar material limpio y sin zonas negras o blandas."
+    },
+    {
+     "title": "Acomodo",
+     "text": "Extender en una sola capa."
+    },
+    {
+     "title": "Secado",
+     "text": "Deshidratar a 55–60 °C hasta quebradizo."
+    },
+    {
+     "title": "Molienda",
+     "text": "Moler con protección respiratoria, tamizar y guardar hermético."
+    }
+   ],
+   "safety": "La capsaicina irrita ojos y vías respiratorias: usar guantes, ventilación y evitar inhalar el polvo. Mantener lejos de humedad.",
+   "time": "",
+   "image": "",
+   "cutout": false,
+   "bookPage": 105,
+   "access": "free"
+  },
+  {
+   "id": "libro-amazake-para-beber",
+   "name": "Amazake para beber",
+   "categories": [
+    "Bebidas",
+    "Fermentos"
+   ],
+   "chapter": "Bebidas",
+   "description": "Bebida japonesa dulce de arroz cocido y koji. Las enzimas convierten almidón en azúcares; la versión de koji no necesita alcohol ni azúcar añadido.",
+   "ingredients": [
+    "Arroz cocido",
+    "Koji de arroz y agua"
+   ],
+   "steps": [
+    {
+     "title": "Cocción",
+     "text": "Cocer el arroz hasta muy suave."
+    },
+    {
+     "title": "Enfriamiento",
+     "text": "Enfriar a 55–60 °C."
+    },
+    {
+     "title": "Mezcla",
+     "text": "Mezclar con koji e incubar 8–12 horas."
+    },
+    {
+     "title": "Triturado",
+     "text": "Triturar o colar; enfriar y refrigerar."
+    }
+   ],
+   "safety": "No superar temperaturas que destruyan enzimas durante la sacarificación. Refrigerar al terminar; para detener actividad, pasteurizar de forma controlada.",
+   "time": "",
+   "image": "assets/recetas/amazake-para-beber.webp",
+   "cutout": true,
+   "bookPage": 136,
+   "access": "free"
+  },
+  {
+   "id": "libro-sodas-probioticas",
+   "name": "Sodas probióticas",
+   "categories": [
+    "Bebidas",
+    "Fermentos"
+   ],
+   "chapter": "Bebidas",
+   "description": "Tres perfiles del proyecto: fresa; frutos rojos con ginger bug; y té negro infusionado con durazno. Son bebidas fermentadas con cultivos vivos; “probiótica” requiere validación.",
+   "ingredients": [
+    "Fresa · base frutal",
+    "Frutos rojos · ginger bug",
+    "Té negro · durazno infusionado"
+   ],
+   "steps": [
+    {
+     "title": "Preparación",
+     "text": "Preparar la base de cada sabor y enfriar."
+    },
+    {
+     "title": "Inoculación",
+     "text": "Añadir únicamente el cultivo documentado."
+    },
+    {
+     "title": "Fermentación",
+     "text": "Medir temperatura, pH, tiempo y evolución."
+    },
+    {
+     "title": "Embotellado",
+     "text": "Carbonatar bajo control y refrigerar."
+    }
+   ],
+   "safety": "Usar botellas para presión y cadena fría. No asumir que burbujas = seguridad. Sin cepa, recuento viable y beneficio demostrado, describir como bebida fermentada.",
+   "time": "",
+   "image": "assets/recetas/sodas-probioticas.webp",
+   "cutout": true,
+   "bookPage": 142,
+   "access": "free"
+  },
+  {
+   "id": "libro-hidromiel",
+   "name": "Hidromiel",
+   "categories": [
+    "Bebidas",
+    "Fermentos"
+   ],
+   "chapter": "Bebidas",
+   "description": "Bebida alcohólica obtenida al fermentar miel diluida con levadura. Puede ser seca o dulce, tranquila o espumosa, y aromatizarse con frutas o especias.",
+   "ingredients": [
+    "Miel",
+    "Agua potable",
+    "Levadura para vino o hidromiel y nutriente de levadura"
+   ],
+   "steps": [
+    {
+     "title": "Disolución",
+     "text": "Disolver miel y ajustar concentración."
+    },
+    {
+     "title": "Sanitización",
+     "text": "Sanitizar, airear e inocular levadura."
+    },
+    {
+     "title": "Fermentación",
+     "text": "Fermentar con trampa de aire y controlar densidad."
+    },
+    {
+     "title": "Trasvase",
+     "text": "Trasvasar, madurar y embotellar solo cuando esté estable."
+    }
+   ],
+   "safety": "Es una bebida alcohólica. No embotellar con fermentación activa salvo cálculo de carbonatación; cumplir requisitos legales y de consumo responsable.",
+   "time": "",
+   "image": "assets/recetas/hidromiel.webp",
+   "cutout": true,
+   "bookPage": 145,
+   "access": "free"
+  },
+  {
+   "id": "libro-kefir-de-agua",
+   "name": "Kéfir de agua",
+   "categories": [
+    "Bebidas",
+    "Fermentos"
+   ],
+   "chapter": "Bebidas",
+   "description": "Bebida fermentada con gránulos de kéfir de agua, una comunidad de bacterias y levaduras que transforma una solución azucarada en una bebida ácida y efervescente.",
+   "ingredients": [
+    "Gránulos de kéfir de agua",
+    "Agua sin cloro",
+    "Azúcar y fruta seca o limón opcional"
+   ],
+   "steps": [
+    {
+     "title": "Disolución",
+     "text": "Disolver azúcar y enfriar."
+    },
+    {
+     "title": "Incorporación",
+     "text": "Añadir gránulos y fermentar 24–48 horas."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Colar y reservar los gránulos."
+    },
+    {
+     "title": "Saborización",
+     "text": "Saborizar, carbonatar brevemente y refrigerar."
+    }
+   ],
+   "safety": "Evitar recipientes reactivos y calor excesivo. Controlar presión en segunda fermentación; el alcohol puede aumentar con tiempo y azúcar.",
+   "time": "",
+   "image": "assets/recetas/kefir-de-agua.webp",
+   "cutout": true,
+   "bookPage": 148,
+   "access": "free"
+  },
+  {
+   "id": "libro-amaretto-sin-alcohol",
+   "name": "Amaretto sin alcohol",
+   "categories": [
+    "Bebidas"
+   ],
+   "chapter": "Bebidas",
+   "description": "Cordial que reproduce notas de almendra, vainilla y caramelo del amaretto sin emplear alcohol. Se construye con jarabe tostado y extracto alimentario seguro.",
+   "ingredients": [
+    "Agua",
+    "Azúcar",
+    "Almendras dulces",
+    "Vainilla",
+    "Extracto de almendra alimentario y pizca de sal"
+   ],
+   "steps": [
+    {
+     "title": "Preparación",
+     "text": "Preparar caramelo claro."
+    },
+    {
+     "title": "Incorporación",
+     "text": "Añadir agua con cuidado y disolver."
+    },
+    {
+     "title": "Infusión",
+     "text": "Infusionar almendra dulce y vainilla."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Colar, enfriar y ajustar con extracto alimentario."
+    }
+   ],
+   "safety": "No usar almendras amargas ni huesos de chabacano caseros: pueden contener compuestos cianogénicos. Emplear extractos comerciales de grado alimentario.",
+   "time": "",
+   "image": "assets/recetas/amaretto-sin-alcohol.webp",
+   "cutout": true,
+   "bookPage": 151,
+   "access": "free"
+  },
+  {
+   "id": "libro-cordial-de-platano",
+   "name": "Cordial de plátano",
+   "categories": [
+    "Bebidas"
+   ],
+   "chapter": "Bebidas",
+   "description": "Jarabe ácido y aromático de plátano maduro. La maceración con azúcar extrae aromas; el ácido aporta brillo y ayuda a equilibrar el dulzor.",
+   "ingredients": [
+    "Plátano maduro",
+    "Azúcar",
+    "Agua",
+    "Ácido cítrico o jugo de limón",
+    "Vainilla opcional"
+   ],
+   "steps": [
+    {
+     "title": "Corte",
+     "text": "Cortar plátano y mezclar con azúcar."
+    },
+    {
+     "title": "Maceración",
+     "text": "Macerar en frío hasta formar jarabe."
+    },
+    {
+     "title": "Incorporación",
+     "text": "Añadir agua y ácido; calentar suavemente."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Colar fino, enfriar y embotellar."
+    }
+   ],
+   "safety": "El plátano se oxida y fermenta con facilidad. Trabajar limpio, acidificar, refrigerar y consumir pronto; desechar si genera gas inesperado.",
+   "time": "",
+   "image": "assets/recetas/cordial-de-platano.webp",
+   "cutout": true,
+   "bookPage": 154,
+   "access": "free"
+  },
+  {
+   "id": "libro-cafe-fermentado",
+   "name": "Café fermentado",
+   "categories": [
+    "Bebidas",
+    "Fermentos"
+   ],
+   "chapter": "Bebidas",
+   "description": "Bebida experimental en la que café endulzado se fermenta con un cultivo definido. No debe confundirse con la fermentación del grano durante el beneficio del café.",
+   "ingredients": [
+    "Café filtrado",
+    "Azúcar medida y cultivo seguro como kombucha o levadura seleccionada"
+   ],
+   "steps": [
+    {
+     "title": "Preparación",
+     "text": "Preparar café, endulzar y enfriar."
+    },
+    {
+     "title": "Inoculación",
+     "text": "Inocular en recipiente sanitizado."
+    },
+    {
+     "title": "Fermentación",
+     "text": "Fermentar corto tiempo y evaluar acidez."
+    },
+    {
+     "title": "Filtrado",
+     "text": "Filtrar, enfriar y mantener refrigerado."
+    }
+   ],
+   "safety": "Usar un cultivo conocido; el café no acidificado no es seguro para fermentaciones improvisadas. Controlar pH, tiempo, alcohol y refrigeración.",
+   "time": "",
+   "image": "assets/recetas/cafe-fermentado.webp",
+   "cutout": true,
+   "bookPage": 160,
+   "access": "free"
+  },
+  {
+   "id": "libro-jamaica-fermentada",
+   "name": "Jamaica fermentada",
+   "categories": [
+    "Bebidas",
+    "Fermentos"
+   ],
+   "chapter": "Bebidas",
+   "description": "Infusión de Hibiscus sabdariffa endulzada y fermentada con levadura o cultivo mixto. Conserva su color rubí y desarrolla acidez, burbuja y notas frutales.",
+   "ingredients": [
+    "Cálices de jamaica",
+    "Agua",
+    "Azúcar y cultivo iniciador"
+   ],
+   "steps": [
+    {
+     "title": "Preparación",
+     "text": "Preparar infusión concentrada y colar."
+    },
+    {
+     "title": "Mezcla",
+     "text": "Endulzar, enfriar e inocular."
+    },
+    {
+     "title": "Fermentación",
+     "text": "Fermentar hasta equilibrio entre dulzor y acidez."
+    },
+    {
+     "title": "Embotellado",
+     "text": "Embotellar brevemente para gas y refrigerar."
+    }
+   ],
+   "safety": "La fermentación puede producir alcohol y presión. Usar botellas adecuadas, medir el proceso y refrigerar; descartar ante mohos o aromas anormales.",
+   "time": "",
+   "image": "assets/recetas/jamaica-fermentada.webp",
+   "cutout": true,
+   "bookPage": 163,
+   "access": "free"
+  },
+  {
+   "id": "libro-miso-medio-de-platano-macho",
+   "name": "Miso medio de plátano macho",
+   "categories": [
+    "Fermentos"
+   ],
+   "chapter": "Fermentos",
+   "description": "Pasta tipo miso a base de un sustrato de koji de plátano macho y más puré de plátano macho, sustituyendo al frijol de soya.",
+   "ingredients": [
+    "1 kg de plátano macho cocido y escurrido",
+    "0.600 kg de koji fresco de plátano macho",
+    "0.158 kg de sal (9 %)",
+    "Agua, la necesaria"
+   ],
+   "steps": [
+    {
+     "title": "Selección",
+     "text": "Seleccionar plátanos maduros, sanos y firmes. Lavar la superficie, quitar la cáscara y cortar en cubos de 1.5 × 1.5 cm."
+    },
+    {
+     "title": "Cocción",
+     "text": "Cocer al vapor, alrededor de 100 °C, de 15 a 30 minutos, hasta que esté blando. Enfriar y dejar que evapore un poco más de agua."
+    },
+    {
+     "title": "Mezcla",
+     "text": "Desmenuzar el koji con las manos limpias. Procesar el plátano, dejar enfriar hasta 30–35 °C y mezclar a mano con el koji y la sal."
+    },
+    {
+     "title": "Envasado",
+     "text": "Poner en un recipiente con tapa, esterilizado y apto para alimentos. Prensar, etiquetar y anotar periódicamente sus cualidades."
+    },
+    {
+     "title": "Maduración",
+     "text": "Madurar de 2 a 6 meses a 15–20 °C. Después procesar, porcionar y pasteurizar."
+    }
+   ],
+   "safety": "",
+   "time": "2 a 6 meses",
+   "image": "",
+   "cutout": false,
+   "bookPage": 11,
+   "access": "free"
+  },
+  {
+   "id": "libro-baek-kimchi-kimchi-blanco",
+   "name": "Baek kimchi (kimchi blanco)",
+   "categories": [
+    "Fermentos",
+    "Alimentos"
+   ],
+   "chapter": "Fermentos",
+   "description": "La variedad que podríamos considerar original, previa a la introducción de los chiles rojos de América. Su sabor es suave, perfumado y fresco.",
+   "ingredients": [
+    "1,000 g de col napa",
+    "80 g de sal gruesa sin yodo, para el salado inicial",
+    "1,000 ml de agua para el salado inicial",
+    "150 g de rábano daikon",
+    "100 g de pera asiática (nashi)",
+    "40 g de cebollín",
+    "20 g de ajo",
+    "10 g de jengibre fresco",
+    "Opcionales: 30 g de castañas, 15 g de azufaifas, 10 g de piñones",
+    "Salmuera: 600 ml de agua potable, 18 g de sal sin yodo y 50 g de pera asiática triturada"
+   ],
+   "steps": [
+    {
+     "title": "Salado de la col",
+     "text": "Cortar la col a lo largo en mitades o cuartos, conservando la base. Disponer la sal gruesa entre las hojas y dejar escurrir de 12 a 24 horas, hasta que las hojas se tornen suaves y flexibles."
+    },
+    {
+     "title": "Lavado",
+     "text": "Enjuagar 2 o 3 veces con agua potable fría y escurrir de 30 a 60 minutos."
+    },
+    {
+     "title": "Relleno",
+     "text": "Cortar el daikon y la pera en juliana fina. Picar cebollín, ajo y jengibre. Mezclar."
+    },
+    {
+     "title": "Rellenado",
+     "text": "Distribuir el relleno entre las hojas, desde el centro hacia el exterior, y formar paquetes compactos."
+    },
+    {
+     "title": "Salmuera",
+     "text": "Disolver 18 g de sal en 600 ml de agua, agregar la pera triturada, colocar la col en un recipiente limpio y cubrirla. Usar un peso y dejar espacio para el gas."
+    },
+    {
+     "title": "Fermentación",
+     "text": "Mantener de 24 a 48 horas a 18–20 °C y después refrigerar a 2–4 °C de 3 a 7 días o más, según su evolución."
+    }
+   ],
+   "safety": "",
+   "time": "3 a 7 días en refrigeración",
+   "image": "",
+   "cutout": false,
+   "bookPage": 32,
+   "access": "free"
+  }
+ ]
+}

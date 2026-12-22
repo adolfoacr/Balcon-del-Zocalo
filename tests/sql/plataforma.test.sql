@@ -1,0 +1,132 @@
+-- Comprueba permisos, foro, reseñas, accesos y canje único. Falla con un error en la primera regla que no se cumpla.
+\set ON_ERROR_STOP on
+create schema t;
+create function t.ok(cond boolean,label text) returns void language plpgsql as $$ begin if cond is not true then raise exception 'FALLA: %',label; end if; raise notice 'ok: %',label; end $$;
+create function t.fails(q text,expected text,label text) returns void language plpgsql as $$
+begin
+  begin execute q; exception when others then
+    if sqlerrm like '%'||expected||'%' then raise notice 'ok: %',label; return; end if;
+    raise exception 'FALLA: % (se esperaba %, llegó %)',label,expected,sqlerrm;
+  end;
+  raise exception 'FALLA: % (no hubo error)',label;
+end $$;
+grant usage on schema t to public; grant execute on all functions in schema t to public;
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values
+ ('00000000-0000-0000-0000-00000000000a','dueno@ejemplo.com',now(),'{"full_name":"Dueño"}'),
+ ('00000000-0000-0000-0000-000000000001','ana.lopez@gmail.com',now(),'{"full_name":"Ana"}'),
+ ('00000000-0000-0000-0000-000000000002','beto@ejemplo.com',now(),'{"full_name":"Beto"}'),
+ ('00000000-0000-0000-0000-000000000003','analopez+2@gmail.com',now(),'{"full_name":"Ana dos"}'),
+ ('00000000-0000-0000-0000-000000000004','sin@ejemplo.com',null,'{"full_name":"Sin confirmar"}'),
+ ('00000000-0000-0000-0000-000000000005','x@mailinator.com',now(),'{}'),
+ ('00000000-0000-0000-0000-000000000006','cata@ejemplo.com',now(),'{"full_name":"Cata"}');
+select public.bootstrap_site_owner('dueno@ejemplo.com');
+create table t.v(k text primary key,j jsonb); grant all on t.v to public;
+
+set role anon; select set_config('test.uid','',false);
+select t.fails($$select public.forum_post_topic('Hola a todos','Mensaje de prueba')$$,'permission denied','visitante no puede escribir en el foro');
+select t.fails($$select public.save_review(5,'')$$,'permission denied','visitante no puede reseñar');
+select t.fails($$select * from public.offer_codes$$,'permission denied','visitante no lee códigos');
+select t.fails($$select * from public.entitlements$$,'permission denied','visitante no lee accesos');
+select t.fails($$select public.member_name('00000000-0000-0000-0000-000000000001')$$,'permission denied','función interna cerrada');
+select t.fails($$select public.stripe_apply('e','x',null,'p','x',now(),false,false)$$,'permission denied','visitante no escribe pagos');
+select t.ok((select count(*)=0 from public.forum_list()),'visitante sí puede leer el foro');
+select public.join_newsletter('Lector@Ejemplo.com','inicio'); select public.join_newsletter('lector@ejemplo.com','inicio');
+select t.fails($$select public.join_newsletter('nada')$$,'invalid_email','boletín pide correo válido');
+select public.send_contact('publicar','Lectora','l@ejemplo.com','Quiero publicar mi investigación.');
+
+set role authenticated; select set_config('test.uid','00000000-0000-0000-0000-000000000004',false);
+select t.fails($$select public.forum_post_topic('Hola a todos','Mensaje de prueba')$$,'confirmed_account_required','sin correo confirmado no escribe');
+select set_config('test.uid','00000000-0000-0000-0000-000000000001',false);
+select t.fails($$select public.stripe_apply('e','x',auth.uid(),'suscripcion','x',null,false,false)$$,'permission denied','una cuenta no puede darse acceso');
+select t.fails($$insert into public.entitlements(user_id,product_id,source,external_id) values(auth.uid(),'suscripcion','admin','x')$$,'permission denied','una cuenta no puede insertar acceso');
+select t.fails($$select public.admin_create_offer('Regalo','suscripcion',12,'','',now()+interval '1 day',1)$$,'admin_required','solo administradores crean QR');
+select t.fails($$select public.admin_members()$$,'admin_required','solo administradores ven cuentas');
+insert into t.v values('tema',to_jsonb(public.forum_post_topic('¿Cómo secan la cáscara?','Busco tiempos para mango y piña.','tecnicas')));
+select t.fails(format('select public.forum_post_topic(%L,%L)',title,body),'forbidden_language','filtro: '||title) from (values
+  ('Eres un pendejo','Mensaje normal'),('Mensaje normal','qué  P U T A  cosa'),('Mensaje normal','eres un p3nd3j0'),('Mensaje normal','puuuutos todos'),('Mensaje normal','C.A.B.R.O.N'),('Mensaje normal','¡Cabrón!'),('Mensaje normal','hijo   de puta'),('Mensaje normal','qué c0ño')) v(title,body);
+select t.ok(public.forum_post_topic(title,body) is not null,'permite: '||body) from (values ('Cocina sana','Huevos con chile y panocha, el pinche de cocina y rape.'),('Disputa','La disputa y la reputación del culantro, 100 g de cálculo.'),('Años de trabajo','Hace 5 años cocino con cono y piña.')) v(title,body);
+select t.fails($$select public.save_review(6,'')$$,'invalid_post','reseña máximo 5');
+select public.save_review(5,'Muy bueno'); select public.save_review(4,'Lo cambié');
+select t.ok((public.reviews_overview()->>'count')='1' and (public.reviews_overview()->>'average')='4.0','una reseña por persona, editable');
+select t.fails(format('select public.report_content(%L,%L,%L)','topic',j#>>'{}','spam'),'content_not_found','no se reporta lo propio') from t.v where k='tema';
+
+select set_config('test.uid','00000000-0000-0000-0000-000000000002',false);
+select public.forum_post_reply((j#>>'{}')::uuid,'A 55 grados por 10 horas.') from t.v where k='tema';
+select t.fails(format('select public.delete_content(%L,%L)','topic',j#>>'{}'),'content_not_found','no se borra lo ajeno') from t.v where k='tema';
+select public.report_content('topic',(j#>>'{}')::uuid,'spam') from t.v where k='tema'; select public.report_content('topic',(j#>>'{}')::uuid,'spam') from t.v where k='tema';
+select set_config('test.uid','00000000-0000-0000-0000-000000000003',false); select public.report_content('topic',(j#>>'{}')::uuid,'acoso') from t.v where k='tema';
+select t.ok((select count(*)=4 from public.forum_list()),'dos reportes no ocultan');
+select set_config('test.uid','00000000-0000-0000-0000-000000000006',false); select public.report_content('topic',(j#>>'{}')::uuid,'acoso') from t.v where k='tema';
+select t.ok((select count(*)=3 from public.forum_list()),'tres reportes de personas distintas ocultan');
+select public.block_author('review',(public.reviews_overview()#>>'{items,0,id}')::uuid);
+select t.ok((select count(*)=0 from public.forum_list()) and jsonb_array_length(public.reviews_overview()->'items')=0,'bloquear oculta todo lo de esa persona');
+select public.unblock_author(id) from public.my_blocks(); select t.ok((select count(*)=3 from public.forum_list()),'desbloquear lo devuelve');
+
+select set_config('test.uid','00000000-0000-0000-0000-00000000000a',false);
+select t.ok(jsonb_array_length(public.admin_moderation()->'reports')=1,'el reporte llega a moderación');
+select public.admin_moderate('topic',(j#>>'{}')::uuid,'show') from t.v where k='tema'; select public.admin_moderate('topic',(j#>>'{}')::uuid,'lock') from t.v where k='tema';
+select t.ok(jsonb_array_length(public.admin_moderation()->'reports')=0,'mostrar resuelve el reporte');
+select public.admin_save_product('suscripcion-anual','year','Suscripción anual','',99900,true);
+select public.admin_save_premium('receta-x','{"steps":["secreto"]}');
+insert into t.v values('regalo',public.admin_create_offer('Regalo anual','suscripcion',12,'','Bienvenida',now()+interval '30 days',3)),
+ ('ligado',public.admin_create_offer('Para Beto','suscripcion',12,'','',now()+interval '30 days',1,array['BETO@ejemplo.com'])),
+ ('desc',public.admin_create_offer('20 por ciento','porcentaje',20,'suscripcion-anual','',now()+interval '30 days',1)),
+ ('libro',public.admin_create_offer('Libro gratis','articulo',0,'libro-pdf','',now()+interval '30 days',1));
+select t.fails($$select public.admin_create_offer('Malo','porcentaje',120,'','',now()+interval '1 day',1)$$,'offers_check','porcentaje máximo 100');
+reset role;
+select t.ok((select count(*)=0 from public.offer_codes c,t.v,jsonb_array_elements(case when jsonb_typeof(v.j)='object' then v.j->'codes' else '[]' end) x where encode(c.code_hash,'escape')=x->>'code' or c.hint=x->>'code'),'la base no guarda el código en claro');
+set role authenticated;
+
+select set_config('test.uid','00000000-0000-0000-0000-000000000006',false);
+select t.fails($$select public.get_premium('receta-x')$$,'subscription_required','sin acceso no se lee la receta de pago');
+select t.ok(public.redeem_offer(j#>>'{codes,0,code}')->>'reason'='code_for_someone_else','QR ligado a otro correo') from t.v where k='ligado';
+select t.ok(public.redeem_offer('AAAAA-AAAAA-AAAAA-AAAAA')->>'reason'='code_unknown','código inventado');
+select t.ok((public.redeem_offer(lower(replace(j#>>'{codes,0,code}','-',' ')))->>'ok')::boolean,'canje válido aunque se escriba distinto') from t.v where k='regalo';
+select t.ok(public.has_access() and public.get_premium('receta-x')->'steps'->>0='secreto','el regalo da acceso');
+select t.ok(public.redeem_offer(j#>>'{codes,0,code}')->>'reason'='code_already_yours','no se repite el mismo QR') from t.v where k='regalo';
+select t.ok(public.redeem_offer(j#>>'{codes,1,code}')->>'reason'='offer_already_used','otro QR de la misma oferta tampoco') from t.v where k='regalo';
+select set_config('test.uid','00000000-0000-0000-0000-000000000001',false);
+select t.ok(public.redeem_offer(j#>>'{codes,0,code}')->>'reason'='code_used','QR usado no sirve a otra cuenta') from t.v where k='regalo';
+select t.ok((public.redeem_offer(j#>>'{codes,1,code}')->>'ok')::boolean,'segundo QR a segunda persona') from t.v where k='regalo';
+select set_config('test.uid','00000000-0000-0000-0000-000000000003',false);
+select t.ok(public.redeem_offer(j#>>'{codes,2,code}')->>'reason'='offer_already_used','alias del mismo Gmail no obtiene otro regalo') from t.v where k='regalo';
+select set_config('test.uid','00000000-0000-0000-0000-000000000005',false);
+select t.ok(public.redeem_offer(j#>>'{codes,2,code}')->>'reason'='temporary_email','correo desechable rechazado') from t.v where k='regalo';
+select count(public.redeem_offer('ZZZZZ'||n)) from generate_series(1,10) n;
+select t.ok(public.redeem_offer('ZZZZZ')->>'reason'='too_many_attempts','diez fallos por hora como máximo');
+select set_config('test.uid','00000000-0000-0000-0000-000000000006',false);
+select t.fails($$select public.delete_my_account('si')$$,'confirmation_required','borrar cuenta pide confirmación');
+select t.ok((public.redeem_offer(j#>>'{codes,0,code}')->>'ok')::boolean,'cupón de descuento') from t.v where k='desc';
+select t.ok((public.redeem_offer(j#>>'{codes,0,code}')->>'ok')::boolean,'artículo gratis') from t.v where k='libro';
+reset role; set role service_role; select set_config('test.uid','',false);
+select t.ok(public.stripe_checkout_context('00000000-0000-0000-0000-000000000006','suscripcion-anual')#>>'{discount,amount}'='20','el descuento llega al pago');
+select t.ok(public.stripe_checkout_context('00000000-0000-0000-0000-000000000006','suscripcion-mensual')->>'error'='price_missing','sin precio no se vende');
+select t.ok(public.stripe_checkout_context('00000000-0000-0000-0000-000000000006','libro-pdf')->>'error' in('price_missing','already_owned'),'artículo ya obtenido o sin precio');
+select public.stripe_apply('evt_1','checkout.session.completed','00000000-0000-0000-0000-000000000006','suscripcion','sub_1',now()+interval '1 year',false,true,(public.stripe_checkout_context('00000000-0000-0000-0000-000000000006','suscripcion-anual')#>>'{discount,code_id}')::uuid);
+select public.stripe_apply('evt_1','checkout.session.completed','00000000-0000-0000-0000-000000000006','suscripcion','sub_1',now()+interval '1 year',false,true);
+select t.ok(public.stripe_checkout_context('00000000-0000-0000-0000-000000000006','suscripcion-anual')->>'error'='already_owned','no se cobra dos veces');
+reset role; select t.ok((select count(*)=1 from public.entitlements where source='stripe'),'un aviso repetido no duplica el acceso');
+set role authenticated; select set_config('test.uid','00000000-0000-0000-0000-000000000006',false);
+select t.ok(jsonb_array_length(public.my_account()->'discounts')=0,'el descuento se gasta al pagar');
+select t.fails($$select public.delete_my_account('ELIMINAR')$$,'cancel_subscription_first','no deja cobros vivos al borrar la cuenta');
+reset role; select public.stripe_revoke('evt_2','customer.subscription.deleted','sub_1'); set role authenticated;
+select public.delete_my_account('ELIMINAR');
+reset role;
+insert into auth.users(id,email,email_confirmed_at) values('00000000-0000-0000-0000-000000000007','cata@ejemplo.com',now());
+set role authenticated; select set_config('test.uid','00000000-0000-0000-0000-000000000007',false);
+select t.ok(public.redeem_offer(j#>>'{codes,2,code}')->>'reason'='offer_already_used','borrar la cuenta y volver no da otro regalo') from t.v where k='regalo';
+select set_config('test.uid','00000000-0000-0000-0000-00000000000a',false);
+insert into t.v select 'nuevo',to_jsonb(public.admin_reissue_code((j#>>'{codes,2,id}')::uuid)) from t.v where k='regalo';
+select public.admin_moderate('reply',(public.forum_thread((select (j#>>'{}')::uuid from t.v where k='tema'))#>>'{replies,0,id}')::uuid,'suspend');
+select set_config('test.uid','00000000-0000-0000-0000-000000000002',false);
+select t.fails($$select public.save_review(1,'')$$,'account_suspended','cuenta suspendida no escribe');
+select set_config('test.uid','00000000-0000-0000-0000-00000000000a',false); select public.admin_unsuspend('00000000-0000-0000-0000-000000000002');
+select set_config('test.uid','00000000-0000-0000-0000-000000000002',false);
+select t.ok(public.redeem_offer(j#>>'{codes,2,code}')->>'reason'='code_unknown','QR reemplazado deja de servir') from t.v where k='regalo';
+select t.ok((public.redeem_offer(j#>>'{codes,0,code}')->>'ok')::boolean,'QR ligado al correo correcto') from t.v where k='ligado';
+select t.ok(public.redeem_offer(j#>>'{}')->>'reason'='gift_still_active','un regalo de suscripción a la vez') from t.v where k='nuevo';
+select public.submit_work_with_visibility('Fermento de cáscara','development',repeat('Motivación ',4),repeat('Preparación paso a paso. ',4),'','{}','public');
+select public.set_mark('work',id::text,'like',true) from public.community_works(); select public.set_mark('work',id::text,'like',true) from public.community_works();
+select t.ok((select likes=1 and liked and not saved from public.community_works('liked')),'me gusta cuenta una vez y filtra');
+select t.ok((select count(*)=0 from public.community_works('saved')),'filtro de guardados');
+reset role; select 'TODO BIEN' resultado;

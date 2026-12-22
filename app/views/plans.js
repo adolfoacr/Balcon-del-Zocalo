@@ -32,7 +32,7 @@ const applePlansPage = {
   mount: (root) => {
     const box = $('[data-plans]', root);
     loadInto(box, async () => { const products = (await service.rpc('list_products')).filter((product) => product.active && product.apple_product_id); return { products, prices: await applePrices(products) }; },
-      ({ products, prices }) => html`${paidSubscription() && html`<p class="listo">${icon('listo')}Tu suscripción está activa. La administras desde <a href="#cuenta">Mi cuenta</a>.</p>`}<div class="planes">${products.map((product) => appleCard(product, prices.get(product.apple_product_id)))}</div>`);
+      ({ products, prices }) => html`${paidSubscription() && html`<p class="listo">${icon('listo')}<span>Tu suscripción está activa. La administras desde <a href="#cuenta">Mi cuenta</a>.</span></p>`}<div class="planes">${products.map((product) => appleCard(product, prices.get(product.apple_product_id)))}</div>`);
     root.addEventListener('click', (event) => {
       const button = event.target.closest('button'); if (!button) return;
       if (button.dataset.buy) withBusy(button, () => buy(button.dataset.buy));

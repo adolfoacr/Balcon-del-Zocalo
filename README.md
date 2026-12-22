@@ -53,4 +53,4 @@ node --test tests/navegador.test.mjs     # necesita Playwright con Chromium
 
 ## Componentes de terceros
 
-En el iPhone: Capacitor (MIT) y @capgo/native-purchases (MPL 2.0). En la web: PDF.js (Apache 2.0), qrcode-generator (MIT), jsQR (Apache 2.0), Urbanist y Shantell Sans (SIL OFL 1.1).
+En el iPhone: Capacitor (MIT) y @capgo/native-purchases (MPL 2.0). En la web: PDF.js (Apache 2.0), qrcode-generator (MIT), jsQR (Apache 2.0), Raleway (SIL OFL 1.1, `vendor/fonts/LICENCIA-Raleway.txt`).

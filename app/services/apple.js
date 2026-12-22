@@ -13,25 +13,28 @@ const FAMILY = ['year', 'month'];
 const createDemoStore = () => {
   const receipt = (content) => `demo.${btoa(JSON.stringify(content))}.demo`;
   const LENGTH = { year: 365, month: 30 };
-  return {
+  const actions = {
     addListener: () => null, finishTransaction: async () => null, restorePurchases: async () => null, manageSubscriptions: async () => null, presentOfferCodeRedeemSheet: async () => null,
     getUnfinishedTransactions: async () => ({ transactions: [] }), getPurchases: async () => ({ purchases: [] }),
     getProducts: async ({ productIdentifiers }) => { const products = await service.rpc('list_products'); return { products: products.filter((item) => item.price_cents && productIdentifiers.includes(item.apple_product_id)).map((item) => ({ identifier: item.apple_product_id, priceString: `$${(item.price_cents / 100).toFixed(2)}` })) }; },
     purchaseProduct: async ({ productIdentifier }) => { const { kind } = (await service.rpc('list_products')).find((item) => item.apple_product_id === productIdentifier); const transactionId = String(Date.now()); return { transactionId, jwsRepresentation: receipt({ productId: productIdentifier, originalTransactionId: transactionId, expiresDate: LENGTH[kind] && Date.now() + LENGTH[kind] * 86_400_000 }) }; },
   };
+  // Igual que un complemento de Capacitor: cualquier nombre que se le pida es una función, también `then`.
+  return new Proxy(actions, { get: (known, name) => known[name] ?? (() => new Promise(() => {})) });
 };
-// Se devuelve dentro de un objeto porque Capacitor confunde un complemento devuelto por una promesa con otra promesa.
+// El complemento va siempre dentro de un objeto. Capacitor responde a `then` como si fuera una promesa, así que
+// devolverlo solo desde una función async deja la espera colgada para siempre.
 const connect = async () => {
   if (globalThis.Capacitor?.isNativePlatform?.()) return { store: (await import('../../vendor/capacitor.js')).registerPlugin('NativePurchases') };
   return { store: service.isDemo ? createDemoStore() : null };
 };
 let connection = null;
-const openStore = async () => { connection ??= connect(); const { store } = await connection; if (!store) throw new ServiceError(NOT_READY); return store; };
+const openStore = async () => { connection ??= connect(); const { store } = await connection; if (!store) throw new ServiceError(NOT_READY); return { store }; };
 
 // ───── Entrega de compras a la cuenta ─────
 const deliver = async (transactions) => {
   if (!transactions.length) return [];
-  const store = await openStore();
+  const { store } = await openStore();
   const results = await service.confirmApple(transactions.map((item) => item.jwsRepresentation));
   await Promise.all(transactions.map((item, index) => (['ok', 'other_account'].includes(results[index]) ? store.finishTransaction({ transactionId: item.transactionId }).catch(console.error) : null)));
   return results;
@@ -43,7 +46,7 @@ let collecting = null;
 const collect = () => {
   collecting ??= (async () => {
     if (!service.user) return;
-    const store = await openStore();
+    const { store } = await openStore();
     const { transactions } = await store.getUnfinishedTransactions();
     const { purchases } = hasApple() ? { purchases: [] } : await store.getPurchases({ onlyCurrentEntitlements: true });
     const unique = new Map([...purchases, ...transactions].map((item) => [item.transactionId, item]));
@@ -52,7 +55,7 @@ const collect = () => {
   return collecting;
 };
 export const startAppStore = async () => {
-  try { (await openStore()).addListener('transactionUpdated', collect); } catch { return; }
+  try { (await openStore()).store.addListener('transactionUpdated', collect); } catch { return; }
   addEventListener('sesion', () => { if (!hasApple()) collect(); });
   collect();
 };
@@ -60,14 +63,14 @@ export const startAppStore = async () => {
 // ───── Lo que usan las pantallas ─────
 export const applePrices = async (products) => {
   const productIdentifiers = products.map((item) => item.apple_product_id).filter(Boolean);
-  try { const { products: found } = await (await openStore()).getProducts({ productIdentifiers }); return new Map(found.map((item) => [item.identifier, item.priceString])); } catch (error) { console.error(error); return new Map(); }
+  try { const { products: found } = await (await openStore()).store.getProducts({ productIdentifiers }); return new Map(found.map((item) => [item.identifier, item.priceString])); } catch (error) { console.error(error); return new Map(); }
 };
 export const paidSubscription = () => state.account?.access.find((item) => item.product_id === 'suscripcion' && ['stripe', 'apple'].includes(item.source));
 export const alreadyOwns = (product) => (FAMILY.includes(product.kind) ? Boolean(paidSubscription()) : Boolean(state.account?.access.some((item) => item.product_id === product.id)));
 
 // Devuelve true si la compra ya abrió el acceso; false si la persona canceló o falta una aprobación.
 export const buyWithApple = async (product, notify) => {
-  const store = await openStore();
+  const { store } = await openStore();
   await loadAccount(); // pudo pagar en la web hace un momento
   if (alreadyOwns(product)) throw new ServiceError('Ya tienes acceso a esto en tu cuenta.', 'already_owned');
   let transaction;
@@ -85,7 +88,7 @@ export const buyWithApple = async (product, notify) => {
   return true;
 };
 export const restoreApple = async () => {
-  const store = await openStore();
+  const { store } = await openStore();
   try { await store.restorePurchases(); } catch (error) { if (CANCELLED.test(error.message)) return ''; throw new ServiceError('No pudimos consultar tus compras en la App Store. Intenta de nuevo.'); }
   const { purchases } = await store.getPurchases({ onlyCurrentEntitlements: true });
   if (!purchases.length) return 'No encontramos compras vigentes con tu Apple ID.';
@@ -93,5 +96,5 @@ export const restoreApple = async () => {
   if (results.includes('ok')) { await refresh(); return 'Tus compras ya están en tu cuenta.'; }
   return results.includes('other_account') ? 'Tu compra está ligada a otra cuenta de I+D Balcón. Entra con esa cuenta para usarla.' : 'No pudimos activar tus compras todavía. Intenta de nuevo en unos minutos.';
 };
-export const manageApple = async () => { await (await openStore()).manageSubscriptions(); await collect(); };
-export const redeemAppleCode = async () => { await (await openStore()).presentOfferCodeRedeemSheet(); await collect(); };
+export const manageApple = async () => { await (await openStore()).store.manageSubscriptions(); await collect(); };
+export const redeemAppleCode = async () => { await (await openStore()).store.presentOfferCodeRedeemSheet(); await collect(); };

@@ -16,14 +16,8 @@ concurrency:
 
 jobs:
   compras:
-    name: Compras simuladas y versión para la App Store (${{ matrix.mac }})
-    # Capacitor 9 pide Xcode 27 y con esa versión se publica, pero GitHub tiene pocas de esas Mac y a veces no asigna
-    # ninguna. La de Xcode 26 casi siempre está libre: da un resultado sin depender de la otra.
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-26, xcode-27]
-    runs-on: ${{ matrix.mac }}
+    name: Compras simuladas y versión para la App Store
+    runs-on: xcode-27
     timeout-minutes: 45
     defaults:
       run:
@@ -41,12 +35,17 @@ jobs:
           id=$(xcrun simctl list devices available --json | node -p "Object.entries(JSON.parse(require('fs').readFileSync(0)).devices).filter(([os]) => os.includes('iOS')).sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true })).flatMap(([, list]) => list).find((item) => item.name.startsWith('iPhone')).udid")
           echo "IPHONE=$id" >> "$GITHUB_ENV"
       - name: Armar la app
-        run: set -o pipefail; xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+        run: set -o pipefail; xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build CODE_SIGN_IDENTITY=- -quiet
       # Se enciende después de armar: encendido compite por el procesador mientras se arma.
       - name: Encender el iPhone
         run: xcrun simctl bootstatus "$IPHONE" -b
+      - name: Dejar lista la tienda simulada
+        run: xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -only-testing:Pruebas/PrepararTienda 2>&1 | grep -E 'Tienda simulada|error:|Test Case' || true
       - name: Comprar, renovar, cancelar y recuperar
-        run: set -o pipefail; xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -resultBundlePath resultado.xcresult 2>&1 | grep -vE '^\s*$|IDETestOperations' | tail -400
+        run: set -o pipefail; xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -only-testing:Pruebas/ComprasTests -resultBundlePath resultado.xcresult 2>&1 | grep -vE '^\s*$|IDETestOperations' | tail -400
+      - name: Mostrar lo que dijo la tienda simulada
+        if: failure()
+        run: xcrun simctl spawn "$IPHONE" log show --last 20m --style compact --predicate 'process == "storekitd" OR subsystem == "com.apple.storekit"' | grep -iE 'error|fail|octane|config|sandbox' | tail -120
       - name: Guardar las capturas
         if: always()
         run: mkdir -p capturas && cp /tmp/id-balcon-*.png capturas/ 2>/dev/null || true
@@ -62,7 +61,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-${{ matrix.mac }}
+          name: iphone
           path: |
             iphone/capturas
             iphone/resultado.xcresult

@@ -6,17 +6,41 @@ import WebKit
 import XCTest
 import Capacitor
 
+/// En iOS 27 la app se conecta a la tienda real de pruebas de Apple si pregunta antes de que exista la simulada.
+/// Por eso esto corre antes, en otro proceso, y deja la simulada lista en el teléfono. Los resultados se ven en ComprasTests.
+@MainActor
+final class PrepararTienda: XCTestCase {
+    func testDejarListaLaTiendaSimulada() async throws {
+        let tienda = try SKTestSession(configurationFileNamed: "Tienda")
+        tienda.clearTransactions()
+        let productos = try await productosDePrueba()
+        print("Tienda simulada: \(productos.map(\.id))")
+    }
+}
+
+private let anual = "com.balcondelzocalo.idbalcon.anual"
+@MainActor
+private func productosDePrueba() async throws -> [Product] {
+    for _ in 0..<30 {
+        let productos = try await Product.products(for: [anual])
+        if !productos.isEmpty { return productos }
+        try await Task.sleep(for: .seconds(1))
+    }
+    return []
+}
+
 @MainActor
 final class ComprasTests: XCTestCase {
     private var tienda: SKTestSession!
     private var pagina: WKWebView!
-    private let anual = "com.balcondelzocalo.idbalcon.anual"
 
     override func setUp() async throws {
         tienda = try SKTestSession(configurationFileNamed: "Tienda")
         tienda.resetToDefaultState()
         tienda.disableDialogs = true
         tienda.clearTransactions()
+        let productos = try await productosDePrueba()
+        if productos.isEmpty { XCTFail("la tienda simulada no entrega productos"); throw CancellationError() }
         pagina = try await buscarPagina()
         try await abrir(persona: "cuenta", ruta: "#planes", sinCompras: true)
     }

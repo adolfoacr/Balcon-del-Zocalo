@@ -165,6 +165,12 @@ test('Visítanos muestra los tres restaurantes, cada uno con su reserva, y el ma
   for (const [id, path] of [['balcon', 'el-balcon-del-zocalo'], ['salon-central', 'salon-central'], ['taco-tasting-room', 'taco-tasting-room']]) { const link = await page.locator(`#visitanos-${id} .lamina.activa .boton`).getAttribute('href'); assert.ok(link.startsWith(`https://www.opentable.com/r/${path}`), link); }
   await page.click('[data-map]'); assert.match(await page.locator('.mapa-marco iframe').getAttribute('src'), /google\.com\/maps/); await close(page);
 });
+test('en Visítanos las fotos pasan solas, también con movimiento reducido, y se pueden detener', async () => {
+  const page = await open('visitante', '#visitanos', PHONE); const active = () => page.$eval('#visitanos-balcon .lamina.activa', (node) => node.dataset.item);
+  const changesFrom = async (id) => { await page.waitForFunction((before) => document.querySelector('#visitanos-balcon .lamina.activa').dataset.item !== before, id, { timeout: 9000 }); return active(); };
+  const first = await active(); const second = await changesFrom(first); await page.locator('#visitanos-balcon [data-move="-1"]').tap(); assert.equal(await active(), first); assert.equal(await changesFrom(first), second);
+  await page.locator('#visitanos-balcon [data-pause]').tap(); await page.waitForTimeout(6500); assert.equal(await active(), second); await close(page);
+});
 test('la demostración parte del contenido publicado, con sus fotos', async () => {
   const page = await open(); const blocks = [{ id: 'b', type: 'carousel', title: 'Salón Central', buttonLabel: 'RESERVA', slides: [{ image: 'assets/fotos/repisa.webp' }, { image: 'assets/fotos/mesa.webp' }] }];
   await page.route(/cms_site/, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json: [{ revision: 7, document: { cmsVersion: 1, pages: [{ id: 'p', title: 'Empresas hermanas', blocks }] } }] }));

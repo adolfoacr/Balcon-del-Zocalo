@@ -1,5 +1,5 @@
 // Catálogo de secciones: cómo se ve cada una, qué se puede editar y qué hace al montarse.
-import { html, raw, lines, paragraphs, linkAttributes, isExternal, uid, $, $$ } from './lib/dom.js';
+import { html, raw, render, lines, paragraphs, linkAttributes, isExternal, uid, $, $$ } from './lib/dom.js';
 import { icon } from './lib/icons.js';
 import { photo } from './lib/image.js';
 import { CATEGORIES } from './model/site.js';
@@ -43,26 +43,40 @@ const slideView = (slide, index, props) => html`<article class="lamina ${index =
 const mountCarousel = (root, props, context) => {
   const slides = $$('.lamina', root);
   if (slides.length < 2) return undefined;
-  let current = 0; let timer = null;
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const show = (next) => {
-    current = (next + slides.length) % slides.length;
-    slides.forEach((slide, index) => { slide.classList.toggle('activa', index === current); slide.toggleAttribute('inert', index !== current); });
-    $$('.puntos button', root).forEach((dot, index) => dot.setAttribute('aria-current', index === current));
+  const banner = $('.banner', root); const pause = $('[data-pause]', root); const turnsAlone = props.autoplay >= 2 && !context.editing;
+  let current = 0; let timer = null; let inView = false; let hovered = false; let paused = false;
+  // Las fotos esperan fuera del recuadro: la que sigue se pide antes de que le toque.
+  const preload = () => { const image = $('img', slides[(current + 1) % slides.length]); if (image) image.loading = 'eager'; };
+  const show = (next, direction = 1) => {
+    const previous = current; current = (next + slides.length) % slides.length;
+    if (previous === current) return;
+    banner.style.setProperty('--sentido', direction);
+    slides.forEach((slide) => slide.classList.toggle('sale', false)); void banner.offsetWidth; // coloca la foto nueva de su lado antes de moverla
+    slides.forEach((slide, index) => { slide.classList.toggle('activa', index === current); slide.classList.toggle('sale', index === previous); slide.toggleAttribute('inert', index !== current); });
+    $$('[data-slide]', root).forEach((dot, index) => dot.setAttribute('aria-current', index === current));
+    preload();
   };
-  const stop = () => { clearInterval(timer); timer = null; };
-  const start = () => { stop(); if (props.autoplay >= 2 && !reduceMotion && !context.editing) timer = setInterval(() => show(current + 1), props.autoplay * 1000); };
+  const schedule = () => {
+    clearInterval(timer);
+    if (turnsAlone && inView && !hovered && !paused) timer = setInterval(() => { if (!document.hidden) show(current + 1); }, props.autoplay * 1000);
+  };
+  // Al moverla a mano se queda el tiempo completo en la foto elegida y después sigue sola.
+  const goTo = (next, direction) => { show(next, direction); schedule(); };
+  const togglePause = () => { paused = !paused; pause.setAttribute('aria-label', paused ? 'Seguir cambiando las fotos' : 'Detener el cambio de fotos'); render(pause, icon(paused ? 'reproducir' : 'pausa')); schedule(); };
   root.addEventListener('click', (event) => {
     const dot = event.target.closest('[data-slide]'); const arrow = event.target.closest('[data-move]');
-    if (dot) { show(Number(dot.dataset.slide)); stop(); } else if (arrow) { show(current + Number(arrow.dataset.move)); stop(); }
+    if (dot) goTo(Number(dot.dataset.slide), Number(dot.dataset.slide) < current ? -1 : 1);
+    else if (arrow) goTo(current + Number(arrow.dataset.move), Number(arrow.dataset.move));
+    else if (event.target.closest('[data-pause]')) togglePause();
   });
   let startX = null;
   root.addEventListener('pointerdown', (event) => { startX = event.pointerType === 'touch' ? event.clientX : null; });
-  root.addEventListener('pointerup', (event) => { if (startX !== null && Math.abs(event.clientX - startX) > 45) { show(current + (event.clientX < startX ? 1 : -1)); stop(); } startX = null; });
-  root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', start); root.addEventListener('focusin', stop);
-  const watcher = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop())); watcher.observe(root);
+  root.addEventListener('pointerup', (event) => { if (startX !== null && Math.abs(event.clientX - startX) > 45) { const direction = event.clientX < startX ? 1 : -1; goTo(current + direction, direction); } startX = null; });
+  root.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { hovered = true; schedule(); } });
+  root.addEventListener('pointerleave', () => { hovered = false; schedule(); });
+  const watcher = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; if (inView) preload(); schedule(); }); watcher.observe(root);
   root.showSlide = (id) => show(Math.max(0, slides.findIndex((slide) => slide.dataset.item === id)));
-  return () => { stop(); watcher.disconnect(); };
+  return () => { clearInterval(timer); watcher.disconnect(); };
 };
 
 const mountBalloons = (root) => {
@@ -96,9 +110,9 @@ export const SECTIONS = {
       { key: 'shared', label: 'Mismo texto en todas las fotos (el de la primera)', type: 'toggle', when: (props) => props.slides.length > 1 },
       { key: 'slides', label: 'Láminas', type: 'items', itemName: 'lámina', max: 12, title: (item) => item.title, create: () => SECTIONS.banner.create().slides[0], fields: [field.image, field.eyebrow, field.title, field.text, field.linkLabel, field.link] },
     ],
-    render: (props) => html`<div class="banner" data-altura="${props.height}" data-acomodo="${props.layout}" data-lado="${props.align}" style="--velo:${props.veil / 100}">
+    render: (props) => html`<div class="banner" ${props.shared && 'data-compartido'} data-altura="${props.height}" data-acomodo="${props.layout}" data-lado="${props.align}" style="--velo:${props.veil / 100}">
       <div class="laminas" ${props.slides.length > 1 && 'aria-roledescription="carrusel"'}>${props.slides.map((slide, index) => slideView(slide, index, props))}</div>
-      ${props.slides.length > 1 && html`<div class="puntos"><button type="button" class="flecha" data-move="-1" aria-label="Anterior">${icon('atras')}</button>${props.slides.map((slide, index) => html`<button type="button" class="punto" data-slide="${index}" aria-current="${index === 0}" aria-label="Lámina ${index + 1}: ${slide.title}"></button>`)}<button type="button" class="flecha" data-move="1" aria-label="Siguiente">${icon('flecha')}</button></div>`}</div>`,
+      ${props.slides.length > 1 && html`<div class="puntos"><button type="button" class="flecha" data-move="-1" aria-label="Anterior">${icon('atras')}</button>${props.slides.map((slide, index) => html`<button type="button" class="punto" data-slide="${index}" aria-current="${index === 0}" aria-label="Lámina ${index + 1}: ${slide.title}"></button>`)}<button type="button" class="flecha" data-move="1" aria-label="Siguiente">${icon('flecha')}</button>${props.autoplay >= 2 && html`<button type="button" class="flecha" data-pause aria-label="Detener el cambio de fotos">${icon('pausa')}</button>`}</div>`}</div>`,
     mount: mountCarousel,
   },
   fotoTexto: {

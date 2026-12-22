@@ -16,8 +16,14 @@ concurrency:
 
 jobs:
   compras:
-    name: Compras simuladas y versión para la App Store
-    runs-on: xcode-27
+    name: Compras simuladas y versión para la App Store (${{ matrix.mac }})
+    # Capacitor 9 pide Xcode 27 y con esa versión se publica, pero GitHub tiene pocas de esas Mac y a veces no asigna
+    # ninguna. La de Xcode 26 casi siempre está libre: da un resultado sin depender de la otra.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, xcode-27]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     defaults:
       run:
@@ -56,12 +62,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone
+          name: iphone-${{ matrix.mac }}
           path: |
             iphone/capturas
             iphone/resultado.xcresult
           if-no-files-found: ignore
-      # Va en la misma Mac que las compras: GitHub presta pocas con Xcode 27 y pedir dos deja una en espera.
+      # Va en la misma Mac que las compras: así basta con que GitHub preste una.
       - name: Armar la versión para la App Store, sin firmar
         run: npm run preparar && xcodebuild archive -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/datos CODE_SIGNING_ALLOWED=NO -quiet
       - name: Comprobar nombre, identificador y que no lleve la demostración

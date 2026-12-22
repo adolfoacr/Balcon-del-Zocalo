@@ -23,9 +23,9 @@ const OPENTABLE = 'https://www.opentable.com/r/';
 const restaurant = (id, title, extra = {}) => ({ id, type: 'carousel', textMode: 'shared', presentation: 'overlay', reservationTemplateVersion: 1, imageFit: 'cover', title, text: '', buttonLabel: 'RESERVA', link: `${OPENTABLE}${id}`, slides: [1, 2, 3].map((number) => ({ image: `https://fotos.example/${id}-${number}.webp`, title: '', buttonLabel: '', imageFocusX: number * 10 })), ...extra });
 const visitWith = (blocks, elementOverrides = {}) => readSite({ ...LEGACY, elementOverrides, pages: [{ id: 'section-fbc97490-7ba', title: 'Empresas hermanas', template: 'sister-companies', blocks }] }).pages.visitanos;
 test('Visítanos conserva cada restaurante con sus fotos y su reserva', () => {
-  const visit = visitWith([restaurant('block-1', 'SALON CENTRAL'), restaurant('block-2', 'TACO TASTING ROOM', { slides: [{ image: 'https://fotos.example/t.webp', title: 'Otra historia' }] }), { id: 'block-3', type: 'text', title: 'Horarios', text: 'De 8 a 23 h' }]);
+  const visit = visitWith([restaurant('block-1', 'SALON CENTRAL', { autoplay: false }), restaurant('block-2', 'TACO TASTING ROOM', { slides: [{ image: 'https://fotos.example/t.webp', title: 'Otra historia' }] }), { id: 'block-3', type: 'text', title: 'Horarios', text: 'De 8 a 23 h' }]);
   assert.deepEqual(visit.map((section) => section.type), ['encabezado', 'banner', 'banner', 'banner', 'texto', 'mapa']);
-  const [balcon, salon, taco] = visit.filter((section) => section.type === 'banner');
+  const [balcon, salon, taco] = visit.filter((section) => section.type === 'banner'); assert.ok(salon.autoplay >= 2, 'sus fotos cambian solas');
   assert.equal(balcon.slides[0].title, 'Balcón del Zócalo'); assert.ok(balcon.slides[0].link.startsWith(`${OPENTABLE}el-balcon-del-zocalo`));
   assert.deepEqual([salon.shared, salon.slides.length, salon.slides[2].title, salon.slides[2].linkLabel, salon.slides[2].link], [true, 3, 'SALON CENTRAL', 'RESERVA', `${OPENTABLE}block-1`]);
   assert.deepEqual([salon.slides[1].image.src, salon.slides[1].image.x], ['https://fotos.example/block-1-2.webp', 20]); assert.equal(taco.slides[0].title, 'TACO TASTING ROOM');

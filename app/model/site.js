@@ -157,7 +157,7 @@ const placeVenues = (visit, sections) => {
     const venue = item.type === 'banner' && venueIn(...item.slides.map((slide) => slide.title));
     const place = venue ? visit.findIndex((entry) => entry.id === `visitanos-${venue.id}`) : -1;
     if (place < 0) { others.push(item); continue; }
-    visit[place] = { ...item, id: visit[place].id, slides: item.slides.map((slide) => ({ ...slide, linkLabel: slide.linkLabel || 'Reservar', link: /^https:/.test(slide.link) ? slide.link : venue.link })) };
+    visit[place] = { ...item, id: visit[place].id, autoplay: item.autoplay || 5, slides: item.slides.map((slide) => ({ ...slide, linkLabel: slide.linkLabel || 'Reservar', link: /^https:/.test(slide.link) ? slide.link : venue.link })) };
   }
   visit.splice(visit.findIndex((entry) => entry.type === 'mapa'), 0, ...others);
 };

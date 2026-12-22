@@ -54,7 +54,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--dorado);width:20px;hei
 /* Encabezado y menús */
 #encabezado{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;height:var(--alto-barra);padding-inline:var(--margen);padding-top:env(safe-area-inset-top);background:var(--carbon);transition:transform .28s var(--salida)}
 #encabezado.despegado{box-shadow:0 1px 0 var(--panel)}#encabezado.escondido:not(:focus-within){transform:translateY(-100%)}
-.logo img{height:38px;width:auto;max-width:210px;object-fit:contain}.logo{display:flex;min-height:44px;align-items:center}
+.logo img{height:40px;width:auto;max-width:210px;object-fit:contain}.logo{display:flex;min-height:44px;align-items:center}
 .menu{display:flex;gap:2px;margin-inline:auto}.menu a{padding:10px 15px;border-radius:99px;text-decoration:none;font-weight:600;font-size:.98rem;color:var(--suave);transition:color .15s,background .15s;white-space:nowrap}.menu a[aria-current]{background:var(--panel);color:var(--texto)}
 .menu-derecha{display:flex;gap:10px;align-items:center}.suscribirme{color:var(--dorado);font-weight:650;text-decoration:none;padding:10px 6px;white-space:nowrap}
 @media(hover:hover){.menu a:hover{color:var(--texto)}.suscribirme:hover{text-decoration:underline;text-underline-offset:4px}}
@@ -75,7 +75,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--dorado);width:20px;hei
 
 @media(max-width:940px){
   :root{--alto-barra:62px}
-  .menu{display:none}.menu-derecha{margin-left:auto}.logo img{height:32px}
+  .menu{display:none}.menu-derecha{margin-left:auto}.logo img{height:34px}
   #barra-telefono{position:fixed;z-index:35;inset:auto 0 0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--elevado);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--borde)}
   #barra-telefono a,#barra-telefono button{display:grid;justify-items:center;gap:3px;padding:7px 2px 5px;font-size:.74rem;font-weight:650;text-decoration:none;color:var(--suave);border-radius:14px;min-height:52px}#barra-telefono .icono{width:23px;height:23px}#barra-telefono [aria-current],#barra-telefono [aria-expanded=true]{color:var(--dorado)}
   #menu-mas{position:fixed;z-index:34;inset:auto 10px calc(74px + env(safe-area-inset-bottom));display:grid;background:var(--elevado);border-radius:var(--radio);padding:10px;box-shadow:0 16px 60px #000b;animation:sube .22s var(--salida)}#menu-mas a{display:flex;gap:14px;align-items:center;padding:14px 16px;text-decoration:none;font-weight:600;border-radius:14px}#menu-mas a:active{background:var(--panel)}

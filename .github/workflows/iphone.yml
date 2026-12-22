@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   compras:
-    name: Compras en un iPhone simulado
+    name: Compras simuladas y versión para la App Store
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: iphone
@@ -34,9 +34,11 @@ jobs:
         run: |
           id=$(xcrun simctl list devices available --json | node -p "Object.entries(JSON.parse(require('fs').readFileSync(0)).devices).filter(([os]) => os.includes('iOS')).sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true })).flatMap(([, list]) => list).find((item) => item.name.startsWith('iPhone')).udid")
           echo "IPHONE=$id" >> "$GITHUB_ENV"
-          xcrun simctl boot "$id"
       - name: Armar la app
         run: set -o pipefail; xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      # Se enciende después de armar: encendido compite por el procesador mientras se arma.
+      - name: Encender el iPhone
+        run: xcrun simctl bootstatus "$IPHONE" -b
       - name: Comprar, renovar, cancelar y recuperar
         run: set -o pipefail; xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -resultBundlePath resultado.xcresult 2>&1 | grep -vE '^\s*$|IDETestOperations' | tail -150
       - name: Guardar las capturas
@@ -50,21 +52,9 @@ jobs:
             iphone/capturas
             iphone/resultado.xcresult
           if-no-files-found: ignore
-
-  tienda:
-    name: Versión para la App Store, sin firmar
-    runs-on: xcode-27
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: iphone
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci && npm run preparar
-      - run: xcodebuild archive -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/datos CODE_SIGNING_ALLOWED=NO -quiet
+      # Va en la misma Mac que las compras: GitHub presta pocas con Xcode 27 y pedir dos deja una en espera.
+      - name: Armar la versión para la App Store, sin firmar
+        run: npm run preparar && xcodebuild archive -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/datos CODE_SIGNING_ALLOWED=NO -quiet
       - name: Comprobar nombre, identificador y que no lleve la demostración
         run: |
           app=build/app.xcarchive/Products/Applications/App.app

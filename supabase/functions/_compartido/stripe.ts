@@ -1,9 +1,9 @@
 // Piezas comunes a las dos funciones de pago. Las claves viven en los secretos de Supabase, nunca en el repo.
+import { database, env } from './base.ts';
+
 const STRIPE_VERSION = '2024-06-20';
 
 type Json = Record<string, any>;
-
-export const env = (name: string): string => (globalThis as any).Deno?.env.get(name) ?? '';
 
 const formEncode = (value: Json, prefix = ''): string[] =>
   Object.entries(value).flatMap(([key, item]) => {
@@ -27,18 +27,6 @@ export const stripe = async (method: string, path: string, body?: Json, idempote
   const data = await response.json();
   if (!response.ok) throw Object.assign(new Error(data?.error?.message ?? 'stripe_error'), { code: data?.error?.code });
   return data;
-};
-
-export const database = async (fn: string, args: Json): Promise<any> => {
-  const key = env('SUPABASE_SERVICE_ROLE_KEY');
-  const response = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(args),
-  });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`database_${fn}: ${text}`);
-  return text ? JSON.parse(text) : null;
 };
 
 // Un día de margen: el aviso de renovación puede llegar después de la hora exacta de corte.

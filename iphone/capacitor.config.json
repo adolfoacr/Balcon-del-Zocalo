@@ -1,0 +1,9 @@
+{
+  "appId": "com.balcondelzocalo.idbalcon",
+  "appName": "I+D Balcón",
+  "webDir": "www",
+  "backgroundColor": "#1c1b1a",
+  "plugins": {
+    "NativePurchases": { "autoFinishTransactions": false }
+  }
+}

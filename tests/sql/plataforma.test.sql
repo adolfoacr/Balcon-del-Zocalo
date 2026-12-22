@@ -130,4 +130,41 @@ select public.submit_work_with_visibility('Fermento de cáscara','development',r
 select public.set_mark('work',id::text,'like',true) from public.community_works(); select public.set_mark('work',id::text,'like',true) from public.community_works();
 select t.ok((select likes=1 and liked and not saved from public.community_works('liked')),'me gusta cuenta una vez y filtra');
 select t.ok((select count(*)=0 from public.community_works('saved')),'filtro de guardados');
-reset role; select 'TODO BIEN' resultado;
+
+-- Cobros de Apple: una compra, una cuenta, y el recibo más nuevo manda.
+reset role;
+insert into auth.users(id,email,email_confirmed_at) values('00000000-0000-0000-0000-0000000000a1','iphone@ejemplo.com',now()),('00000000-0000-0000-0000-0000000000a2','otra@ejemplo.com',now());
+create function t.apple(claimant text,buyer text,external text,expires interval,purchased interval,signed interval,revoked boolean default false,renews boolean default null,product text default 'anual') returns text language sql as $$
+  select public.apple_apply(('00000000-0000-0000-0000-0000000000'||claimant)::uuid,('00000000-0000-0000-0000-0000000000'||buyer)::uuid,'com.balcondelzocalo.idbalcon.'||product,external,case when product='libro' then null else date_trunc('day',now())+expires end,revoked,renews,date_trunc('day',now())+purchased,date_trunc('day',now())+signed) $$;
+create function t.acceso(external text) returns public.entitlements language sql as $$ select e from public.entitlements e where e.source='apple' and e.external_id=external $$;
+grant usage on schema t to service_role;
+select t.ok(t.apple('a1','a1','c1','1 year','0','0',product=>'inventado')='unknown_product','Apple: un producto sin registrar no da acceso');
+select t.ok(t.apple('a1','a1','c1','1 month','-1 day','-1 day')='ok','Apple: la compra da acceso');
+select t.ok((t.acceso('c1')).renews and (t.acceso('c1')).user_id='00000000-0000-0000-0000-0000000000a1','Apple: queda ligada a quien compró');
+select t.ok(t.apple('a2','a1','c1','1 month','-1 day','-1 day')='other_account','Apple: otra cuenta no puede quedarse la compra');
+select t.ok(t.apple(null,'a1','c1','1 month','-1 day','-1 hour',renews=>false)='ok' and not (t.acceso('c1')).renews,'Apple: el aviso de cancelación se anota');
+select t.ok(t.apple('a1','a1','c1','1 month','-1 day','0')='ok' and not (t.acceso('c1')).renews,'Apple: abrir la app no borra la cancelación');
+select t.apple(null,'a1','c1','2 months','1 day','1 day',renews=>true);
+select t.ok((t.acceso('c1')).renews and (t.acceso('c1')).expires_at>now()+interval '50 days','Apple: la renovación alarga el acceso');
+select t.apple(null,'a1','c1','1 month','-1 day','2 days',true,false);
+select t.ok(not (t.acceso('c1')).revoked,'Apple: reembolsar un periodo viejo no quita el actual');
+select t.apple(null,'a1','c1','2 months','1 day','3 days',true,false);
+select t.ok((t.acceso('c1')).revoked,'Apple: el reembolso retira el acceso');
+select t.apple('a1','a1','c1','2 months','1 day','1 day');
+select t.ok((t.acceso('c1')).revoked,'Apple: un recibo anterior al reembolso no lo deshace');
+select t.apple(null,'a1','c1','2 months','1 day','4 days',false,true);
+select t.ok(not (t.acceso('c1')).revoked,'Apple: si Apple revierte el reembolso, vuelve el acceso');
+select t.ok(t.apple(null,null,'c2','1 year','0','0',renews=>true)='unclaimed','Apple: código canjeado fuera de la app espera a su dueño');
+select t.ok(t.apple('a2',null,'c2','1 year','0','0')='ok' and t.apple('a1',null,'c2','1 year','0','0')='other_account','Apple: lo reclama la primera cuenta y nadie más');
+select t.apple('a1','a1','c4','-10 days','-40 days','-40 days');
+select t.ok(t.apple('a2','a2','c4','1 month','0','0')='ok' and (t.acceso('c4')).user_id='00000000-0000-0000-0000-0000000000a2','Apple: volver a pagar desde otra cuenta da acceso a quien pagó');
+select t.ok(t.apple('a1','a1','c4','-10 days','-40 days','1 hour')='other_account' and (t.acceso('c4')).user_id='00000000-0000-0000-0000-0000000000a2','Apple: el recibo viejo no se la quita');
+select t.ok(t.apple('a1','a1','c3','0','0','0',product=>'libro')='ok' and (t.acceso('c3')).expires_at is null and (t.acceso('c3')).product_id='libro-pdf' and not (t.acceso('c3')).renews,'Apple: el libro es para siempre');
+select t.ok(public.stripe_checkout_context('00000000-0000-0000-0000-0000000000a1','suscripcion-anual')->>'error'='already_owned','quien paga en Apple no paga otra vez en la web');
+set role authenticated; select set_config('test.uid','00000000-0000-0000-0000-0000000000a1',false);
+select t.ok((public.my_account()->>'subscribed')::boolean and public.has_access('libro-pdf'),'lo comprado en el iPhone se abre en la web');
+select t.fails($$select public.apple_apply(auth.uid(),auth.uid(),'com.balcondelzocalo.idbalcon.anual','x',now()+interval '1 year',false,true,now(),now())$$,'permission denied','nadie se regala acceso desde la app');
+select public.delete_my_account('ELIMINAR'); reset role;
+insert into auth.users(id,email,email_confirmed_at) values('00000000-0000-0000-0000-0000000000a3','iphone@ejemplo.com',now());
+select t.ok(t.apple('a3','a1','c1','2 months','1 day','5 days')='ok','Apple: quien borró su cuenta recupera su compra en la nueva');
+select 'TODO BIEN' resultado;

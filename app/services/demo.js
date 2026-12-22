@@ -3,7 +3,7 @@
 import { forbiddenWord } from './filter.js';
 import { toServiceError } from './errors.js';
 
-const KEY = 'bz-demo-3';
+const KEY = 'bz-demo-4';
 const DAY = 86400000;
 const ago = (days) => new Date(Date.now() - days * DAY).toISOString();
 const id = () => crypto.randomUUID();
@@ -24,9 +24,9 @@ const seed = () => ({
   reviews: [{ id: 'v-1', author_id: 'u-beto', rating: 5, hidden: false, created_at: ago(3) }],
   works: [{ id: 'w-1', author_id: 'u-beto', title: 'Tepache de cáscara de mango', kind: 'development', summary: 'Trabajo de ejemplo de la demostración: aprovechar la cáscara de la temporada.', body: 'Lavar la cáscara, cubrir con agua y piloncillo, tapar con tela y fermentar de dos a tres días. Colar y enfriar.', reference_url: '', attachment_paths: [], visibility: 'public', status: 'received', feedback: '', hidden: false, created_at: ago(4) }],
   products: [
-    { id: 'suscripcion-anual', kind: 'year', name: 'Suscripción anual', description: 'Todas las recetas para suscriptores y el libro completo durante un año.', price_cents: null, currency: 'mxn', active: true },
-    { id: 'suscripcion-mensual', kind: 'month', name: 'Suscripción mensual', description: 'Todas las recetas para suscriptores y el libro completo, mes a mes.', price_cents: null, currency: 'mxn', active: true },
-    { id: 'libro-pdf', kind: 'item', name: 'Libro en PDF', description: 'Del descarte al descubrimiento I+D balcón, para descargar y conservar.', price_cents: null, currency: 'mxn', active: true },
+    { id: 'suscripcion-anual', kind: 'year', apple_product_id: 'com.balcondelzocalo.idbalcon.anual', name: 'Suscripción anual', description: 'Todas las recetas para suscriptores y el libro completo durante un año.', price_cents: null, currency: 'mxn', active: true },
+    { id: 'suscripcion-mensual', kind: 'month', apple_product_id: 'com.balcondelzocalo.idbalcon.mensual', name: 'Suscripción mensual', description: 'Todas las recetas para suscriptores y el libro completo, mes a mes.', price_cents: null, currency: 'mxn', active: true },
+    { id: 'libro-pdf', kind: 'item', apple_product_id: 'com.balcondelzocalo.idbalcon.libro', name: 'Libro en PDF', description: 'Del descarte al descubrimiento I+D balcón, para descargar y conservar.', price_cents: null, currency: 'mxn', active: true },
   ],
 });
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -81,6 +81,20 @@ export class DemoService {
     this.data.entitlements.push({ id: id(), user_id: this.#member(), product_id: product.kind === 'item' ? product.id : 'suscripcion', source: 'stripe', expires_at: product.kind === 'item' ? null : addMonths(product.kind === 'year' ? 12 : 1), renews: product.kind !== 'item' });
     this.data.codes.filter((code) => code.redeemed_by === this.user.id && !code.used).forEach((code) => { code.used = true; });
     this.#save(); return { url: `${location.pathname}${location.search}#cuenta/pago-listo` };
+  }
+  // Lee el recibo sin comprobar la firma: eso lo hace el servidor real.
+  async confirmApple(receipts) {
+    const me = this.#member();
+    const results = receipts.map((receipt) => {
+      const purchase = JSON.parse(atob(receipt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const product = this.data.products.find((item) => item.apple_product_id === purchase.productId); if (!product) return 'unknown_product';
+      const external = String(purchase.originalTransactionId); const known = this.data.entitlements.find((item) => item.source === 'apple' && item.external === external);
+      if (known && known.user_id !== me) return 'other_account';
+      const access = { user_id: me, product_id: product.kind === 'item' ? product.id : 'suscripcion', source: 'apple', external, expires_at: purchase.expiresDate ? new Date(purchase.expiresDate).toISOString() : null, renews: product.kind !== 'item' };
+      if (known) Object.assign(known, access); else this.data.entitlements.push({ id: id(), ...access });
+      return 'ok';
+    });
+    this.#save(); return results;
   }
   async deleteAccount() { const me = this.user.id; for (const key of ['topics', 'replies', 'reviews', 'works']) this.data[key] = this.data[key].filter((item) => item.author_id !== me); this.data.entitlements = this.data.entitlements.filter((item) => item.user_id !== me); this.become('visitante'); }
 

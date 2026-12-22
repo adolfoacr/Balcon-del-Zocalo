@@ -1,0 +1,78 @@
+name: App de iPhone
+
+# Arma la app y compra dentro de ella con la tienda simulada de Xcode. No necesita cuenta de Apple ni cobra.
+on:
+  pull_request:
+    paths: ['iphone/**', 'app/**', 'index.html', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un cambio nuevo reemplaza a la prueba del anterior: armar la app tarda varios minutos.
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compras:
+    name: Compras simuladas y versión para la App Store
+    runs-on: xcode-27
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: iphone
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Copiar la app web en modo demostración
+        run: node preparar.mjs --demo && npx cap sync ios
+      - name: Elegir un iPhone simulado
+        run: |
+          id=$(xcrun simctl list devices available --json | node -p "Object.entries(JSON.parse(require('fs').readFileSync(0)).devices).filter(([os]) => os.includes('iOS')).sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true })).flatMap(([, list]) => list).find((item) => item.name.startsWith('iPhone')).udid")
+          echo "IPHONE=$id" >> "$GITHUB_ENV"
+      - name: Armar la app
+        run: set -o pipefail; xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build CODE_SIGN_IDENTITY=- -quiet
+      # Se enciende después de armar: encendido compite por el procesador mientras se arma.
+      - name: Encender el iPhone
+        run: xcrun simctl bootstatus "$IPHONE" -b
+      - name: Dejar lista la tienda simulada
+        run: xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -only-testing:Pruebas/PrepararTienda 2>&1 | grep -E 'Tienda simulada|error:|Test Case' || true
+      - name: Comprar, renovar, cancelar y recuperar
+        run: set -o pipefail; xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -only-testing:Pruebas/ComprasTests -resultBundlePath resultado.xcresult 2>&1 | grep -vE '^\s*$|IDETestOperations' | tail -400
+      - name: Mostrar lo que dijo la tienda simulada
+        if: failure()
+        run: xcrun simctl spawn "$IPHONE" log show --last 20m --style compact --predicate 'process == "storekitd" OR subsystem == "com.apple.storekit"' | grep -iE 'error|fail|octane|config|sandbox' | tail -120
+      - name: Guardar las capturas
+        if: always()
+        run: mkdir -p capturas && cp /tmp/id-balcon-*.png capturas/ 2>/dev/null || true
+      # En pequeño, para poder verlas también desde donde solo se alcanza el registro.
+      - name: Copiar las capturas al registro
+        if: always()
+        run: |
+          for foto in capturas/*.png; do
+            [ -e "$foto" ] || continue
+            sips -Z 900 -s format jpeg -s formatOptions 55 "$foto" --out /tmp/foto.jpg > /dev/null
+            echo "FOTO $(basename "$foto" .png)"; base64 -i /tmp/foto.jpg | fold -w 2000; echo FIN
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: |
+            iphone/capturas
+            iphone/resultado.xcresult
+          if-no-files-found: ignore
+      # Va en la misma Mac que las compras: así basta con que GitHub preste una.
+      - name: Armar la versión para la App Store, sin firmar
+        run: npm run preparar && xcodebuild archive -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/datos CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Comprobar nombre, identificador y que no lleve la demostración
+        run: |
+          app=build/app.xcarchive/Products/Applications/App.app
+          test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = 'I+D Balcón'
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.balcondelzocalo.idbalcon
+          test -f "$app/PrivacyInfo.xcprivacy"
+          ! grep -q '"demo":true' "$app/public/index.html"

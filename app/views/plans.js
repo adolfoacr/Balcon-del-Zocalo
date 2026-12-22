@@ -1,19 +1,49 @@
-// Planes y canje de regalos. Solo existe en la web: en iPhone se usa la compra de Apple.
+// Planes, para la web (Stripe) y para el iPhone (compra de Apple). El canje de regalos solo existe en la web.
 import { html, $, render, money, withBusy, formatDate, formValues, openDialog, toast } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { service, state, loadAccount } from '../store.js';
 import { REDEEM_REASONS } from '../services/errors.js';
+import { applePrices, alreadyOwns, buyWithApple, paidSubscription, restoreApple, redeemAppleCode } from '../services/apple.js';
+import { config } from '../config.js';
 import { loadInto, requireAccount } from './live.js';
 
 export const buy = async (productId) => {
   if (!await requireAccount('Tu compra queda guardada en tu cuenta.')) return;
+  if (config.features.apple) {
+    const product = (await service.rpc('list_products')).find((item) => item.id === productId);
+    if (await buyWithApple(product, toast)) { toast('Listo. Tu compra ya está en tu cuenta.'); dispatchEvent(new Event('sesion')); }
+    return;
+  }
   const { url } = await service.pay('checkout', productId);
   if (service.isDemo) { await loadAccount(); toast('Pago simulado: en la app real aquí se abre Stripe'); location.href = url; } else location.assign(url);
 };
 const PERIOD = { year: 'al año', month: 'al mes', item: 'un solo pago' };
 const planCard = (product) => html`<article class="plan" data-tipo="${product.kind}"><h3>${product.name}</h3><p class="precio">${product.price_cents ? html`<strong>${money(product.price_cents, product.currency)}</strong> ${PERIOD[product.kind]}` : html`<strong>Muy pronto</strong>`}</p><p>${product.description}</p><button type="button" class="boton ${product.kind === 'year' ? 'dorado' : 'linea'}" data-buy="${product.id}" ${!product.price_cents && 'disabled'}>${product.price_cents ? (product.kind === 'item' ? 'Comprar' : 'Suscribirme') : 'Todavía sin precio'}</button></article>`;
 
-export const plansPage = {
+// En el iPhone el precio lo dice la App Store, en la moneda de cada país. Sin él, el producto todavía no está a la venta.
+const APPLE_PERIOD = { year: 'cada año', month: 'cada mes', item: 'un solo pago' };
+const appleCard = (product, price) => { const owned = alreadyOwns(product); return html`<article class="plan" data-tipo="${product.kind}"><h3>${product.name}</h3><p class="precio">${price ? html`<strong>${price}</strong> ${APPLE_PERIOD[product.kind]}` : html`<strong>Muy pronto</strong>`}</p><p>${product.description}</p><button type="button" class="boton ${product.kind === 'year' ? 'dorado' : 'linea'}" data-buy="${product.id}" ${(owned || !price) && 'disabled'}>${owned ? 'Ya lo tienes' : !price ? 'Todavía no disponible' : product.kind === 'item' ? 'Comprar' : 'Suscribirme'}</button></article>`; };
+const APPLE_TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const applePlansPage = {
+  title: () => 'Suscripción',
+  render: () => html`<div class="ancho pagina"><header class="titulo"><h1>Suscripción</h1><div class="bajada"><p>La mayor parte de la app es gratis. La suscripción abre las recetas reservadas y la descarga del libro, aquí y en la web.</p></div></header><div data-plans></div>
+    <div class="acciones"><button type="button" class="boton linea" data-restore>Restaurar compras</button><button type="button" class="boton linea" data-apple-code>Usar código de App Store</button></div>
+    <p class="suave">El cobro se hace a tu cuenta de Apple al confirmar. La suscripción se renueva sola al mismo precio, salvo que la canceles al menos 24 horas antes de que termine el periodo. Se cancela en Ajustes, tu nombre, Suscripciones. Consulta los <a href="#terminos">términos</a>, el <a href="#privacidad">aviso de privacidad</a> y el <a href="${APPLE_TERMS}" target="_blank" rel="noopener">contrato de licencia de Apple</a>.</p></div>`,
+  mount: (root) => {
+    const box = $('[data-plans]', root);
+    loadInto(box, async () => { const products = (await service.rpc('list_products')).filter((product) => product.active && product.apple_product_id); return { products, prices: await applePrices(products) }; },
+      ({ products, prices }) => html`${paidSubscription() && html`<p class="listo">${icon('listo')}<span>Tu suscripción está activa. La administras desde <a href="#cuenta">Mi cuenta</a>.</span></p>`}<div class="planes">${products.map((product) => appleCard(product, prices.get(product.apple_product_id)))}</div>`);
+    root.addEventListener('click', (event) => {
+      const button = event.target.closest('button'); if (!button) return;
+      if (button.dataset.buy) withBusy(button, () => buy(button.dataset.buy));
+      if ('restore' in button.dataset) withBusy(button, restorePurchases);
+      if ('appleCode' in button.dataset) withBusy(button, async () => { if (await requireAccount('Lo que abra el código queda guardado en tu cuenta.')) await redeemAppleCode(); });
+    });
+  },
+};
+export const restorePurchases = async () => { if (!await requireAccount('Entra con tu cuenta para guardar en ella tus compras.')) return; const message = await restoreApple(); if (message) toast(message); };
+
+const webPlansPage = {
   title: () => 'Suscripción',
   render: () => html`<div class="ancho pagina"><header class="titulo"><h1>Suscripción</h1><div class="bajada"><p>La mayor parte de la app es gratis. La suscripción abre las recetas reservadas y la descarga del libro.</p></div></header><div data-plans></div>
     <p class="regalo-linea">${icon('regalo')}<span>¿Tienes un código de regalo?</span> <a href="#canjear">Canjéalo aquí</a></p><p class="suave">Puedes cancelar cuando quieras desde Mi cuenta y conservas el acceso hasta el final del periodo. Consulta los <a href="#terminos">términos</a>.</p></div>`,
@@ -23,6 +53,8 @@ export const plansPage = {
     box.addEventListener('click', (event) => { const button = event.target.closest('[data-buy]'); if (button) withBusy(button, () => buy(button.dataset.buy)); });
   },
 };
+
+export const plansPage = config.features.apple ? applePlansPage : webPlansPage;
 
 const benefitText = (gift) => ({
   suscripcion: `Tienes suscripción gratis hasta el ${formatDate(gift.expires_at)}.`, porcentaje: `Tienes ${gift.amount} % de descuento. Se aplica solo cuando pagues.`,

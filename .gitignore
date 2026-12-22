@@ -3,3 +3,8 @@ node_modules/
 __pycache__/
 *.pyc
 .mcp.json
+iphone/www/
+iphone/ios/App/CapApp-SPM/symlinks/
+iphone/build/
+iphone/*.xcresult
+iphone/capturas/

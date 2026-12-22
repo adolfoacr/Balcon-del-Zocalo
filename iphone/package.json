@@ -1,0 +1,20 @@
+{
+  "name": "id-balcon-iphone",
+  "private": true,
+  "type": "module",
+  "description": "Convierte la app web de I+D Balcón en la app de iPhone",
+  "scripts": {
+    "preparar": "node preparar.mjs && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
+    "@capgo/native-purchases": "9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -19,7 +19,7 @@ export const mountBook = (box) => {
       const file = await fetch(await service.bookFile()); if (!file.ok) throw new Error('El archivo todavía no está disponible. Avísanos desde Contacto.');
       downloadFile('Del descarte al descubrimiento.pdf', await file.blob()); toast('Descarga lista'); return;
     }
-    if (config.features.stripe) await buy('libro-pdf'); else toast('La descarga estará disponible pronto en la app.');
+    if (config.features.plans) await buy('libro-pdf'); else toast('La descarga estará disponible pronto en la app.');
   }));
 };
 

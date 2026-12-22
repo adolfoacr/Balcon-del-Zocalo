@@ -4,6 +4,8 @@ import { icon } from '../lib/icons.js';
 import { service, state, loadAccount } from '../store.js';
 import { config } from '../config.js';
 import { checkLanguage, loadInto, skeleton } from './live.js';
+import { manageApple } from '../services/apple.js';
+import { restorePurchases } from './plans.js';
 
 const MIN_PASSWORD = 12;
 const passwordField = (name, label, autocomplete, hint = '') => html`<label>${label}<span class="campo-clave"><input type="password" name="${name}" required minlength="${autocomplete === 'new-password' ? MIN_PASSWORD : 1}" maxlength="128" autocomplete="${autocomplete}"><button type="button" data-reveal aria-label="Mostrar contraseña">${icon('ojo')}</button></span>${hint && html`<small>${hint}</small>`}</label>`;
@@ -17,11 +19,19 @@ const goBack = () => { const target = sessionStorage.getItem('balcon-volver'); s
 
 const SOURCE = { stripe: 'Pago en línea', apple: 'App Store', regalo: 'Regalo', admin: 'Cortesía del equipo' };
 const accessRow = (item) => html`<li><b>${item.product_id === 'suscripcion' ? 'Suscripción' : item.product_id === 'libro-pdf' ? 'Libro en PDF' : item.product_id}</b><span>${SOURCE[item.source]} · ${item.expires_at ? (item.renews ? `Se renueva el ${formatDate(item.expires_at)}` : `Hasta el ${formatDate(item.expires_at)}`) : 'Para siempre'}</span></li>`;
+// Cada suscripción se cancela donde se contrató: así lo exigen Apple y Stripe.
+const APPLE_SUBSCRIPTIONS = 'https://apps.apple.com/account/subscriptions';
+const subscriptionActions = (account) => {
+  const renewing = account.access.filter((item) => item.product_id === 'suscripcion'); const fromApple = renewing.some((item) => item.source === 'apple');
+  if (config.features.apple) return html`${renewing.some((item) => item.source === 'stripe') && html`<p class="suave">Contrataste tu suscripción en la web y se administra desde ahí.</p>`}<div class="acciones">${!account.subscribed && html`<a class="boton dorado" href="#planes">Ver planes</a>`}${fromApple && html`<button type="button" class="boton linea" data-apple-manage>Administrar suscripción</button>`}<button type="button" class="boton linea" data-restore>Restaurar compras</button></div>`;
+  if (!config.features.stripe) return '';
+  return html`${fromApple && html`<p class="suave">Contrataste tu suscripción en el iPhone. Se cancela en <a href="${APPLE_SUBSCRIPTIONS}" target="_blank" rel="noopener">tu cuenta de Apple</a>.</p>`}<div class="acciones">${!account.subscribed && html`<a class="boton dorado" href="#planes">Ver planes</a>`}${account.access.some((item) => item.source === 'stripe') && html`<button type="button" class="boton linea" data-portal>Administrar pagos</button>`}<a class="boton linea" href="#canjear">Canjear un regalo</a></div>`;
+};
 const profile = (account) => html`<header class="titulo"><h1>Hola, ${account.name}</h1><div class="bajada"><p>${service.user.email}</p></div></header>
   ${account.suspended && html`<p class="error">Tu cuenta está suspendida y no puede publicar. <a href="#contacto/cuenta">Escríbenos</a> si crees que es un error.</p>`}
   <div class="cuenta">${service.isAdmin && html`<section class="tarjeta-suelta destacada"><h2>Administración</h2><p>Edita la app, crea ofertas y cuida la comunidad.</p><div class="acciones"><a class="boton dorado" href="#admin">Abrir el panel</a></div></section>`}
   <section class="tarjeta-suelta"><h2>Mi suscripción</h2>${account.access.length ? html`<ul class="accesos">${account.access.map(accessRow)}</ul>` : html`<p class="suave">Tienes la cuenta gratuita.</p>`}${account.discounts.map((item) => html`<p class="regalo-linea">${icon('regalo')}${item.name}: ${item.benefit === 'porcentaje' ? `${item.amount} %` : money(item.amount)} de descuento en tu próximo pago</p>`)}
-    ${config.features.stripe && html`<div class="acciones">${!account.subscribed && html`<a class="boton dorado" href="#planes">Ver planes</a>`}${account.access.some((item) => item.source === 'stripe') && html`<button type="button" class="boton linea" data-portal>Administrar pagos</button>`}<a class="boton linea" href="#canjear">Canjear un regalo</a></div>`}</section>
+    ${subscriptionActions(account)}</section>
   <section class="tarjeta-suelta"><h2>Avisos</h2><div data-notices></div></section>
   <section class="tarjeta-suelta"><h2>Mis datos</h2><form class="formulario" data-form="name"><label>Nombre que verán los demás<input name="name" value="${account.name}" required minlength="2" maxlength="60"></label><div class="acciones"><button class="boton linea">Guardar nombre</button></div></form><div data-blocks></div></section>
   <section class="tarjeta-suelta"><h2>Sesión</h2><div class="acciones"><button type="button" class="boton linea" data-logout>${icon('salir')}Cerrar sesión</button><button type="button" class="enlace peligro" data-delete-account>Borrar mi cuenta</button></div></section></div>`;
@@ -45,6 +55,8 @@ export const accountPage = {
       const reveal = event.target.closest('[data-reveal]'); if (reveal) { const input = reveal.previousElementSibling; input.type = input.type === 'password' ? 'text' : 'password'; }
       if (event.target.closest('[data-logout]')) withBusy(event.target.closest('button'), async () => { await service.logout(); state.account = null; location.hash = '#inicio'; dispatchEvent(new Event('sesion')); });
       if (event.target.closest('[data-portal]')) withBusy(event.target.closest('button'), async () => { const { url } = await service.pay('portal'); if (url) location.assign(url); });
+      if (event.target.closest('[data-apple-manage]')) withBusy(event.target.closest('button'), manageApple);
+      if (event.target.closest('[data-restore]')) withBusy(event.target.closest('button'), restorePurchases);
       if (event.target.closest('[data-delete-account]')) deleteAccount();
       const unblock = event.target.closest('[data-unblock]'); if (unblock) withBusy(unblock, async () => { await service.rpc('unblock_author', { p_block: unblock.dataset.unblock }); unblock.closest('li').remove(); });
     });
@@ -62,4 +74,6 @@ const SUBMIT = {
 };
 const LEGACY_LINKS = { '#comparte': '#comunidad/comparte', '#novedades': '#medio' };
 const mountNotices = (box) => loadInto(box, async () => { const list = await service.rpc('my_notifications', { take: 15 }); if (list.some((item) => !item.is_read)) service.rpc('mark_notifications_read', { notification_ids: null }).catch(() => null); return list; }, (list) => (list.length ? html`<ul class="avisos">${list.map((item) => html`<li ${!item.is_read && 'data-nuevo'}><a href="${LEGACY_LINKS[item.link] ?? (item.link || '#cuenta')}"><b>${item.title}</b>${item.body && html`<p>${lines(item.body)}</p>`}<span>${timeAgo(item.created_at)}</span></a></li>`)}</ul>` : html`<p class="suave">No tienes avisos.</p>`), 1);
-const deleteAccount = () => openDialog(html`<h2>Borrar mi cuenta</h2><p>Se borran tu perfil, tus trabajos, temas, respuestas y reseña. Si tienes una suscripción pagada, se cancela. No se puede deshacer.</p><form class="formulario"><label>Escribe ELIMINAR para confirmar<input name="confirm" required pattern="ELIMINAR" autocomplete="off"></label><div class="acciones"><button class="boton peligro">Borrar mi cuenta</button><button type="button" class="boton linea" data-close>Cancelar</button></div></form>`, { className: 'chica', onOpen: (dialog, close) => $('form', dialog).addEventListener('submit', (event) => { event.preventDefault(); withBusy($('.boton', dialog), async () => { await service.deleteAccount(); state.account = null; close(); toast('Tu cuenta se borró'); location.hash = '#inicio'; dispatchEvent(new Event('sesion')); }); }) });
+// Apple no permite que una app cancele la suscripción de alguien: hay que decirlo antes de borrar la cuenta.
+const appleWarning = () => state.account.access.some((item) => item.source === 'apple' && item.renews) && html`<p class="error">Tu suscripción de la App Store no se cancela al borrar la cuenta y Apple la seguiría cobrando. Cancélala primero en <a href="${APPLE_SUBSCRIPTIONS}" target="_blank" rel="noopener">tu cuenta de Apple</a>.</p>`;
+const deleteAccount = () => openDialog(html`<h2>Borrar mi cuenta</h2><p>Se borran tu perfil, tus trabajos, temas, respuestas y reseña. Si tienes una suscripción pagada con tarjeta en la web, se cancela. No se puede deshacer.</p>${appleWarning()}<form class="formulario"><label>Escribe ELIMINAR para confirmar<input name="confirm" required pattern="ELIMINAR" autocomplete="off"></label><div class="acciones"><button class="boton peligro">Borrar mi cuenta</button><button type="button" class="boton linea" data-close>Cancelar</button></div></form>`, { className: 'chica', onOpen: (dialog, close) => $('form', dialog).addEventListener('submit', (event) => { event.preventDefault(); withBusy($('.boton', dialog), async () => { await service.deleteAccount(); state.account = null; close(); toast('Tu cuenta se borró'); location.hash = '#inicio'; dispatchEvent(new Event('sesion')); }); }) });

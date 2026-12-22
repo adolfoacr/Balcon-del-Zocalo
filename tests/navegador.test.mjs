@@ -45,6 +45,12 @@ for (const [name, viewport] of [['teléfono', PHONE], ['teléfono chico', { widt
   for (const route of ROUTES) { await go(page, route); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${route} se pasa ${extra} px`); }
   await close(page);
 });
+test('el encabezado cabe completo y todo usa las letras de la casa', async () => {
+  for (const [person, width] of [['visitante', 340], ['admin', 340], ['admin', 390]]) {
+    const page = await open(person, '#inicio', { width, height: 700 }); const right = await page.locator('#encabezado a:visible').evaluateAll((links) => Math.max(...links.map((link) => link.getBoundingClientRect().right))); assert.ok(right <= width - 8, `${person} a ${width} px llega a ${right}`);
+    assert.deepEqual(await page.evaluate(() => [...new Set([...document.querySelectorAll('body *')].map((node) => getComputedStyle(node).fontFamily.split(',')[0]))]), ['Raleway']); assert.equal(await page.evaluate(() => document.fonts.check('700 20px Raleway', 'Ññáéíóú¿¡+0123')), true); await close(page);
+  }
+});
 for (const viewport of [PHONE, DESK]) test(`el panel no se desborda a ${viewport.width} px`, async () => {
   const page = await open('admin', '#admin', viewport);
   for (const task of ['', '/nuevo', '/recetas', '/recetas/nueva', '/recetas/libro-kombucha', '/notas', '/notas/nueva', '/libro', '/revistas', '/ofertas', '/productos', '/trabajos', '/moderacion', '/personas', '/mensajes', '/equipo', '/historial']) { await go(page, `#admin${task}`); await page.waitForSelector('.panel h1'); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${task} se pasa ${extra} px`); }

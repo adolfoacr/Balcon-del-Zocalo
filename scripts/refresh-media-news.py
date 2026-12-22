@@ -38,6 +38,10 @@ def es_transitorio(error):
     return isinstance(error, OSError)
 
 
+def describe(error):
+    return f"HTTP {error.code}" if isinstance(error, urllib.error.HTTPError) else type(error).__name__
+
+
 def https_url(value, base=""):
     if not str(value or "").strip():
         return ""
@@ -257,7 +261,7 @@ def read_items(source):
                 if items:
                     return items, errors
             except (OSError, ValueError, ET.ParseError, KeyError, TypeError) as error:
-                errors.append(f"{type(error).__name__} en {url}")
+                errors.append(f"{describe(error)} en {url}")
                 if es_transitorio(error):
                     retry.append(url)
         pending = retry
@@ -266,7 +270,7 @@ def read_items(source):
     try:
         return read_front_page(source["home"]), errors
     except (OSError, ValueError) as error:
-        return [], [*errors, f"{type(error).__name__} en la portada"]
+        return [], [*errors, f"{describe(error)} en la portada"]
 
 
 def responds(url):

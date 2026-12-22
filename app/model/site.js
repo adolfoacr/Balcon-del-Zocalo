@@ -16,7 +16,7 @@ export const SYSTEM_PAGES = { inicio: 'Inicio', conocer: 'Conocer más', recetar
 
 // Los restaurantes de la casa y su página de reservas en OpenTable.
 const VENUES = [
-  { id: 'balcon', eyebrow: 'Restaurante', title: 'Balcón del Zócalo', text: 'Lo que sale del laboratorio llega a esta mesa, frente al Zócalo.', link: 'https://www.opentable.com/r/el-balcon-del-zocalo-ciudad-de-mexico', images: [photoOf('chef-zocalo', 60, 45, 'Vista al Zócalo desde Balcón'), photoOf('mesa', 50, 50, 'Mesa puesta con velas en Balcón del Zócalo')] },
+  { id: 'balcon', eyebrow: 'Restaurante', title: 'Balcón del Zócalo', text: 'Lo que sale del laboratorio llega a esta mesa, frente al Zócalo.', link: 'https://www.opentable.com/r/el-balcon-del-zocalo-ciudad-de-mexico', images: [photoOf('chef-zocalo', 38, 45, 'Vista al Zócalo desde Balcón'), photoOf('mesa', 50, 50, 'Mesa puesta con velas en Balcón del Zócalo')] },
   { id: 'salon-central', eyebrow: 'Bar', title: 'Salón Central', text: 'Cubas y coctelería clásica en el Centro Histórico.', link: 'https://www.opentable.com/r/salon-central-ciudad-de-mexico', images: [{}] },
   { id: 'taco-tasting-room', eyebrow: 'Barra de tacos', title: 'Taco Tasting Room', text: 'Un menú de degustación de tacos en el Centro Histórico.', link: 'https://www.opentable.com/r/taco-tasting-room-ciudad-de-mexico', images: [{}] },
 ];

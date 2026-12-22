@@ -37,7 +37,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 
 ## Revistas
 
-`data/media-sources.json` lista las seis revistas. Cada hora `media-news.yml` las lee y guarda título, resumen, foto y enlace. Si una revista no responde, se conserva su última copia y la app muestra el resumen en lugar de enviar a una página que no abre.
+`data/media-sources.json` lista las seis revistas. Cada hora `media-news.yml` las lee y guarda título, resumen, foto y enlace. Si el feed no trae foto, se toma la que la propia nota ofrece para compartirse. Aunque no haya notas nuevas, la fecha de revisión se guarda al menos cada 12 horas. Si una revista no responde, se conserva su última copia y la app muestra el resumen en lugar de enviar a una página que no abre.
 
 ## Pruebas
 

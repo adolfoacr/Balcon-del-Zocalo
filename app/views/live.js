@@ -83,7 +83,7 @@ const openArticle = (source, item) => openDialog(html`<p class="cinta">${source.
 export const mountMedia = async (root, props) => {
   const box = $('[data-live]', root); render(box, skeleton(3));
   const media = await loadMedia();
-  const sources = media.sources.filter((source) => !state.site.hiddenSources.includes(source.id));
+  const sources = media.sources.filter((source) => !state.site.hiddenSources.includes(source.id)).sort((a, b) => isHealthy(b) - isHealthy(a)); // la que no responde, al final
   const full = props.layout === 'completo';
   const latest = sources.map((source) => ({ source, item: source.items[0] })).filter(({ item }) => item);
   if (!sources.length) render(box, emptyState('Sin notas por ahora', 'Las revistas se revisan varias veces al día.'));

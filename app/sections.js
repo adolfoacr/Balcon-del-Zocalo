@@ -12,6 +12,7 @@ const heading = (props, tag = 'h2') => (props.eyebrow || props.title || props.te
   ${props.eyebrow && html`<p class="cinta" data-edit="eyebrow">${props.eyebrow}</p>`}
   ${props.title && (tag === 'h1' ? html`<h1 data-edit="title">${lines(props.title)}</h1>` : html`<h2 data-edit="title">${lines(props.title)}</h2>`)}
   ${props.text && html`<div class="bajada" data-edit="text" data-multiline>${paragraphs(props.text)}</div>`}</header>` : '');
+const initial = (name) => name.replace(/^chef\s+/i, '').slice(0, 1);
 const pendingTag = (item) => item.pending && html`<span class="por-confirmar">Por confirmar · no se ve</span>`;
 const published = (items, context) => (items ?? []).filter((item) => context.editing || !item.pending);
 
@@ -119,7 +120,7 @@ export const SECTIONS = {
   creditos: {
     label: 'Personas', hint: 'Quiénes hicieron el proyecto.', icon: 'comunidad', create: () => ({ eyebrow: '', title: 'El equipo', text: '', items: [{ id: uid('p'), name: 'Nombre', role: 'Qué hace', image: {} }] }),
     fields: [field.eyebrow, field.title, field.text, field.tone, { key: 'items', label: 'Personas', type: 'items', itemName: 'persona', max: 30, title: (item) => item.name, create: () => ({ id: uid('p'), name: 'Nombre', role: '', image: {} }), fields: [field.image, { key: 'name', label: 'Nombre', type: 'text', max: 80 }, { key: 'role', label: 'Qué hizo', type: 'text', max: 100 }] }],
-    render: (props, context) => html`${heading(props)}<ul class="personas">${props.items.map((item) => html`<li data-item="${item.id}">${photo(item.image, { fallbackLabel: item.name.slice(0, 1), attributes: 'data-photo="image"' })}<div><b data-edit="name">${item.name}</b><span data-edit="role">${item.role}</span></div></li>`)}</ul>${context.editing && html`<p class="nota-editor">Faltan los nombres de quienes hicieron el libro. Agrégalos con «Editar».</p>`}`,
+    render: (props, context) => html`${heading(props)}<ul class="personas">${props.items.map((item) => html`<li data-item="${item.id}">${photo(item.image, { fallbackLabel: initial(item.name), attributes: 'data-photo="image"' })}<div><b data-edit="name">${item.name}</b>${(item.role || context.editing) && html`<span data-edit="role">${item.role}</span>`}</div></li>`)}</ul>`,
   },
   globos: {
     label: 'Globos', hint: 'Presentación interactiva: cada globo abre un dato.', icon: 'comunidad', create: () => ({ eyebrow: '', title: 'Toca un globo', text: '', items: ['¿Qué?', '¿Cómo?', '¿Por qué?'].map((label) => ({ id: uid('g'), label, text: 'Escribe la respuesta.', image: {} })) }),

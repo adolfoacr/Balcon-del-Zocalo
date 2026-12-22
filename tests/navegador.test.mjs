@@ -186,6 +186,12 @@ test('un trabajo se envía, se responde y se borra', async () => {
   await become(page, 'admin'); await go(page, '#admin/trabajos'); await page.getByText('Vinagre de plátano').click(); await page.selectOption('dialog select', 'selected'); await page.fill('dialog textarea', 'Lo probamos en el laboratorio.'); await page.click('dialog form .boton'); await toast(page, 'Respuesta enviada');
   await become(page, 'cuenta'); await go(page, '#comunidad/comparte'); await page.getByText('Lo probamos en el laboratorio.').waitFor(); await page.click('[data-mine] [data-delete]'); await page.locator('dialog').getByRole('button', { name: 'Borrar' }).click(); await page.getByText('Todavía no envías ninguno').waitFor(); await close(page);
 });
+test('la historia del proyecto y los créditos del libro están a la vista, en su orden', async () => {
+  const page = await open('visitante', '#inicio', PHONE); assert.match(await page.locator('.datos').first().innerText(), /2018[^]*2026/);
+  await page.goto(page.url().replace('#inicio', '#conocer')); await page.getByRole('button', { name: '¿Desde cuándo?' }).click(); await page.getByText('Desde 2018. En 2026').waitFor();
+  await page.goto(page.url().replace('#conocer', '#libro')); await page.locator('.personas li').first().waitFor();
+  assert.deepEqual(await page.locator('.personas li div b').allInnerTexts(), ['Chef Pepe Salinas', 'Adolfo Mario Negrón Ojeda', 'Diana Cárdenas', 'Chef Checo']); assert.match(await page.locator('.personas li').first().innerText(), /Dirección general/); await close(page);
+});
 test('cada revista pasa sus notas sola, con la foto arriba y los dos botones debajo', async () => {
   const page = await open('visitante', '#medio', PHONE); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); const source = media.sources.find((item) => item.status === 'ok');
   const card = page.locator(`.revista[data-revista="${source.name}"]`); await card.scrollIntoViewIfNeeded(); const slide = card.locator('.lamina.activa'); const active = () => slide.getAttribute('data-item');

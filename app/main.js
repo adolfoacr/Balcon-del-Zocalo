@@ -1,0 +1,98 @@
+// Arranque, navegación y estructura común de la app.
+import { html, $, $$, render, toast } from './lib/dom.js';
+import { icon } from './lib/icons.js';
+import { config } from './config.js';
+import { service, state, loadContent, loadAccount } from './store.js';
+import { MENU, SYSTEM_PAGES, pageSections } from './model/site.js';
+import { renderSection, mountSection } from './sections.js';
+import { mountRecipeBook, listenFavorites, recipePage, notePage } from './views/recipes.js';
+import { mountBook, readerPage } from './views/book.js';
+import { mountCommunity } from './views/community.js';
+import { accountPage } from './views/account.js';
+import { plansPage, redeemPage } from './views/plans.js';
+import { contactPage, rulesPage, privacyPage, termsPage } from './views/info.js';
+import { emptyState } from './views/live.js';
+import { PEOPLE } from './services/demo.js';
+
+const LEGACY_ROUTES = { noticias: 'inicio', novedades: 'medio', comparte: 'comunidad', recuperar: 'cuenta/recuperar', 'nueva-clave': 'cuenta/nueva-clave' };
+const modules = { recetario: mountRecipeBook, libro: mountBook, comunidad: mountCommunity };
+const adminPage = { title: () => 'Panel', render: () => html`<div class="ancho pagina" data-admin></div>`, mount: async (root, params) => (await import('./admin/panel.js')).mountPanel($('[data-admin]', root), params) };
+const PAGES = { cuenta: accountPage, contacto: contactPage, normas: rulesPage, privacidad: privacyPage, terminos: termsPage, admin: adminPage, nota: notePage };
+if (config.features.stripe) PAGES.planes = plansPage;
+if (config.features.offers) PAGES.canjear = redeemPage;
+
+const main = $('#contenido');
+let cleanups = []; let currentRoute = '';
+export const routeParts = () => { const [page = 'inicio', ...params] = (location.hash.slice(1) || 'inicio').split('/').filter(Boolean); return { page, params }; };
+const stopPage = () => { cleanups.forEach((cleanup) => cleanup?.()); cleanups = []; };
+
+// Páginas hechas de secciones: las mismas que se ven son las que se editan.
+export const drawSections = (pageId, sections, params = []) => {
+  const context = { editing: state.editing, params, modules, page: pageId };
+  render(main, html`<div class="pagina-secciones" data-page="${pageId}">${sections.map((section) => renderSection(section, context))}</div>`);
+  for (const section of sections) { const root = document.getElementById(section.id); if (root) cleanups.push(mountSection(root, section, context)); }
+};
+export const redrawSection = (section, pageId, params = []) => {
+  const old = document.getElementById(section.id); const context = { editing: state.editing, params, modules, page: pageId };
+  const holder = document.createElement('div'); render(holder, renderSection(section, context)); const next = holder.firstElementChild;
+  if (!old || !next) return null;
+  old.replaceWith(next); cleanups.push(mountSection(next, section, context)); return next;
+};
+const drawView = (view, params) => { render(main, html`<div class="vista">${view.render(params)}</div>`); Promise.resolve(view.mount?.(main.firstElementChild, params)).then((cleanup) => { if (typeof cleanup === 'function') cleanups.push(cleanup); }); };
+
+export const drawPage = ({ keepScroll = false } = {}) => {
+  const { page: requested, params } = routeParts();
+  if (LEGACY_ROUTES[requested]) { location.replace(`#${[LEGACY_ROUTES[requested], ...params].join('/')}`); return; }
+  stopPage(); if (!keepScroll) scrollTo(0, 0);
+  let title = '';
+  if (requested === 'recetario' && params[0] && params[0] !== 'categoria') { title = recipePage.title(params); drawView(recipePage, params); } else if (requested === 'libro' && params[0] === 'leer') { title = readerPage.title(); drawView(readerPage, params); } else if (PAGES[requested]) { title = PAGES[requested].title(params); drawView(PAGES[requested], params); } else {
+    const sections = pageSections(state.site, requested);
+    if (sections) { title = SYSTEM_PAGES[requested] ?? state.site.customPages.find((item) => item.id === requested)?.title; drawSections(requested, sections, params); } else render(main, html`<div class="ancho pagina">${emptyState('Esta página no existe', 'Puede que el enlace sea antiguo.', html`<a class="boton dorado" href="#inicio">Ir al inicio</a>`)}</div>`);
+  }
+  document.title = requested === 'inicio' ? `${config.appName} · Investigación y desarrollo` : `${title} · ${config.appName}`;
+  document.body.dataset.ruta = requested; document.body.classList.toggle('leyendo', requested === 'libro' && params[0] === 'leer');
+  $$('[data-nav]').forEach((link) => { if (link.dataset.nav === requested) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); });
+  if (currentRoute && currentRoute !== location.hash) { main.focus({ preventScroll: true }); }
+  currentRoute = location.hash; dispatchEvent(new CustomEvent('pagina', { detail: { page: requested, params } }));
+};
+
+// ───── Encabezado, menú y pie ─────
+const visibleMenu = () => state.site.menu.filter((item) => !item.hidden).map((item) => ({ ...item, icon: MENU.find((entry) => entry.id === item.id)?.icon ?? 'mas' }));
+const PHONE_TABS = ['inicio', 'recetario', 'comunidad', 'medio'];
+export const drawFrame = () => {
+  const menu = visibleMenu(); const { brand } = state.site; const phoneTabs = menu.filter((item) => PHONE_TABS.includes(item.id));
+  render($('#encabezado'), html`<a class="logo" href="#inicio" aria-label="${brand.name}, inicio"><img src="${brand.logo || 'assets/marca/logo.svg'}" alt="${brand.name}"></a>
+    <nav class="menu" aria-label="Principal">${menu.map((item) => html`<a href="#${item.id}" data-nav="${item.id}">${item.label}</a>`)}</nav>
+    <div class="menu-derecha">${config.features.stripe && !state.account?.subscribed && html`<a class="suscribirme" href="#planes" data-nav="planes">Suscripción</a>`}${service.isAdmin && html`<a class="redondo" href="#admin" data-nav="admin" aria-label="Panel de administración">${icon('ajustes')}</a>`}<a class="redondo" href="#cuenta" data-nav="cuenta" aria-label="${service.user ? 'Mi cuenta' : 'Entrar'}">${icon('cuenta')}</a></div>`);
+  render($('#barra-telefono'), html`${phoneTabs.map((item) => html`<a href="#${item.id}" data-nav="${item.id}">${icon(item.icon)}<span>${item.label}</span></a>`)}<button type="button" data-more aria-expanded="false" aria-controls="menu-mas">${icon('mas')}<span>Más</span></button>`);
+  render($('#menu-mas'), html`${menu.filter((item) => !PHONE_TABS.includes(item.id)).map((item) => html`<a href="#${item.id}">${icon(item.icon)}${item.label}</a>`)}<a href="#conocer">${icon('estrella')}Conocer más</a>${config.features.stripe && html`<a href="#planes">${icon('regalo')}Suscripción</a>`}<a href="#cuenta">${icon('cuenta')}${service.user ? 'Mi cuenta' : 'Entrar o crear cuenta'}</a>${service.isAdmin && html`<a href="#admin">${icon('ajustes')}Panel de administración</a>`}`);
+  render($('#pie'), html`<div class="ancho"><div><img src="assets/marca/logo.svg" alt="${brand.name}" loading="lazy"><p>${brand.footer}</p><p class="suave">${config.address}</p></div><nav aria-label="Secciones">${menu.map((item) => html`<a href="#${item.id}">${item.label}</a>`)}</nav><nav aria-label="Ayuda"><a href="#contacto">Contacto</a><a href="#normas">Normas de la comunidad</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a></nav></div>`);
+};
+const listenFrame = () => {
+  const sheet = $('#menu-mas'); const toggle = (open) => { sheet.hidden = !open; $('[data-more]')?.setAttribute('aria-expanded', open); };
+  document.addEventListener('click', (event) => { if (event.target.closest('[data-more]') && event.target.closest('#barra-telefono')) toggle(sheet.hidden); else if (!sheet.hidden && (event.target.closest('#menu-mas a') || !event.target.closest('#menu-mas'))) toggle(false); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') toggle(false); });
+  let last = 0; addEventListener('scroll', () => { const header = $('#encabezado'); header.classList.toggle('despegado', scrollY > 24); header.classList.toggle('escondido', scrollY > last && scrollY > 400 && !state.editing); last = scrollY; }, { passive: true });
+};
+const drawDemoBar = () => {
+  const names = { visitante: 'Visitante', cuenta: 'Con cuenta', otra: 'Otra cuenta', admin: 'Administrador' };
+  render($('#demo'), html`<p><b>Demostración</b> <span>Nada de lo que hagas aquí toca la app real.</span></p><label>Ver como <select>${Object.keys(PEOPLE).map((id) => html`<option value="${id}" ${id === service.data.person && 'selected'}>${names[id]}</option>`)}</select></label><button type="button" class="enlace">Empezar de cero</button>`);
+  $('#demo').hidden = false; document.body.classList.add('con-demo');
+  $('#demo select').addEventListener('change', (event) => { service.become(event.target.value); location.reload(); });
+  $('#demo button').addEventListener('click', () => { service.reset(); localStorage.removeItem('balcon-favoritos'); location.reload(); });
+};
+
+const start = async () => {
+  document.body.dataset.canal = config.channel;
+  if (config.demo) drawDemoBar();
+  const content = loadContent(); const session = service.restore().catch((error) => { console.error(error); });
+  const { fresh, hasCopy } = await content;
+  // Sin copia guardada se espera a la versión publicada para no mostrar contenido que cambia enseguida.
+  if (!hasCopy && !config.demo) await Promise.race([fresh, new Promise((resolve) => { setTimeout(resolve, 2500); })]);
+  drawFrame(); listenFrame(); listenFavorites(); drawPage(); document.body.classList.remove('cargando');
+  addEventListener('hashchange', () => drawPage()); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
+  fresh.then((changed) => { if (changed && !state.editing) { drawFrame(); drawPage({ keepScroll: true }); } if (state.offline) toast('Sin conexión con el servicio: ves la última copia guardada.', 'error'); });
+  await session; await loadAccount();
+  if (service.user || service.issue) { drawFrame(); if (service.notice || service.issue || service.isAdmin || state.account?.subscribed || ['cuenta', 'admin', 'comunidad', 'inicio'].includes(routeParts().page)) drawPage({ keepScroll: true }); }
+};
+start();

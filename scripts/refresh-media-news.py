@@ -1,10 +1,16 @@
-"""Refresh the public news snapshot using publisher feeds, without copying articles."""
+"""Actualiza la copia de titulares de las revistas de «En el Medio», sin copiar artículos.
+
+Cada revista se lee por separado: si una falla, las demás se actualizan igual y la que falló queda marcada
+para que la app no mande a nadie a una página caída.
+"""
+import concurrent.futures
 import datetime as dt
 import hashlib
 import html
 from html.parser import HTMLParser
 import ipaddress
 import json
+import os
 from pathlib import Path
 import re
 import socket
@@ -18,9 +24,11 @@ from email.utils import parsedate_to_datetime
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 4_000_000
-AGENT = "Mozilla/5.0 (compatible; BalconNews/1.0; +https://adolfoacr.github.io/Balcon-del-Zocalo/)"
-ESPERAS_REINTENTO = (30, 60)  # espera antes del segundo y tercer intento de cada dirección
-PRESUPUESTO_REINTENTOS = 240  # segundos máximos entre intentos; el workflow corta a los 6 minutos
+AGENT = "Mozilla/5.0 (compatible; BalconNews/2.0)"
+ESPERAS_REINTENTO = (20,)  # segundos antes del segundo intento de cada dirección
+TIEMPO_LECTURA = 25
+NOTAS_POR_REVISTA = 6
+DIAS_PARA_AVISAR = 3
 
 
 def es_transitorio(error):
@@ -69,7 +77,7 @@ class PublicRedirect(urllib.request.HTTPRedirectHandler):
 
 def fetch(url, headers=None):
     request = urllib.request.Request(public_url(url), headers={"User-Agent": AGENT, "Accept": "application/rss+xml,application/atom+xml,application/json,text/xml,text/html;q=0.8", **(headers or {})})
-    with urllib.request.build_opener(PublicRedirect()).open(request, timeout=60) as response:
+    with urllib.request.build_opener(PublicRedirect()).open(request, timeout=TIEMPO_LECTURA) as response:
         data = response.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:
             raise ValueError("La respuesta del medio supera el límite de lectura.")
@@ -80,6 +88,7 @@ class TextAndImages(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.text, self.images, self.feeds = [], [], []
+        self.meta, self.links = {}, []
         self.skip = 0
 
     def handle_starttag(self, tag, attrs):
@@ -90,6 +99,10 @@ class TextAndImages(HTMLParser):
             self.images.append(attrs.get("data-src") or attrs.get("src") or "")
         elif tag == "link" and "alternate" in attrs.get("rel", "") and attrs.get("type") in ("application/rss+xml", "application/atom+xml"):
             self.feeds.append(attrs.get("href", ""))
+        elif tag == "meta" and attrs.get("content"):
+            self.meta.setdefault(attrs.get("property") or attrs.get("name") or "", attrs["content"])
+        elif tag == "a" and attrs.get("href"):
+            self.links.append(attrs["href"])
 
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
@@ -186,87 +199,141 @@ def parse_wordpress(data):
     return "", items
 
 
-def configured_source():
-    config = json.loads((ROOT / "data/media-sources.json").read_text())
-    try:
-        service = json.loads(re.search(r'<script[^>]*id="service-config"[^>]*>(.*?)</script>', (ROOT / "index.html").read_text(), re.S)[1])
-        if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", service["url"]):
-            raise ValueError("Configuración del servicio no válida.")
-        query = urllib.parse.urlencode({"id": "eq.1", "select": "news:document->newsPage"})
-        data, _ = fetch(service["url"] + "/rest/v1/cms_site?" + query, {"apikey": service["publishableKey"]})
-        rows = json.loads(data)
-        settings = rows[0].get("news") or {} if rows else {}
-        if settings.get("mediaEnabled") is False:
-            return None
-        source = https_url(settings.get("mediaSourceURL"))
-        if source:
-            same = source.rstrip("/") == config["sourceURL"].rstrip("/")
-            config.update(sourceURL=source, sourceName=settings.get("mediaSourceName") or (config["sourceName"] if same else ""), feedURL=settings.get("mediaFeedURL") or (config["feedURL"] if same else ""))
-    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
-        print("La configuración publicada no respondió; se usa la fuente configurada en el sitio (" + type(error).__name__ + ").")
-    return config
+def article_links(page, base):
+    """Direcciones de notas en una portada sin feed: rutas con un título largo dentro de la misma sección."""
+    section = urllib.parse.urlsplit(base)
+    links = []
+    for href in page.links:
+        url = https_url(href, base)
+        parts = urllib.parse.urlsplit(url)
+        slug = parts.path.rstrip("/").rsplit("/", 1)[-1]
+        if parts.netloc == section.netloc and parts.path.startswith(section.path.rstrip("/") + "/") and slug.count("-") >= 3 and url not in links:
+            links.append(url)
+    return links
 
 
-def collect(config):
-    source = public_url(config["sourceURL"])
-    urls = [config.get("feedURL"), source.rstrip("/") + "/feed/", source.rstrip("/") + "/?feed=rss2", source.rstrip("/") + "/wp-json/wp/v2/posts?per_page=10&_embed=1"]
-    if not config.get("feedURL"):
+def read_page(url):
+    data, final = fetch(url)
+    page = TextAndImages()
+    page.feed(data.decode("utf-8", errors="replace"))
+    return page, final
+
+
+def parse_article(url):
+    meta = read_page(url)[0].meta
+    return item(meta.get("og:title", ""), url, meta.get("og:description", ""), meta.get("og:image", ""), meta.get("article:published_time", ""))
+
+
+def read_front_page(home):
+    """Último recurso para revistas sin feed: portada y datos públicos de vista previa de cada nota."""
+    page, final = read_page(home)
+    items = []
+    for url in article_links(page, final)[:NOTAS_POR_REVISTA]:
         try:
-            homepage, final = fetch(source)
-            parser = TextAndImages()
-            parser.feed(homepage.decode("utf-8", errors="replace"))
-            urls = [https_url(url, final) for url in parser.feeds] + urls
+            parsed = parse_article(url)
         except (OSError, ValueError):
-            pass
-    errors, seen, pending = [], set(), []
-    for url in filter(None, urls):
-        if url not in seen:
-            seen.add(url)
-            pending.append(url)
-    started = time.monotonic()
+            continue
+        if parsed:
+            items.append(parsed)
+    return items
+
+
+def feed_candidates(source):
+    home = source["home"].rstrip("/")
+    known = [source.get("feed"), home + "/feed/", home + "/wp-json/wp/v2/posts?per_page=10&_embed=1"]
+    return list(dict.fromkeys(filter(None, known)))
+
+
+def read_items(source):
+    """Prueba el feed, la API pública y la portada, en ese orden. Devuelve (notas, errores)."""
+    pending, errors = feed_candidates(source), []
     for wait in (0, *ESPERAS_REINTENTO):
-        if wait:
-            if time.monotonic() - started + wait > PRESUPUESTO_REINTENTOS:
-                break
-            print(f"La fuente aún no responde; nuevo intento en {wait} s.")
-            time.sleep(wait)
+        time.sleep(wait)
         retry = []
         for url in pending:
             try:
-                data, final_url = fetch(url)
-                name, items = parse_wordpress(data) if data.lstrip().startswith(b"[") else parse_feed(data, source)
-                unique = {entry["url"]: entry for entry in items}
-                items = sorted(unique.values(), key=lambda entry: entry["publishedAt"], reverse=True)[:min(10, int(config.get("limit", 8))) ]
+                data, _ = fetch(url)
+                items = parse_wordpress(data)[1] if data.lstrip().startswith(b"[") else parse_feed(data, source["home"])[1]
                 if items:
-                    return {"version": 1, "sourceURL": source, "sourceName": config.get("sourceName") or name or urllib.parse.urlsplit(source).hostname, "feedURL": final_url, "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"), "items": items}
+                    return items, errors
             except (OSError, ValueError, ET.ParseError, KeyError, TypeError) as error:
-                errors.append((type(error).__name__, es_transitorio(error)))
+                errors.append(f"{type(error).__name__} en {url}")
                 if es_transitorio(error):
                     retry.append(url)
         pending = retry
         if not pending:
             break
-    if errors and all(transient for _, transient in errors):
-        return None
-    raise ValueError("No se pudo leer un feed público del medio; se conserva la última copia. Intentos: " + ", ".join(name for name, _ in errors))
+    try:
+        return read_front_page(source["home"]), errors
+    except (OSError, ValueError) as error:
+        return [], [*errors, f"{type(error).__name__} en la portada"]
+
+
+def responds(url):
+    """True si la página contesta a un lector. Un 401, 403 o 429 es un filtro contra programas, no una caída."""
+    try:
+        fetch(url)
+        return True
+    except urllib.error.HTTPError as error:
+        return error.code in (401, 403, 429)
+    except ValueError:
+        return True  # contestó, pero la página pesa más que el límite de lectura
+    except OSError:
+        return False
+
+
+def refresh_source(source, previous, now):
+    """Une lo recién leído con la última copia. `status` decide si la app enlaza directo o abre un resumen."""
+    items, errors = read_items(source)
+    newest = sorted({entry["url"]: entry for entry in items}.values(), key=lambda entry: entry["publishedAt"], reverse=True)[:NOTAS_POR_REVISTA]
+    alive = [entry for entry in newest if responds(entry["url"])]  # cada nota se comprueba en cada corrida
+    is_up = bool(alive) or responds(source["home"])
+    result = {"id": source["id"], "name": source["name"], "home": source["home"], "status": "ok" if is_up else "sin_respuesta", "lastOkAt": now if alive else previous.get("lastOkAt", ""), "items": alive or previous.get("items", [])}
+    if errors and not alive:
+        print(f"{source['name']}: " + "; ".join(errors))
+    return result
+
+
+def days_without_news(source, now):
+    if not source["lastOkAt"]:
+        return DIAS_PARA_AVISAR
+    parse = lambda value: dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return (parse(now) - parse(source["lastOkAt"])).days
+
+
+def report(sources, now):
+    """Deja a la vista en GitHub qué revista falla: una corrida verde no debe esconder una fuente caída."""
+    rows = ["| Revista | Estado | Notas | Última lectura |", "|---|---|---|---|"]
+    for source in sources:
+        rows.append(f"| {source['name']} | {source['status']} | {len(source['items'])} | {source['lastOkAt'] or 'nunca'} |")
+        if days_without_news(source, now) >= DIAS_PARA_AVISAR:
+            print(f"::warning title=Revista sin actualizar::{source['name']} lleva {DIAS_PARA_AVISAR} días o más sin poder leerse.")
+    print("\n".join(rows))
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            summary.write("\n".join(rows) + "\n")
+
+
+def visible_part(sources):
+    return [{key: value for key, value in source.items() if key != "lastOkAt"} for source in sources]
 
 
 def main():
-    config = configured_source()
-    if config is None:
-        print("Las noticias automáticas están desactivadas en el sitio.")
-        return
-    snapshot = collect(config)
-    if snapshot is None:
-        print("La fuente no respondió tras los reintentos (fallo transitorio del medio); se conserva la última copia y la corrida termina sin cambios.")
-        return
+    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    configured = json.loads((ROOT / "data/media-sources.json").read_text())["sources"]
     path = ROOT / "data/media-news.json"
-    previous = json.loads(path.read_text()) if path.exists() else {}
-    if all(previous.get(key) == snapshot.get(key) for key in ("sourceURL", "sourceName", "items")):
-        print("El medio conserva las mismas publicaciones; no hace falta desplegar de nuevo.")
+    stored = json.loads(path.read_text()).get("sources", []) if path.exists() else []
+    previous = {source["id"]: source for source in stored}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(configured)) as pool:
+        sources = list(pool.map(lambda source: refresh_source(source, previous.get(source["id"], {}), now), configured))
+    report(sources, now)
+    if all(source["status"] != "ok" for source in sources):
+        raise ValueError("Ninguna revista respondió; se conserva la última copia.")
+    today_already_saved = all(source["lastOkAt"][:10] == previous.get(source["id"], {}).get("lastOkAt", "")[:10] for source in sources)
+    if visible_part(sources) == visible_part(stored) and today_already_saved:
+        print("Sin notas nuevas; no hace falta publicar de nuevo.")
         return
-    path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n")
-    print(f"Sincronizadas {len(snapshot['items'])} noticias de {snapshot['sourceName']}.")
+    path.write_text(json.dumps({"version": 2, "updatedAt": now, "sources": sources}, ensure_ascii=False, indent=1) + "\n")
 
 
 if __name__ == "__main__":
@@ -275,4 +342,3 @@ if __name__ == "__main__":
     except (OSError, ValueError) as error:
         print(str(error), file=sys.stderr)
         sys.exit(1)
-

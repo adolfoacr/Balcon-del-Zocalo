@@ -1,0 +1,119 @@
+// Comunidad: trabajos compartidos, foro y envío de trabajos.
+import { html, $, $$, render, lines, timeAgo, formatDate, withBusy, toast, formValues, openDialog, linkAttributes, confirmDialog } from '../lib/dom.js';
+import { icon } from '../lib/icons.js';
+import { compressImage } from '../lib/image.js';
+import { service, state } from '../store.js';
+import { PENDING_ACTIVATION } from '../services/errors.js';
+import { loadInto, requireAccount, emptyState, topicRow, openContentMenu, checkLanguage, TOPIC_CATEGORIES } from './live.js';
+
+export const KIND_LABEL = { research: 'Investigación', development: 'Receta' };
+const TABS = [['trabajos', 'Trabajos', '#comunidad'], ['foro', 'Foro', '#comunidad/foro'], ['comparte', 'Comparte tu trabajo', '#comunidad/comparte']];
+
+export const mountCommunity = (box, context) => {
+  const [tab = 'trabajos', detail] = context.params;
+  const active = TABS.some(([id]) => id === tab) ? tab : 'trabajos';
+  render(box, html`<nav class="pestanas" aria-label="Comunidad">${TABS.map(([id, label, link]) => html`<a href="${link}" ${id === active && 'aria-current="page"'}>${label}</a>`)}</nav><div data-tab></div>`);
+  const content = $('[data-tab]', box);
+  if (active === 'foro') { if (detail === 'nuevo') mountNewTopic(content); else if (detail) mountThread(content, detail); else mountForum(content); } else if (active === 'comparte') mountShare(content); else mountWorks(content);
+};
+
+// ───── Trabajos ─────
+const FILTERS = [['recent', 'Recientes'], ['popular', 'Más gustados'], ['liked', 'Me gustan'], ['saved', 'Guardados']];
+const workCard = (work) => html`<article class="trabajo" data-work="${work.id}"><div class="autor"><b>${work.author_name}</b><span>${timeAgo(work.created_at)}</span>${work.selected && html`<span class="fijo">Elegido por el laboratorio</span>`}<button type="button" class="redondo chico" data-menu aria-label="Opciones de ${work.title}">${icon('mas')}</button></div>
+  <button type="button" class="trabajo-abrir" data-open><p class="cinta">${KIND_LABEL[work.kind]}</p><h3>${work.title}</h3><p>${work.summary}</p></button>
+  <div class="trabajo-pie"><button type="button" data-mark="like" aria-pressed="${work.liked}" aria-label="Me gusta">${icon('corazon')}<span>${work.likes || ''}</span></button><button type="button" data-mark="save" aria-pressed="${work.saved}" aria-label="Guardar">${icon('guardar')}</button></div></article>`;
+const PAGE = 20;
+const mountWorks = (box) => {
+  let filter = 'recent'; let kind = null; let works = [];
+  render(box, html`<div class="barra-filtros"><div class="chips" role="group" aria-label="Orden">${FILTERS.map(([id, label]) => html`<button type="button" class="chip" data-filter="${id}" aria-pressed="${id === filter}">${label}</button>`)}</div><div class="chips" role="group" aria-label="Tipo">${[['', 'Todo'], ['research', 'Investigación'], ['development', 'Recetas']].map(([id, label]) => html`<button type="button" class="chip" data-kind="${id}" aria-pressed="${!id}">${label}</button>`)}</div></div><div data-list></div>`);
+  const list = $('[data-list]', box);
+  const fetchPage = async (skip) => {
+    try { return await service.rpc('community_works', { p_filter: filter, p_kind: kind, p_take: PAGE, p_skip: skip }); } catch (error) {
+      if (error.code !== PENDING_ACTIVATION || filter !== 'recent') throw error;
+      return (await service.rpc('public_works', { take: PAGE, skip })).filter((work) => !kind || work.kind === kind); // base sin actualizar
+    }
+  };
+  const view = () => { works = works.filter((work) => !(state.site.hiddenWorks ?? []).includes(work.id)); return works.length ? html`<div class="trabajos">${works.map(workCard)}</div>${works.length % PAGE === 0 && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más</button></p>`}` : filter === 'liked' || filter === 'saved' ? emptyState(filter === 'liked' ? 'Aún no marcas trabajos' : 'Aún no guardas trabajos', 'Usa los iconos de cada trabajo para encontrarlos aquí.') : emptyState('Todavía no hay trabajos públicos', 'Comparte el tuyo y abre la conversación.', html`<a class="boton dorado" href="#comunidad/comparte">Compartir mi trabajo</a>`); };
+  const load = () => loadInto(list, async () => { works = await fetchPage(0); }, view);
+  box.addEventListener('click', async (event) => {
+    const chip = event.target.closest('[data-filter],[data-kind]');
+    if (chip) {
+      if (['liked', 'saved'].includes(chip.dataset.filter) && !await requireAccount('Tus me gusta y guardados viven en tu cuenta.')) return;
+      if (chip.dataset.filter) filter = chip.dataset.filter; else kind = chip.dataset.kind || null;
+      $$(chip.dataset.filter ? '[data-filter]' : '[data-kind]', box).forEach((item) => item.setAttribute('aria-pressed', item === chip)); load(); return;
+    }
+    if (event.target.closest('[data-more]')) { await withBusy(event.target, async () => { works.push(...await fetchPage(works.length)); render(list, view()); }); return; }
+    const card = event.target.closest('[data-work]'); if (!card) return; const work = works.find((item) => item.id === card.dataset.work); const mark = event.target.closest('[data-mark]');
+    if (event.target.closest('[data-menu]')) openContentMenu('work', work, load);
+    else if (mark) {
+      if (!await requireAccount('Crea tu cuenta para marcar y guardar trabajos.')) return;
+      const key = mark.dataset.mark === 'like' ? 'liked' : 'saved'; work[key] = !work[key]; if (key === 'liked') work.likes += work.liked ? 1 : -1;
+      mark.setAttribute('aria-pressed', work[key]); if (key === 'liked') $('span', mark).textContent = work.likes || '';
+      withBusy(null, () => service.rpc('set_mark', { p_kind: 'work', p_id: work.id, p_mark: mark.dataset.mark, p_on: work[key] }));
+    } else if (event.target.closest('[data-open]')) openWork(work);
+  });
+  load();
+};
+const fileLinks = (paths) => (paths?.length ? html`<div class="acciones">${paths.map((path, index) => html`<button type="button" class="boton linea" data-file="${path}">${icon('descargar')}Archivo ${index + 1}</button>`)}</div>` : '');
+export const listenFiles = (root) => root.addEventListener('click', (event) => { const file = event.target.closest('[data-file]'); if (file) withBusy(file, async () => { open(await service.workFile(file.dataset.file), '_blank', 'noopener'); }); });
+const openWork = (work) => openDialog(html`<p class="cinta">${KIND_LABEL[work.kind]}</p><h2>${work.title}</h2><p class="suave">${work.author_name} · ${formatDate(work.created_at)}</p><h3>Motivación</h3><p>${lines(work.summary)}</p><h3>${work.kind === 'development' ? 'Receta' : 'Desarrollo del trabajo'}</h3><p>${lines(work.body)}</p>${work.reference_url && html`<p><a ${linkAttributes(work.reference_url)}>Referencia${icon('externo')}</a></p>`}${fileLinks(work.attachment_paths)}`, { onOpen: listenFiles });
+
+// ───── Foro ─────
+const mountForum = (box) => {
+  let category = null; let topics = [];
+  render(box, html`<div class="barra-filtros"><a class="boton dorado" href="#comunidad/foro/nuevo">${icon('agregar')}Abrir un tema</a><div class="chips" role="group" aria-label="Temas">${[['', 'Todos'], ...Object.entries(TOPIC_CATEGORIES)].map(([id, label]) => html`<button type="button" class="chip" data-category="${id}" aria-pressed="${!id}">${label}</button>`)}</div></div><div data-list></div><p class="suave">Al participar aceptas las <a href="#normas">normas de la comunidad</a>.</p>`);
+  const list = $('[data-list]', box); const fetchPage = (skip) => service.rpc('forum_list', { p_category: category, p_take: PAGE, p_skip: skip });
+  const view = () => (topics.length ? html`<div class="temas">${topics.map(topicRow)}</div>${topics.length % PAGE === 0 && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más temas</button></p>`}` : emptyState('No hay temas aquí todavía', 'Abre el primero: una duda, una técnica o una prueba que salió mal.'));
+  const load = () => loadInto(list, async () => { topics = await fetchPage(0); }, view);
+  box.addEventListener('click', (event) => { const chip = event.target.closest('[data-category]'); if (chip) { category = chip.dataset.category || null; $$('[data-category]', box).forEach((item) => item.setAttribute('aria-pressed', item === chip)); load(); } if (event.target.closest('[data-more]')) withBusy(event.target, async () => { topics.push(...await fetchPage(topics.length)); render(list, view()); }); });
+  load();
+};
+const mountNewTopic = (box) => {
+  render(box, html`<a class="volver" href="#comunidad/foro">${icon('atras')}Foro</a><form class="formulario tarjeta-suelta"><h2>Abre un tema</h2><label>Título<input name="title" required minlength="4" maxlength="120" placeholder="¿Qué quieres preguntar o contar?"></label><label>Categoría<select name="category">${Object.entries(TOPIC_CATEGORIES).map(([id, label]) => html`<option value="${id}">${label}</option>`)}</select></label><label>Mensaje<textarea name="body" required minlength="5" maxlength="4000" rows="7"></textarea></label><div class="acciones"><button class="boton dorado">Publicar tema</button></div><p class="suave">Evita dar datos personales. <a href="#normas">Normas de la comunidad</a>.</p></form>`);
+  $('form', box).addEventListener('submit', async (event) => { event.preventDefault(); const form = event.target; const values = formValues(form); if (!checkLanguage(`${values.title} . ${values.body}`)) return; if (!await requireAccount('Para escribir en el foro necesitas una cuenta. Es gratis.')) return; withBusy($('.boton', form), async () => { const id = await service.rpc('forum_post_topic', { p_title: values.title, p_body: values.body, p_category: values.category }); toast('Tema publicado'); location.hash = `#comunidad/foro/${id}`; }); });
+};
+const post = (item, kind) => html`<article class="mensaje ${item.hidden && 'oculto'}" data-post="${item.id}" data-kind="${kind}"><div class="autor"><b>${item.author_name}</b><span>${timeAgo(item.created_at)}</span>${item.hidden && html`<span class="por-confirmar">Oculto</span>`}<button type="button" class="redondo chico" data-menu aria-label="Opciones del mensaje">${icon('mas')}</button></div>${kind === 'topic' && html`<h2>${item.title}</h2>`}<p>${lines(item.body)}</p></article>`;
+const mountThread = (box, id) => {
+  let topic;
+  const load = () => loadInto(box, async () => { topic = await service.rpc('forum_thread', { p_topic: id, p_take: 100 }); }, () => html`<a class="volver" href="#comunidad/foro">${icon('atras')}Foro</a>${post(topic, 'topic')}<h3 class="cuantas">${topic.replies.length === 1 ? '1 respuesta' : `${topic.replies.length} respuestas`}</h3>${topic.replies.map((reply) => post(reply, 'reply'))}${topic.locked ? html`<p class="suave">${icon('candado')} Este tema está cerrado.</p>` : html`<form class="formulario responder"><label>Tu respuesta<textarea name="body" required minlength="2" maxlength="2000" rows="3"></textarea></label><button class="boton dorado">Responder</button></form>`}`);
+  box.addEventListener('click', (event) => { const menu = event.target.closest('[data-menu]'); if (!menu) return; const { post: postId, kind } = menu.closest('[data-post]').dataset; openContentMenu(kind, kind === 'topic' ? topic : topic.replies.find((reply) => reply.id === postId), (action) => { if (action === 'delete' && kind === 'topic') location.hash = '#comunidad/foro'; else load(); }); });
+  box.addEventListener('submit', async (event) => { event.preventDefault(); const form = event.target; const { body } = formValues(form); if (!checkLanguage(body) || !await requireAccount('Para responder necesitas una cuenta. Es gratis.')) return; withBusy($('.boton', form), async () => { await service.rpc('forum_post_reply', { p_topic: id, p_body: body }); toast('Respuesta publicada'); await load(); box.lastElementChild?.scrollIntoView({ block: 'end' }); }); });
+  load();
+};
+
+// ───── Comparte tu trabajo ─────
+const STATUS = { received: 'Recibido', reviewing: 'En revisión', selected: 'Elegido por el laboratorio', declined: 'No elegido esta vez' };
+const DRAFT = 'balcon-trabajo';
+const mountShare = (box) => {
+  const draft = (() => { try { return JSON.parse(localStorage.getItem(DRAFT)) ?? {}; } catch { return {}; } })();
+  render(box, html`<div class="dos-columnas"><form class="formulario tarjeta-suelta"><h2>Comparte tu trabajo</h2>
+    <fieldset class="interruptor"><legend>¿Qué compartes?</legend><label><input type="radio" name="kind" value="development" ${draft.kind !== 'research' && 'checked'}>Receta</label><label><input type="radio" name="kind" value="research" ${draft.kind === 'research' && 'checked'}>Investigación</label></fieldset>
+    <label>Título<input name="title" required minlength="3" maxlength="160" value="${draft.title ?? ''}"></label>
+    <label>Motivación<textarea name="summary" required minlength="20" maxlength="1500" rows="3" placeholder="¿Qué te llevó a hacerlo?">${draft.summary ?? ''}</textarea><small>Mínimo 20 letras.</small></label>
+    <label><span data-body-label>Receta</span><textarea name="body" required minlength="50" maxlength="20000" rows="8" placeholder="Ingredientes, pasos, tiempos y resultados.">${draft.body ?? ''}</textarea><small>Mínimo 50 letras.</small></label>
+    <label>Enlace de referencia (opcional)<input name="reference" type="url" maxlength="2000" pattern="https://.*" placeholder="https://" value="${draft.reference ?? ''}"></label>
+    <label>Archivos (opcional)<input name="files" type="file" multiple accept="image/*,application/pdf,.docx"><small>Hasta tres: fotos, PDF o Word de 10 MB.</small></label>
+    <fieldset class="opciones"><legend>¿Quién puede verlo?</legend><label><input type="radio" name="visibility" value="public" checked>Toda la comunidad</label><label><input type="radio" name="visibility" value="private">Solo el laboratorio</label></fieldset>
+    <div class="acciones"><button class="boton dorado">Enviar mi trabajo</button></div></form>
+    <aside><h2>Mis trabajos</h2><div data-mine>${service.user ? '' : html`<p class="suave">Entra con tu cuenta para ver aquí lo que envíes y la respuesta del chef Checo.</p>`}</div></aside></div>`);
+  const form = $('form', box); const mine = $('[data-mine]', box);
+  const relabel = () => { $('[data-body-label]', form).textContent = form.elements.kind.value === 'research' ? 'Investigación' : 'Receta'; };
+  const save = () => { const { files, ...values } = formValues(form); localStorage.setItem(DRAFT, JSON.stringify(values)); };
+  form.addEventListener('input', () => { relabel(); save(); }); relabel();
+  let works = [];
+  const loadMine = () => service.user && loadInto(mine, async () => { works = await service.works(true); }, () => (works.length ? html`<ul class="mis-trabajos">${works.map((work) => html`<li data-id="${work.id}"><b>${work.title}</b><span>${STATUS[work.status]} · ${work.visibility === 'public' ? 'Público' : 'Privado'}</span>${work.feedback && html`<blockquote>${lines(work.feedback)}</blockquote>`}<div class="acciones"><button type="button" class="enlace" data-visibility>${work.visibility === 'public' ? 'Hacer privado' : 'Hacer público'}</button><button type="button" class="enlace" data-delete>Borrar</button></div></li>`)}</ul>` : html`<p class="suave">Todavía no envías ninguno.</p>`), 1);
+  mine.addEventListener('click', (event) => { const row = event.target.closest('[data-id]'); const work = works.find((item) => item.id === row?.dataset.id); if (event.target.closest('[data-visibility]')) withBusy(event.target, async () => { await service.rpc('set_work_visibility', { work_id: work.id, work_visibility: work.visibility === 'public' ? 'private' : 'public' }); loadMine(); }); if (event.target.closest('[data-delete]')) confirmDialog('¿Borrar este trabajo?', 'Se borra para todos y no se puede recuperar.', 'Borrar').then((yes) => yes && withBusy(null, async () => { await service.rpc('delete_content', { p_kind: 'work', p_id: work.id }); loadMine(); })); });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault(); const values = formValues(form); const files = [...form.elements.files.files];
+    if (files.length > 3) { toast('Puedes adjuntar hasta tres archivos.', 'error'); return; }
+    if (!checkLanguage(`${values.title} ${values.summary} ${values.body}`)) return;
+    if (!await requireAccount('Tu trabajo queda ligado a tu cuenta para que recibas la respuesta. Lo que escribiste se conserva.')) return;
+    withBusy($('.boton', form), async () => {
+      const attachments = [];
+      for (const file of files) attachments.push(await service.uploadWork(file.type.startsWith('image/') ? await compressImage(file) : file));
+      await service.rpc('submit_work_with_visibility', { work_title: values.title, work_kind: values.kind, work_summary: values.summary, work_body: values.body, work_reference: values.reference, work_attachments: attachments, work_visibility: values.visibility });
+      localStorage.removeItem(DRAFT); form.reset(); toast('Recibimos tu trabajo. ¡Gracias por compartirlo!'); loadMine();
+    });
+  });
+  loadMine();
+};

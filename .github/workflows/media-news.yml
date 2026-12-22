@@ -1,4 +1,4 @@
-name: Actualizar noticias del medio
+name: Actualizar «En el Medio»
 
 on:
   schedule:
@@ -6,14 +6,12 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - index.html
       - data/media-sources.json
       - scripts/refresh-media-news.py
       - .github/workflows/media-news.yml
   push:
     branches: [gh-pages]
     paths:
-      - index.html
       - data/media-sources.json
       - scripts/refresh-media-news.py
       - .github/workflows/media-news.yml
@@ -30,12 +28,12 @@ jobs:
   preview:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Comprobar la lectura real del medio
+      - name: Leer las seis revistas
         run: python3 scripts/refresh-media-news.py
       - uses: actions/upload-artifact@v4
         with:
@@ -44,12 +42,12 @@ jobs:
   refresh:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
-      - name: Leer las noticias de la fuente publicada
+      - name: Leer las seis revistas
         run: python3 scripts/refresh-media-news.py
       - name: Guardar las noticias nuevas y publicar
         env:

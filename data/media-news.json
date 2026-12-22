@@ -1,73 +1,228 @@
 {
-  "version": 1,
-  "sourceURL": "https://www.culinariamexicana.com.mx/",
-  "sourceName": "Culinaria Mexicana",
-  "feedURL": "https://www.culinariamexicana.com.mx/wp-json/wp/v2/posts?per_page=10&_embed=1",
-  "updatedAt": "2026-12-01T19:43:37.371205Z",
-  "items": [
+ "version": 2,
+ "updatedAt": "2026-12-21T16:00:00Z",
+ "sources": [
+  {
+   "id": "culinaria-mexicana",
+   "name": "Culinaria Mexicana",
+   "home": "https://www.culinariamexicana.com.mx/",
+   "status": "sin_respuesta",
+   "lastOkAt": "2026-12-01T19:43:37Z",
+   "items": [
     {
-      "id": "external-b227018d111b1ab3",
-      "title": "Cena Negra XV en Hotel Matilda, cinco tiempos para el Día de Muertos",
-      "url": "https://www.culinariamexicana.com.mx/cena-negra-xv-en-hotel-matilda-cinco-tiempos-para-el-dia-de-muertos/",
-      "excerpt": "En San Miguel de Allende, el chef Rodrigo Rivera-Río sirvió un menú que pasó de la carne seca al mole",
-      "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/11/cena-negra.jpg",
-      "publishedAt": "2026-11-13T03:00:22Z"
+     "id": "external-b227018d111b1ab3",
+     "title": "Cena Negra XV en Hotel Matilda, cinco tiempos para el Día de Muertos",
+     "url": "https://www.culinariamexicana.com.mx/cena-negra-xv-en-hotel-matilda-cinco-tiempos-para-el-dia-de-muertos/",
+     "excerpt": "En San Miguel de Allende, el chef Rodrigo Rivera-Río sirvió un menú que pasó de la carne seca al mole",
+     "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/11/cena-negra.jpg",
+     "publishedAt": "2026-11-13T03:00:22Z"
     },
     {
-      "id": "external-22b5b89cfbbfa8c2",
-      "title": "México se lleva el oro en el Campeonato Mundial de Restaurantes en Rusia",
-      "url": "https://www.culinariamexicana.com.mx/mexico-oro-campenoato-mundial-restaurantes/",
-      "excerpt": "¡Orgullo mexicano! Un equipo conformado por tres profesionales de Guanajuato conquistó la medalla de oro en la novena edición del",
-      "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/11/Campeonato-R-26.jpeg",
-      "publishedAt": "2026-11-02T15:39:26Z"
+     "id": "external-22b5b89cfbbfa8c2",
+     "title": "México se lleva el oro en el Campeonato Mundial de Restaurantes en Rusia",
+     "url": "https://www.culinariamexicana.com.mx/mexico-oro-campenoato-mundial-restaurantes/",
+     "excerpt": "¡Orgullo mexicano! Un equipo conformado por tres profesionales de Guanajuato conquistó la medalla de oro en la novena edición del",
+     "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/11/Campeonato-R-26.jpeg",
+     "publishedAt": "2026-11-02T15:39:26Z"
     },
     {
-      "id": "external-dc7e80c9ccd9d6a7",
-      "title": "El arte de esperar evoluciona: así es la experiencia Lounge de Turkish Airlines",
-      "url": "https://www.culinariamexicana.com.mx/turkish-airlines-lounge-gastronomia-estambul/",
-      "excerpt": "Esperar un vuelo también puede convertirse en parte del viaje. Turkish Airlines propone una experiencia en sus salas Lounge donde",
-      "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-15-at-17.06.20.jpeg",
-      "publishedAt": "2026-10-16T04:08:52Z"
+     "id": "external-dc7e80c9ccd9d6a7",
+     "title": "El arte de esperar evoluciona: así es la experiencia Lounge de Turkish Airlines",
+     "url": "https://www.culinariamexicana.com.mx/turkish-airlines-lounge-gastronomia-estambul/",
+     "excerpt": "Esperar un vuelo también puede convertirse en parte del viaje. Turkish Airlines propone una experiencia en sus salas Lounge donde",
+     "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-15-at-17.06.20.jpeg",
+     "publishedAt": "2026-10-16T04:08:52Z"
     },
     {
-      "id": "external-94eb6abc15007b9a",
-      "title": "Casa Madero lleva el vino mexicano al Aeropuerto Internacional de Monterrey",
-      "url": "https://www.culinariamexicana.com.mx/casa-madero-aeropuerto-monterrey/",
-      "excerpt": "Desde agosto, Casa Madero cuenta con un nuevo espacio especializado en vinos dentro del área Duty Free de la Terminal",
-      "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/10/CASA-MADERO-AERO.jpeg",
-      "publishedAt": "2026-10-02T20:02:30Z"
+     "id": "external-94eb6abc15007b9a",
+     "title": "Casa Madero lleva el vino mexicano al Aeropuerto Internacional de Monterrey",
+     "url": "https://www.culinariamexicana.com.mx/casa-madero-aeropuerto-monterrey/",
+     "excerpt": "Desde agosto, Casa Madero cuenta con un nuevo espacio especializado en vinos dentro del área Duty Free de la Terminal",
+     "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/10/CASA-MADERO-AERO.jpeg",
+     "publishedAt": "2026-10-02T20:02:30Z"
     },
     {
-      "id": "external-cc0426de506e9d67",
-      "title": "Apapaxoa 2026 en números: seis días de gastronomía, cultura y grandes personalidades",
-      "url": "https://www.culinariamexicana.com.mx/apapaxoa-2026-en-numeros/",
-      "excerpt": "Del 18 al 23 de septiembre, la Riviera Maya recibió la tercera edición de Apapaxoa Festival GastroCultural Xcaret. Un encuentro",
-      "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/10/Apapaxoa-10.jpeg",
-      "publishedAt": "2026-10-02T16:16:00Z"
+     "id": "external-cc0426de506e9d67",
+     "title": "Apapaxoa 2026 en números: seis días de gastronomía, cultura y grandes personalidades",
+     "url": "https://www.culinariamexicana.com.mx/apapaxoa-2026-en-numeros/",
+     "excerpt": "Del 18 al 23 de septiembre, la Riviera Maya recibió la tercera edición de Apapaxoa Festival GastroCultural Xcaret. Un encuentro",
+     "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/10/Apapaxoa-10.jpeg",
+     "publishedAt": "2026-10-02T16:16:00Z"
     },
     {
-      "id": "external-f36c25734c85881c",
-      "title": "Dónde comer Chile en nogada en 2026: las mejores propuestas para probar esta temporada",
-      "url": "https://www.culinariamexicana.com.mx/donde-comer-chile-en-nogada-en-2026/",
-      "excerpt": "Cada año, la llegada del Chile en nogada marca uno de los momentos más esperados del calendario gastronómico mexicano. Entre",
-      "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/08/chile-en-nogada-02.jpeg",
-      "publishedAt": "2026-08-10T22:52:10Z"
-    },
-    {
-      "id": "external-452b0cc88c6cf679",
-      "title": "¡Ya están a la venta los boletos para Apapaxoa Festival Xcaret 2026!",
-      "url": "https://www.culinariamexicana.com.mx/apapaxoa-festival-xcaret-boletos/",
-      "excerpt": "Del 18 al 23 de septiembre, el encuentro de Apapaxoa Festival GastroCultural Xcaret 2026 reunirá a más de 70 estrellas",
-      "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/07/Apapaxoa-5-1.jpeg",
-      "publishedAt": "2026-07-23T20:20:45Z"
-    },
-    {
-      "id": "external-ec69d1b4c2182d33",
-      "title": "Cinco consejos para incorporar pescado a la alimentación familiar",
-      "url": "https://www.culinariamexicana.com.mx/pescado-huachinango-santomar-consejos/",
-      "excerpt": "Cuando se trata de alimentar a una familia, una de las principales preocupaciones de madres y padres es que sus",
-      "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/07/Huachinango-en-papilote-con-mantequilla-y-citricos-scaled.jpg",
-      "publishedAt": "2026-07-20T22:13:57Z"
+     "id": "external-f36c25734c85881c",
+     "title": "Dónde comer Chile en nogada en 2026: las mejores propuestas para probar esta temporada",
+     "url": "https://www.culinariamexicana.com.mx/donde-comer-chile-en-nogada-en-2026/",
+     "excerpt": "Cada año, la llegada del Chile en nogada marca uno de los momentos más esperados del calendario gastronómico mexicano. Entre",
+     "image": "https://www.culinariamexicana.com.mx/wp-content/uploads/2026/08/chile-en-nogada-02.jpeg",
+     "publishedAt": "2026-08-10T22:52:10Z"
     }
-  ]
+   ]
+  },
+  {
+   "id": "7-canibales",
+   "name": "7 Caníbales",
+   "home": "https://www.7canibales.com/",
+   "status": "ok",
+   "lastOkAt": "2026-12-21T16:00:00Z",
+   "items": [
+    {
+     "id": "external-0059ef59c7384cd1",
+     "title": "El capón, el ave que anuncia la Navidad",
+     "url": "https://www.7canibales.com/?post_type=post&p=100000224410",
+     "excerpt": "",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Capones-foto-El-correo..webp",
+     "publishedAt": ""
+    },
+    {
+     "id": "external-53c552e65471a5f2",
+     "title": "De jóvenes promesas a grandes talentos",
+     "url": "https://www.7canibales.com/?post_type=post&p=100000224613",
+     "excerpt": "",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/MF-25-ANIV_7CANIBALES-HOME-02.webp",
+     "publishedAt": ""
+    },
+    {
+     "id": "external-d8ab18c7e3dfb360",
+     "title": "Siete cafeterías con obrador en Madrid que hacen amable el invierno",
+     "url": "https://www.7canibales.com/?post_type=post&p=100000224453",
+     "excerpt": "",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Sour-latte..webp",
+     "publishedAt": ""
+    }
+   ]
+  },
+  {
+   "id": "animal-gourmet",
+   "name": "Animal Gourmet",
+   "home": "https://grupoanimal.mx/gastronomia",
+   "status": "ok",
+   "lastOkAt": "2026-12-21T16:00:00Z",
+   "items": [
+    {
+     "id": "external-ad7ffc829d9f1547",
+     "title": "¿Comerías camarón con todo y vena? Esto es lo que te puede pasar si no se la retiras",
+     "url": "https://grupoanimal.mx/gastronomia/tips/camaron-vena-negra-riesgos-salud",
+     "excerpt": "",
+     "image": "",
+     "publishedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+     "id": "external-fea62cbfc71fb66f",
+     "title": "Rosca de Reyes de Snoopy en CDMX: te contamos dónde comprar esta edición viral",
+     "url": "https://grupoanimal.mx/gastronomia/donde-comer/rosca-reyes-snoopy-cdmx-comprar-edicion-viral",
+     "excerpt": "",
+     "image": "",
+     "publishedAt": "2026-12-19T12:00:00Z"
+    },
+    {
+     "id": "external-986ba6902752ecd4",
+     "title": "¿Cuánto cuesta el kilo de pierna de cerdo en México para Navidad 2026?",
+     "url": "https://grupoanimal.mx/gastronomia/tips/pierna-de-cerdo-precio-por-kilo-mexico",
+     "excerpt": "",
+     "image": "",
+     "publishedAt": "2026-12-18T12:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "saborearte",
+   "name": "Saborearte",
+   "home": "https://www.saborearte.com.mx/",
+   "status": "ok",
+   "lastOkAt": "2026-12-21T16:00:00Z",
+   "items": [
+    {
+     "id": "external-6a629c5180b7ac12",
+     "title": "Café Marne, el plan perfecto a cualquier hora",
+     "url": "https://www.saborearte.com.mx/cafe-marne-el-plan-perfecto-a-cualquier-hora/",
+     "excerpt": "",
+     "image": "",
+     "publishedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+     "id": "external-f678cbb8d1d08c24",
+     "title": "Casa Fernanda, 15 años de cocina y tradición en Tepoztlán",
+     "url": "https://www.saborearte.com.mx/casa-fernanda-15-anos-de-cocina-y-tradicion-en-tepoztlan/",
+     "excerpt": "",
+     "image": "",
+     "publishedAt": "2026-12-20T12:00:00Z"
+    },
+    {
+     "id": "external-6fd0b82670c6d8d1",
+     "title": "Básicos de la cocina mexicana: Tejocote, el pequeño fruto del invierno",
+     "url": "https://www.saborearte.com.mx/basicos-de-la-cocina-mexicana-tejocote-el-pequeno-fruto-del-invierno/",
+     "excerpt": "",
+     "image": "",
+     "publishedAt": "2026-12-20T12:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "food-and-travel",
+   "name": "Food and Travel México",
+   "home": "https://foodandtravel.mx/",
+   "status": "ok",
+   "lastOkAt": "2026-12-21T16:00:00Z",
+   "items": [
+    {
+     "id": "external-2c22fab8ea88ed95",
+     "title": "8 ingredientes de invierno que vale la pena buscar en el mercado",
+     "url": "https://foodandtravel.mx/sabores/8-ingredientes-de-invierno-que-vale-la-pena-buscar-en-el-mercado/",
+     "excerpt": "",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/11/ingredientes_inviernodestacada-1024x576.jpg",
+     "publishedAt": ""
+    },
+    {
+     "id": "external-ccf4795294b0110d",
+     "title": "¿Año Nuevo en CDMX? Celebra el inicio de 2027 en estos restaurantes",
+     "url": "https://foodandtravel.mx/sabores/ano-nuevo-en-cdmx-celebra-el-inicio-de-2027-en-estos-restaurantes/",
+     "excerpt": "",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/fiestas_fin_ano_Presidente_intercontinental_destacada-1024x576.jpg",
+     "publishedAt": ""
+    },
+    {
+     "id": "external-447a168b04098c36",
+     "title": "Beaujolais Nouveau: la tradición francesa que celebra al vino joven",
+     "url": "https://foodandtravel.mx/sabores/beaujolais-nouveau-la-tradicion-francesa-que-celebra-al-vino-joven/",
+     "excerpt": "",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/11/Beaujolais_Nouvea_destacada-330x220.jpg",
+     "publishedAt": ""
+    }
+   ]
+  },
+  {
+   "id": "vatel",
+   "name": "Vatel Magazine",
+   "home": "https://vatelmagazine.com/",
+   "status": "ok",
+   "lastOkAt": "2026-12-21T16:00:00Z",
+   "items": [
+    {
+     "id": "external-b1ca005a6975ad70",
+     "title": "Atún a la vizcaína, una alternativa mexicana para la cena de Navidad",
+     "url": "https://vatelmagazine.com/atun-a-la-vizcaina-una-alternativa-mexicana-para-la-cena-de-navidad/",
+     "excerpt": "",
+     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/atun-a-la-vizcaina-con-guarniciones-frescas.jpg",
+     "publishedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+     "id": "external-c2f32ce4aa8f161f",
+     "title": "Colmillo, el sabor de la cocina regia en CDMX",
+     "url": "https://vatelmagazine.com/colmillo-el-sabor-de-la-cocina-regia-en-cdmx/",
+     "excerpt": "",
+     "image": "",
+     "publishedAt": "2026-12-18T12:00:00Z"
+    },
+    {
+     "id": "external-6fa31075bb0a4c87",
+     "title": "Tres cócteles fáciles para festejar en esta temporada",
+     "url": "https://vatelmagazine.com/tres-cocteles-faciles-para-festejar-en-esta-temporada/",
+     "excerpt": "",
+     "image": "",
+     "publishedAt": "2026-12-11T12:00:00Z"
+    }
+   ]
+  }
+ ]
 }

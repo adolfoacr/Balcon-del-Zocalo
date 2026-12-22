@@ -190,6 +190,9 @@ test('una revista caída muestra el resumen y nunca lleva a una página rota', a
   const page = await open('visitante', '#medio'); await page.waitForSelector('.revista'); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); assert.equal(await page.locator('.revista').count(), media.sources.length); const down = media.sources.find((source) => source.status !== 'ok');
   if (down) { await page.locator(`.revista-principal[data-source="${down.id}"]`).click(); await page.locator('dialog').getByText('Buscar la nota').waitFor(); } await close(page);
 });
+test('Mi cuenta abre al recargar con la sesión iniciada', async () => {
+  const page = await open('cuenta', '#cuenta'); await page.reload(); await ready(page); await page.getByRole('heading', { name: /^Hola, Ana/ }).waitFor(); await close(page);
+});
 test('la versión de iPhone no ofrece pagos ni códigos', async () => {
   const context = await browser.newContext({ viewport: PHONE }); const page = await context.newPage(); await page.goto(`${base}&canal=ios`); await ready(page); for (const route of ['#inicio', '#planes', '#canjear', '#libro', '#cuenta']) { await page.evaluate((hash) => { location.hash = hash; }, route); await page.waitForTimeout(200); assert.equal(await page.locator('[data-buy], a[href="#planes"]:visible, a[href="#canjear"]:visible').count(), 0, route); } await context.close();
 });

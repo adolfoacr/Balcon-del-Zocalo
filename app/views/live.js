@@ -2,7 +2,7 @@
 import { html, $, $$, render, formatDate, timeAgo, paragraphs, openDialog, confirmDialog, withBusy, toast, formValues, linkAttributes, lines } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
-import { service, state, allRecipes, favorites, canOpen, loadMedia } from '../store.js';
+import { service, state, allRecipes, favorites, canOpen } from '../store.js';
 import { PENDING_ACTIVATION } from '../services/errors.js';
 import { forbiddenWord } from '../services/filter.js';
 
@@ -64,44 +64,6 @@ export const recipeCard = (recipe) => html`<article class="receta ${recipe.cutou
   ${recipe.access === 'suscripcion' && html`<span class="sello">${icon(canOpen(recipe) ? 'listo' : 'candado')}Suscripción</span>`}
   <button type="button" class="redondo favorito" data-favorite="${recipe.id}" aria-pressed="${favorites().has(recipe.id)}" aria-label="Guardar ${recipe.name} en favoritos">${icon('corazon')}</button></article>`;
 export const recipeRow = ({ category, amount }) => { const list = allRecipes().filter((recipe) => category === 'Todos' || recipe.categories.includes(category)).slice(0, amount); return list.length ? html`<div class="fila-recetas">${list.map(recipeCard)}</div>` : emptyState('Todavía no hay recetas aquí', 'Elige otra categoría o agrega una receta desde el panel.'); };
-
-// ───── Revistas ─────
-const isHealthy = (source) => source.status === 'ok';
-const searchLink = (source, item) => `https://www.google.com/search?q=${encodeURIComponent(`${item?.title ?? ''} ${source.name}`.trim())}`;
-const savedCopy = (source, url) => source.archive?.[url];
-// Dirección que sí abre: la de la revista o, si está caída, su copia guardada en Internet Archive.
-const openUrl = (source, url) => (isHealthy(source) ? url : savedCopy(source, url));
-// Sin ninguna de las dos se abre una ficha con la nota, para no mandar a nadie a una página caída.
-const mediaLink = (source, item) => (openUrl(source, item?.url ?? source.home) ? linkAttributes(openUrl(source, item?.url ?? source.home)) : html`href="#medio" data-source="${source.id}" data-article="${item?.id ?? ''}"`);
-const mediaPhoto = (item, source) => photo({ src: item?.image ?? '' }, { attributes: 'data-remote', remote: true, fallbackLabel: source.name });
-// De una revista caída van primero las notas que se pueden leer completas.
-const readableFirst = (source) => (isHealthy(source) ? source : { ...source, items: [...source.items].sort((a, b) => Boolean(savedCopy(source, b.url)) - Boolean(savedCopy(source, a.url))) });
-const mainAction = (source, item) => (isHealthy(source) ? 'Leer la nota' : savedCopy(source, item?.url) ? 'Leer la copia guardada' : 'Ver resumen');
-const sourceFooter = (source) => {
-  const blog = openUrl(source, source.home);
-  return html`${blog && html`<a href="${blog}" target="_blank" rel="noopener">${isHealthy(source) ? `Ir a ${source.name}` : 'Ver su blog guardado'}${icon('externo')}</a>`}<span>${isHealthy(source) ? `Actualizado ${timeAgo(source.lastOkAt)}` : `Su sitio no responde por ahora. Última lectura: ${source.lastOkAt ? formatDate(source.lastOkAt) : 'sin fecha'}.`}</span>`;
-};
-const sourceBanner = (source) => {
-  const [main, ...rest] = source.items; const others = rest.slice(0, 3);
-  return html`<article class="revista" data-revista="${source.name}"><a class="revista-principal" ${mediaLink(source, main)}>${mediaPhoto(main, source)}<div><p class="cinta">${source.name}</p><h3>${main?.title ?? 'Visita la revista'}</h3>${main?.excerpt && html`<p>${main.excerpt}</p>`}<span class="ir">${mainAction(source, main)}${icon(openUrl(source, main?.url) ? 'externo' : 'flecha')}</span></div></a>
-    ${others.length > 0 && html`<ul>${others.map((item) => html`<li><a ${mediaLink(source, item)}><b>${item.title}</b><span>${formatDate(item.publishedAt)}</span></a></li>`)}</ul>`}
-    <p class="revista-pie">${sourceFooter(source)}</p></article>`;
-};
-const openArticle = (source, item) => openDialog(html`<p class="cinta">${source.name}</p><h2>${item?.title ?? source.name}</h2>${item?.excerpt && html`<p>${item.excerpt}</p>`}
-  <p class="suave">El sitio de ${source.name} no respondió cuando lo revisamos, por eso no te mandamos directo. Puede que ya haya vuelto.</p>
-  <div class="acciones"><a class="boton dorado" href="${searchLink(source, item)}" target="_blank" rel="noopener">Buscar la nota${icon('externo')}</a><a class="boton linea" href="${savedCopy(source, source.home) ?? source.home}" target="_blank" rel="noopener">${savedCopy(source, source.home) ? 'Ver el blog guardado' : `Intentar abrir ${source.name}`}</a></div>`);
-export const mountMedia = async (root, props) => {
-  const box = $('[data-live]', root); render(box, skeleton(3));
-  const media = await loadMedia();
-  const sources = media.sources.filter((source) => !state.site.hiddenSources.includes(source.id)).sort((a, b) => isHealthy(b) - isHealthy(a)).map(readableFirst); // la que no responde, al final
-  const full = props.layout === 'completo';
-  const latest = sources.map((source) => ({ source, item: source.items[0] })).filter(({ item }) => item);
-  if (!sources.length) render(box, emptyState('Sin notas por ahora', 'Las revistas se revisan varias veces al día.'));
-  else render(box, full ? html`<div class="revistas">${sources.map(sourceBanner)}</div>` : html`<div class="fila-notas">${latest.map(({ source, item }) => html`<a class="nota" data-revista="${source.name}" ${mediaLink(source, item)}>${mediaPhoto(item, source)}<p class="cinta">${source.name}</p><h3>${item.title}</h3></a>`)}</div><p class="ver-mas"><a href="#medio" class="ir">Ver las ${sources.length} revistas${icon('flecha')}</a></p>`);
-  // Una foto que la revista bloquea o borra deja su lugar a la marca de la revista, nunca a un icono roto.
-  $$('[data-remote] img', box).forEach((image) => image.addEventListener('error', () => { const frame = image.parentElement; frame.classList.add('foto-vacia'); render(frame, html`<b>${image.closest('[data-revista]').dataset.revista}</b>`); }));
-  box.addEventListener('click', (event) => { const link = event.target.closest('[data-source]'); if (!link) return; event.preventDefault(); const source = sources.find((entry) => entry.id === link.dataset.source); openArticle(source, source.items.find((item) => item.id === link.dataset.article)); });
-};
 
 // ───── Nuestra selección ─────
 export const notesGrid = (context) => {

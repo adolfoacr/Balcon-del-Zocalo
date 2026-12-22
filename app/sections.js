@@ -4,6 +4,8 @@ import { icon } from './lib/icons.js';
 import { photo } from './lib/image.js';
 import { CATEGORIES } from './model/site.js';
 import * as live from './views/live.js';
+import { mountMedia } from './views/magazines.js';
+import { carouselControls, startCarousel } from './lib/carousel.js';
 
 const button = (item, style = 'dorado') => (item.linkLabel && item.link ? html`<a class="boton ${style}" ${linkAttributes(item.link)}>${item.linkLabel}${icon(isExternal(item.link) ? 'externo' : 'flecha')}</a>` : '');
 const heading = (props, tag = 'h2') => (props.eyebrow || props.title || props.text ? html`<header class="titulo">
@@ -40,44 +42,7 @@ const slideView = (slide, index, props) => html`<article class="lamina ${index =
     ${slideCopy(slide, index, props)}
   </div></article>`;
 
-const mountCarousel = (root, props, context) => {
-  const slides = $$('.lamina', root);
-  if (slides.length < 2) return undefined;
-  const banner = $('.banner', root); const pause = $('[data-pause]', root); const turnsAlone = props.autoplay >= 2 && !context.editing;
-  let current = 0; let timer = null; let inView = false; let hovered = false; let paused = false;
-  // Las fotos esperan fuera del recuadro: la que sigue se pide antes de que le toque.
-  const preload = () => { const image = $('img', slides[(current + 1) % slides.length]); if (image) image.loading = 'eager'; };
-  const show = (next, direction = 1) => {
-    const previous = current; current = (next + slides.length) % slides.length;
-    if (previous === current) return;
-    banner.style.setProperty('--sentido', direction);
-    slides.forEach((slide) => slide.classList.toggle('sale', false)); void banner.offsetWidth; // coloca la foto nueva de su lado antes de moverla
-    slides.forEach((slide, index) => { slide.classList.toggle('activa', index === current); slide.classList.toggle('sale', index === previous); slide.toggleAttribute('inert', index !== current); });
-    $$('[data-slide]', root).forEach((dot, index) => dot.setAttribute('aria-current', index === current));
-    preload();
-  };
-  const schedule = () => {
-    clearInterval(timer);
-    if (turnsAlone && inView && !hovered && !paused) timer = setInterval(() => { if (!document.hidden) show(current + 1); }, props.autoplay * 1000);
-  };
-  // Al moverla a mano se queda el tiempo completo en la foto elegida y después sigue sola.
-  const goTo = (next, direction) => { show(next, direction); schedule(); };
-  const togglePause = () => { paused = !paused; pause.setAttribute('aria-label', paused ? 'Seguir cambiando las fotos' : 'Detener el cambio de fotos'); render(pause, icon(paused ? 'reproducir' : 'pausa')); schedule(); };
-  root.addEventListener('click', (event) => {
-    const dot = event.target.closest('[data-slide]'); const arrow = event.target.closest('[data-move]');
-    if (dot) goTo(Number(dot.dataset.slide), Number(dot.dataset.slide) < current ? -1 : 1);
-    else if (arrow) goTo(current + Number(arrow.dataset.move), Number(arrow.dataset.move));
-    else if (event.target.closest('[data-pause]')) togglePause();
-  });
-  let startX = null;
-  root.addEventListener('pointerdown', (event) => { startX = event.pointerType === 'touch' ? event.clientX : null; });
-  root.addEventListener('pointerup', (event) => { if (startX !== null && Math.abs(event.clientX - startX) > 45) { const direction = event.clientX < startX ? 1 : -1; goTo(current + direction, direction); } startX = null; });
-  root.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { hovered = true; schedule(); } });
-  root.addEventListener('pointerleave', () => { hovered = false; schedule(); });
-  const watcher = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; if (inView) preload(); schedule(); }); watcher.observe(root);
-  root.showSlide = (id) => show(Math.max(0, slides.findIndex((slide) => slide.dataset.item === id)));
-  return () => { clearInterval(timer); watcher.disconnect(); };
-};
+const mountCarousel = (root, props, context) => startCarousel(root, { stage: $('.banner', root), seconds: props.autoplay >= 2 && !context.editing ? props.autoplay : 0 });
 
 const mountBalloons = (root) => {
   const balloons = $$('.globo', root); const detail = $('.globo-detalle', root);
@@ -112,7 +77,7 @@ export const SECTIONS = {
     ],
     render: (props) => html`<div class="banner" ${props.shared && 'data-compartido'} data-altura="${props.height}" data-acomodo="${props.layout}" data-lado="${props.align}" style="--velo:${props.veil / 100}">
       <div class="laminas" ${props.slides.length > 1 && 'aria-roledescription="carrusel"'}>${props.slides.map((slide, index) => slideView(slide, index, props))}</div>
-      ${props.slides.length > 1 && html`<div class="puntos"><button type="button" class="flecha" data-move="-1" aria-label="Anterior">${icon('atras')}</button>${props.slides.map((slide, index) => html`<button type="button" class="punto" data-slide="${index}" aria-current="${index === 0}" aria-label="Lámina ${index + 1}: ${slide.title}"></button>`)}<button type="button" class="flecha" data-move="1" aria-label="Siguiente">${icon('flecha')}</button>${props.autoplay >= 2 && html`<button type="button" class="flecha" data-pause aria-label="Detener el cambio de fotos">${icon('pausa')}</button>`}</div>`}</div>`,
+      ${props.slides.length > 1 && carouselControls(props.slides.map((slide) => slide.title), { turnsAlone: props.autoplay >= 2 })}</div>`,
     mount: mountCarousel,
   },
   fotoTexto: {
@@ -164,7 +129,7 @@ export const SECTIONS = {
     mount: mountBalloons,
   },
   recetas: { label: 'Recetas', hint: 'Fila de recetas que se llena sola.', icon: 'recetario', create: () => ({ eyebrow: '', title: 'Recetas', category: 'Todos', amount: 8 }), fields: [field.eyebrow, field.title, { key: 'category', label: 'Categoría', type: 'choice', options: ['Todos', ...CATEGORIES].map((name) => [name, name]) }, { key: 'amount', label: 'Cuántas', type: 'range', min: 2, max: 16 }, field.tone], render: (props) => html`${heading(props)}${live.recipeRow(props)}` },
-  medios: { label: 'Revistas', hint: 'Notas de las revistas, siempre al día.', icon: 'medio', create: () => ({ eyebrow: 'En el Medio', title: 'Lo que se está publicando', layout: 'compacto' }), fields: [field.eyebrow, field.title, { key: 'layout', label: 'Tamaño', type: 'choice', options: [['compacto', 'Una fila'], ['completo', 'Un banner por revista']] }, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: live.mountMedia },
+  medios: { label: 'Revistas', hint: 'Notas de las revistas, siempre al día.', icon: 'medio', create: () => ({ eyebrow: 'En el Medio', title: 'Lo que se está publicando', layout: 'compacto' }), fields: [field.eyebrow, field.title, { key: 'layout', label: 'Tamaño', type: 'choice', options: [['compacto', 'Una fila'], ['completo', 'Un banner por revista']] }, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: mountMedia },
   notas: { label: 'Nuestra selección', hint: 'Notas que publica el equipo.', icon: 'medio', create: () => ({ eyebrow: 'Nuestra selección', title: 'Notas del laboratorio' }), fields: [field.eyebrow, field.title, field.tone], render: (props, context) => html`${heading(props)}${live.notesGrid(context)}` },
   resenas: { label: 'Reseñas', hint: 'Calificación con estrellas de la comunidad.', icon: 'estrella', create: () => ({ eyebrow: 'Reseñas', title: 'Lo que opina la comunidad' }), fields: [field.eyebrow, field.title, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: live.mountReviews },
   foro: { label: 'Foro', hint: 'Últimos temas del foro.', icon: 'comunidad', create: () => ({ eyebrow: 'Foro', title: 'Conversación', amount: 4 }), fields: [field.eyebrow, field.title, { key: 'amount', label: 'Cuántos temas', type: 'range', min: 2, max: 10 }, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: live.mountForumPreview },

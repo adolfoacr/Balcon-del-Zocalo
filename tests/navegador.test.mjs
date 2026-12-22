@@ -186,12 +186,22 @@ test('un trabajo se envía, se responde y se borra', async () => {
   await become(page, 'admin'); await go(page, '#admin/trabajos'); await page.getByText('Vinagre de plátano').click(); await page.selectOption('dialog select', 'selected'); await page.fill('dialog textarea', 'Lo probamos en el laboratorio.'); await page.click('dialog form .boton'); await toast(page, 'Respuesta enviada');
   await become(page, 'cuenta'); await go(page, '#comunidad/comparte'); await page.getByText('Lo probamos en el laboratorio.').waitFor(); await page.click('[data-mine] [data-delete]'); await page.locator('dialog').getByRole('button', { name: 'Borrar' }).click(); await page.getByText('Todavía no envías ninguno').waitFor(); await close(page);
 });
+test('cada revista pasa sus notas sola, con la foto arriba y los dos botones debajo', async () => {
+  const page = await open('visitante', '#medio', PHONE); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); const source = media.sources.find((item) => item.status === 'ok');
+  const card = page.locator(`.revista[data-revista="${source.name}"]`); await card.scrollIntoViewIfNeeded(); const slide = card.locator('.lamina.activa'); const active = () => slide.getAttribute('data-item');
+  assert.equal(await card.locator('.lamina').count(), source.items.length); assert.equal(await active(), source.items[0].id);
+  assert.equal(await slide.getByRole('link', { name: 'Leer la nota' }).getAttribute('href'), source.items[0].url); assert.equal(await slide.getByRole('link', { name: `Visita ${source.name}` }).getAttribute('href'), source.home);
+  const [photo, title] = await slide.evaluate((node) => [node.querySelector('.revista-foto').getBoundingClientRect().bottom, node.querySelector('h3').getBoundingClientRect().top]); assert.ok(title >= photo, 'el texto va debajo de la foto');
+  await page.waitForFunction(([name, first]) => document.querySelector(`.revista[data-revista="${name}"] .activa`).dataset.item !== first, [source.name, source.items[0].id], { timeout: 9000 }); assert.equal(await active(), source.items[1].id);
+  await card.locator('[data-pause]').tap(); await page.waitForTimeout(8000); assert.equal(await active(), source.items[1].id); await close(page);
+});
 test('una revista caída abre su copia guardada o un resumen, nunca una página rota', async () => {
   const page = await open('visitante', '#medio'); await page.waitForSelector('.revista'); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); assert.equal(await page.locator('.revista').count(), media.sources.length);
   for (const down of media.sources.filter((source) => source.status !== 'ok')) {
     const banner = page.locator(`.revista[data-revista="${down.name}"]`); const links = await banner.locator('a').evaluateAll((list) => list.map((link) => link.href)); assert.ok(links.every((link) => !link.startsWith(down.home)), `enlace a la página caída: ${links}`);
-    if (down.archive) { assert.match(await banner.locator('.revista-principal').getAttribute('href'), /^https:\/\/web\.archive\.org\//); assert.equal(await banner.locator('.revista-pie a').getAttribute('href'), down.archive[down.home]); }
-    const summary = page.locator(`[data-source="${down.id}"]`).first(); if (await summary.count()) { await summary.click(); await page.locator('dialog').getByText('Buscar la nota').waitFor(); await page.keyboard.press('Escape'); }
+if (down.archive) { assert.match(await banner.locator('.activa .boton.dorado').getAttribute('href'), /^https:\/\/web\.archive\.org\//); assert.equal(await banner.locator('.activa .boton.linea').getAttribute('href'), down.archive[down.home]); }
+    const withoutCopy = down.items.findIndex((item) => !down.archive?.[item.url]);
+    if (withoutCopy >= 0) { const position = await banner.locator('.lamina').evaluateAll((slides) => slides.findIndex((slide) => slide.querySelector('[data-source]'))); await banner.locator(`[data-slide="${position}"]`).click(); await banner.locator('.activa [data-source].boton').click(); await page.locator('dialog').getByText('Buscar la nota').waitFor(); await page.keyboard.press('Escape'); }
   }
   await close(page);
 });

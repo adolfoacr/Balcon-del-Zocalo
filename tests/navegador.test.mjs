@@ -235,19 +235,19 @@ test('la barra del teléfono se desliza y deja a la vista la sección abierta', 
   }
   await close(page);
 });
-test('la app toma la versión recién publicada al abrirla y al volver a ella, y abre sin conexión', async () => {
-  // Servidor que, como el alojamiento, pide guardar cada archivo diez minutos.
+test('la app toma la versión recién publicada al abrirla y al volver a ella, y abre sin conexión', async (t) => {
+  // Servidor que, como el alojamiento, pide guardar cada archivo diez minutos. No se usa context.route porque apaga esa memoria del navegador.
   let version = 1; const hosting = createServer(async (request, response) => { try {
     const path = new URL(request.url, 'http://x').pathname; const body = await readFile(join(ROOT, normalize(path === '/' ? 'index.html' : path)));
     response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'text/html', 'cache-control': 'max-age=600', 'last-modified': new Date(Date.UTC(2026, 0, version)).toUTCString() });
-    response.end(path === '/app/phone-bar.js' ? `${body}\ndocument.body.dataset.version = ${version};` : body);
+    response.end(path === '/app/phone-bar.js' ? `${body}\ndocument.body.dataset.version = ${version};` : path === '/' ? String(body).replace(/https:\/\/\w+\.supabase\.co/, `http://${request.headers.host}/sin-base`) : body);
   } catch { response.writeHead(404); response.end(); } });
   await new Promise((resolve) => { hosting.listen(0, '127.0.0.1', resolve); }); const url = `http://127.0.0.1:${hosting.address().port}/`;
-  const context = await browser.newContext({ viewport: PHONE }); await context.route(/^https:/, (route) => route.abort());
+  const context = await browser.newContext({ viewport: PHONE });
+  t.after(async () => { await context.close(); hosting.closeAllConnections(); hosting.close(); });
   const visit = async () => { const page = await context.newPage(); page.setDefaultTimeout(6000); await page.goto(url); await ready(page); return page; }; const seen = (page) => page.evaluate(() => document.body.dataset.version);
   const first = await visit(); assert.equal(await seen(first), '1'); await first.waitForFunction(() => navigator.serviceWorker.controller); await first.reload(); await ready(first);
   version = 2; const second = await visit(); assert.equal(await seen(second), '2', 'al abrirla');
   version = 3; await second.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await second.waitForFunction(() => document.body.dataset.version === '3');
   await context.setOffline(true); const offline = await visit(); assert.equal(await seen(offline), '3', 'sin conexión'); assert.ok(await offline.locator('#barra-telefono a').count());
-  await context.close(); await new Promise((resolve) => { hosting.close(resolve); hosting.closeAllConnections(); });
 });

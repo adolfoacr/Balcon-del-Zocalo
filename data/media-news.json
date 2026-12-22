@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-22T18:27:01Z",
+ "updatedAt": "2026-12-22T19:15:41Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -64,7 +64,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T18:27:01Z",
+   "lastOkAt": "2026-12-22T19:15:41Z",
    "items": [
     {
      "id": "external-4c1b670005e232de",
@@ -121,7 +121,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-22T18:27:01Z",
+   "lastOkAt": "2026-12-22T19:15:41Z",
    "items": [
     {
      "id": "external-2071874a1da790f9",
@@ -178,7 +178,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T18:27:01Z",
+   "lastOkAt": "2026-12-22T19:15:41Z",
    "items": [
     {
      "id": "external-427e186930413982",
@@ -235,8 +235,40 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T18:27:01Z",
+   "lastOkAt": "2026-12-22T19:15:41Z",
    "items": [
+    {
+     "id": "external-f7290cdd6af46893",
+     "title": "Tendencias de viaje 2027: nuevas razones para hacer las maletas",
+     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/tendencias-de-viaje-2027-nuevas-razones-para-hacer-las-maletas/",
+     "excerpt": "Las tendencias de viaje 2027 muestran nuevas prioridades al planear vacaciones: desde elegir destinos según las emociones hasta buscar experiencias fuera de lo habitual.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/tendencias_viaje_2027_destacada.jpg",
+     "publishedAt": "2026-12-22T19:14:12Z"
+    },
+    {
+     "id": "external-3ba442400a9322cb",
+     "title": "Estos son los destinos baratos para viajar según cada mes del año",
+     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/estos-son-los-destinos-baratos-para-viajar-segun-cada-mes-del-ano/",
+     "excerpt": "¡Planifica tus vacaciones sin salirte del presupuesto! Cada mes hay distintos destinos baratos para viajar, te decimos cuáles son y por qué.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/destinos_baratos_por_mes_destacada_2.jpg",
+     "publishedAt": "2026-12-22T19:08:36Z"
+    },
+    {
+     "id": "external-6e2452209e6034cd",
+     "title": "¿Qué tendencias gastronómicas marcarán el 2027? Descubre las principales",
+     "url": "https://foodandtravel.mx/sabores/que-tendencias-gastronomicas-marcaran-el-2027-descubre-las-principales/",
+     "excerpt": "Las tendencias gastronómicas de 2027 traerán nuevos sabores, ingredientes poco convencionales y experiencias que transformarán nuestra manera de disfrutar la comida.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Tendencias_gastronomicas_2027_destacada.jpg",
+     "publishedAt": "2026-12-22T19:01:09Z"
+    },
+    {
+     "id": "external-a8fa2bb3c2b40bf5",
+     "title": "Los mejores desayunos en Puebla: descubre los sabores del restaurante Intro",
+     "url": "https://foodandtravel.mx/sabores/los-mejores-desayunos-en-puebla-descubre-los-sabores-del-restaurante-intro/",
+     "excerpt": "El restaurante Intro cumple 23 años en Puebla. Su propuesta está consolidada, pero, ¿ya conoces sus desayunos? Descubre sus desayunos, con huevos árabes, preparaciones dulces y saladas e influencias de distintas cocinas del mundo.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Intro_desayunos_destacada.jpg",
+     "publishedAt": "2026-12-22T18:47:30Z"
+    },
     {
      "id": "external-94dace960faa783d",
      "title": "De la cocina mexicana contemporánea al espíritu de las cantinas: un recorrido por Salamanca 85",
@@ -252,38 +284,6 @@
      "excerpt": "Descubre 6 lugares imperdibles para tu primer viaje a Houston: arte, cultura, espectáculos, deporte y gastronomía en una ciudad texana llena de experiencias por explorar.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Houston_primera_vez_destacada.jpg",
      "publishedAt": "2026-12-22T17:38:29Z"
-    },
-    {
-     "id": "external-f663c64090d035e0",
-     "title": "Qué hacer en CDMX: los mejores planes y eventos de esta semana",
-     "url": "https://foodandtravel.mx/viajes/que-hacer-en-cdmx-los-mejores-planes-y-eventos-de-esta-semana/",
-     "excerpt": "¿Buscas actividades en CDMX del 22 al 31 de diciembre? Te traemos un listado de planes que van de la música, el teatro, una rodada en bici al amanecer y hasta el taller para visualizar tu 2027.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/agenda_22_31_diciembre_destacada.jpg",
-     "publishedAt": "2026-12-22T12:38:57Z"
-    },
-    {
-     "id": "external-ef122a5fb88ac764",
-     "title": "Comparte sin límites con todas las novedades de Galaxy",
-     "url": "https://foodandtravel.mx/wishlist/comparte-sin-limites-con-todas-las-novedades-de-galaxy/",
-     "excerpt": "Ya no tienes pretextos para no compartir lo que más te inspira con las nuevas funcionalidades de Samsung Galaxy. Conócelas y transfiere archivos y documentos sin importar el fabricante de tu celular.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Samsung-Galaxy-Aplicaciones-Compartir-Dest.jpg",
-     "publishedAt": "2026-12-22T12:36:33Z"
-    },
-    {
-     "id": "external-5d31b91f0e761c1b",
-     "title": "¡Postres navideños en CDMX! Prueba estas deliciosas propuestas de temporada",
-     "url": "https://foodandtravel.mx/sabores/postres-navidenos-en-cdmx-prueba-estas-deliciosas-propuestas-de-temporada/",
-     "excerpt": "La temporada navideña trae consigo una variedad de sabores para disfrutar y compartir. Descubre postres, panes, panettones y otras creaciones especiales que encontrarás esta Navidad.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/postres_navidenos_destacada.jpg",
-     "publishedAt": "2026-12-22T06:21:49Z"
-    },
-    {
-     "id": "external-67c4362cc1531f91",
-     "title": "Así es Carnivore, el nuevo restaurante de Live Aqua Monterrey",
-     "url": "https://foodandtravel.mx/uncategorized/asi-es-carnivore-el-nuevo-restaurante-de-live-aqua-monterrey/",
-     "excerpt": "¿Qué tienen en común la tradición parrillera de Monterrey y una histórica casa carnicera de Brooklyn? Carnivore, el nuevo restaurante de Live Aqua Monterrey, reúne ambas influencias en un concepto donde la carne es protagonista.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Carnivore_LA_Monterrey_destacada.jpg",
-     "publishedAt": "2026-12-21T23:37:40Z"
     }
    ]
   },
@@ -292,7 +292,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T18:27:01Z",
+   "lastOkAt": "2026-12-22T19:15:41Z",
    "items": [
     {
      "id": "external-b1ca005a6975ad70",

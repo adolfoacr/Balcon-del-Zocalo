@@ -95,6 +95,13 @@ class FeedTests(unittest.TestCase):
         with patch.object(feed, "read_items", return_value=([NOTE], [])), patch.object(feed, "visit", return_value=(True, None)):
             self.assertEqual(feed.refresh_source(SOURCE, previous, NOW)["items"][0]["image"], "https://example.com/antes.jpg")
 
+    def test_dripping_server_is_cut_off(self):
+        class Dripping:
+            def read1(self, _):
+                return b"x"
+        with self.assertRaises(TimeoutError):
+            feed.read_within(Dripping(), 0)
+
     def test_copy_is_renewed_at_least_every_twelve_hours(self):
         self.assertTrue(feed.is_recent("2026-12-21T14:00:00Z", NOW))
         self.assertFalse(feed.is_recent("2026-12-21T12:30:00Z", NOW))

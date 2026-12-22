@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 4_000_000
 AGENT = "Mozilla/5.0 (compatible; BalconNews/2.0)"
 ESPERAS_REINTENTO = (20,)  # segundos antes del segundo intento de cada dirección
-TIEMPO_LECTURA = 25
+TIEMPO_LECTURA = 15  # segundos sin recibir nada
+TIEMPO_TOTAL = 30  # segundos para una página completa: una revista lenta no debe detener a las demás
 NOTAS_POR_REVISTA = 6
 HORAS_ENTRE_COPIAS = 11  # aunque no haya notas nuevas, la fecha de revisión se guarda al menos cada 12 horas
 DIAS_PARA_AVISAR = 3
@@ -83,10 +84,19 @@ class PublicRedirect(urllib.request.HTTPRedirectHandler):
 def fetch(url, headers=None):
     request = urllib.request.Request(public_url(url), headers={"User-Agent": AGENT, "Accept": "application/rss+xml,application/atom+xml,application/json,text/xml,text/html;q=0.8", **(headers or {})})
     with urllib.request.build_opener(PublicRedirect()).open(request, timeout=TIEMPO_LECTURA) as response:
-        data = response.read(MAX_BYTES + 1)
+        return read_within(response, time.monotonic() + TIEMPO_TOTAL), response.geturl()
+
+
+def read_within(response, deadline):
+    """Lee por partes. El límite de urllib solo cuenta silencios, y un servidor que gotea datos podría tardar horas."""
+    data = b""
+    while chunk := response.read1(65536):
+        data += chunk
         if len(data) > MAX_BYTES:
             raise ValueError("La respuesta del medio supera el límite de lectura.")
-        return data, response.geturl()
+        if time.monotonic() > deadline:
+            raise TimeoutError("La respuesta del medio tardó demasiado.")
+    return data
 
 
 class TextAndImages(HTMLParser):
@@ -299,7 +309,7 @@ def visit(url):
 
 
 def checked(entry):
-    """La nota si su página abre, con su foto completada cuando el feed no la trae. None si ya no existe."""
+    """La nota si su página abre, con su foto completada cuando el feed no la trae. None si no abre."""
     is_up, page = visit(entry["url"])
     if not is_up:
         return None
@@ -311,7 +321,8 @@ def refresh_source(source, previous, now):
     items, errors = read_items(source)
     newest = sorted({entry["url"]: entry for entry in items}.values(), key=lambda entry: entry["publishedAt"], reverse=True)[:NOTAS_POR_REVISTA]
     known_photos = {entry["url"]: entry["image"] for entry in previous.get("items", [])}
-    alive = [entry for entry in map(checked, newest) if entry]  # cada nota se comprueba en cada corrida
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        alive = [entry for entry in pool.map(checked, newest) if entry]  # cada nota se comprueba en cada corrida
     alive = [{**entry, "image": entry["image"] or known_photos.get(entry["url"], "")} for entry in alive]
     is_up = bool(alive) or visit(source["home"])[0]
     result = {"id": source["id"], "name": source["name"], "home": source["home"], "status": "ok" if is_up else "sin_respuesta", "lastOkAt": now if alive else previous.get("lastOkAt", ""), "items": alive or previous.get("items", [])}

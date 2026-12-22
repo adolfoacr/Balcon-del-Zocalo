@@ -26,10 +26,10 @@ const defaultPages = () => ({
     section('banner', 'inicio-nuevo', { height: 'alta', layout: 'encima', align: 'izquierda', veil: 45, autoplay: 6, slides: [
       { id: 'nuevo-1', eyebrow: 'Lo nuevo', title: 'Cerveza de pan', text: 'El pan que sobra también tiene una segunda vida. Conoce esta prueba de aprovechamiento del laboratorio.', linkLabel: 'Ver la receta', link: '#recetario/libro-cerveza-de-pan', image: photoOf('cerveza-de-pan', 12, 60, 'Pan tostado en trozos, frascos y agua para empezar una cerveza de pan') },
     ] }),
-    section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir.', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
+    section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir.', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.\n\nEmpezamos en 2018. En 2026 decidimos hacer esta aplicación para llegar a más gente, formar comunidad y llevar más lejos ese sentido ecológico de reciclar y aprovechar.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
       { id: 'q-quien', label: 'Quiénes', value: 'El chef Checo y el equipo de cocina de Balcón del Zócalo' },
       { id: 'q-donde', label: 'Dónde', value: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México' },
-      { id: 'q-cuando', label: 'Desde cuándo', value: 'Alrededor de 2018', pending: true },
+      { id: 'q-cuando', label: 'Desde cuándo', value: '2018, y con esta aplicación desde 2026' },
     ] }),
     section('tarjetas', 'inicio-secciones', { eyebrow: 'Explora', title: 'Entra por donde quieras', columns: 2, items: [
       { id: 'c-recetario', eyebrow: 'Recetario', title: 'Procesos que dejan huella', text: 'Fermentos, bebidas y aprovechamientos paso a paso.', link: '#recetario', image: photoOf('fermentos', 50, 60) },
@@ -41,8 +41,7 @@ const defaultPages = () => ({
     section('recetas', 'inicio-recetas', { eyebrow: '', title: 'Para empezar', category: 'Todos', amount: 8 }),
     section('cifras', 'inicio-resultados', { tone: 'elevado', eyebrow: 'Resultados', title: 'Lo que hemos visto hasta hoy', items: [
       { id: 'r-recetas', value: '41', label: 'recetas probadas y documentadas en el libro' },
-      { id: 'r-rentabilidad', value: '2 %', label: 'más rentabilidad con design thinking, según DPL News (julio de 2024)', pending: true },
-      { id: 'r-escuelas', value: '35', label: 'escuelas en el programa de practicantes, según DPL News (julio de 2024)', pending: true },
+      { id: 'r-escuelas', value: '35', label: 'escuelas de la Ciudad de México y sus alrededores colaboran con nuestro programa de practicantes' },
     ] }),
     section('texto', 'inicio-aplicaciones', { eyebrow: 'Aplicaciones', title: 'De la prueba al plato', text: 'Un fermento no termina en el frasco. En Aplicaciones reunimos usos concretos: salsas, sales, jarabes y masas que salen de una merma y vuelven a la carta.', linkLabel: 'Ver aplicaciones', link: '#recetario/categoria/aplicaciones', align: 'centro' }),
     section('medios', 'inicio-medios', { eyebrow: 'En el Medio', title: 'Lo que se está publicando', layout: 'compacto' }),
@@ -54,7 +53,7 @@ const defaultPages = () => ({
       { id: 'g-que', label: '¿Qué hacemos?', text: 'Investigación y desarrollo de cocina: fermentación, conservación y aprovechamiento. Cada preparación se prueba, se ajusta y se documenta.', image: photoOf('laboratorio', 50, 72) },
       { id: 'g-quienes', label: '¿Quiénes?', text: 'El chef Checo dirige I+D con el equipo de cocina de Balcón del Zócalo.', image: photoOf('equipo', 50, 35) },
       { id: 'g-donde', label: '¿Dónde?', text: 'En la cocina de Balcón del Zócalo, Av. 5 de Mayo 61, Centro Histórico de la Ciudad de México.', image: photoOf('chef-zocalo', 60, 40) },
-      { id: 'g-cuando', label: '¿Desde cuándo?', text: 'Desde alrededor de 2018.', image: photoOf('pizarron'), pending: true },
+      { id: 'g-cuando', label: '¿Desde cuándo?', text: 'Desde 2018. En 2026 decidimos hacer esta aplicación para llegar a más gente, formar comunidad y llevar más lejos el sentido ecológico de reciclar y aprovechar.', image: photoOf('pizarron') },
       { id: 'g-porque', label: '¿Por qué?', text: 'Porque cáscaras, huesos y pan de ayer todavía tienen sabor. Documentar una prueba permite que otra cocina la repita y tire menos.', image: photoOf('deshidratado') },
       { id: 'g-buscamos', label: '¿Qué buscamos?', text: 'Aprovechar cada ingrediente completo y compartir lo aprendido con cocinas, estudiantes y curiosos.', image: photoOf('frascos') },
       { id: 'g-resultados', label: '¿Qué ha salido?', text: 'Un libro con 41 recetas y una biblioteca de fermentos y conservas que sigue creciendo.', image: photoOf('repisa') },
@@ -67,7 +66,12 @@ const defaultPages = () => ({
   ],
   libro: [
     section('modulo', 'libro-ficha', { module: 'libro' }),
-    section('creditos', 'libro-creditos', { tone: 'elevado', eyebrow: 'Quienes lo hicieron', title: 'Las personas detrás del libro', text: 'Agradecemos a todo el equipo de cocina, cuyo esfuerzo e ideas hicieron posible este recetario.', items: [{ id: 'cr-checo', name: 'Chef Checo', role: 'Investigación y desarrollo', image: photoOf('checo-laboratorio', 78, 25) }] }),
+    section('creditos', 'libro-creditos', { tone: 'elevado', eyebrow: 'Quienes lo hicieron', title: 'Las personas detrás del libro', text: 'Agradecemos a todo el equipo de cocina, cuyo esfuerzo e ideas hicieron posible este recetario.', items: [
+      { id: 'cr-salinas', name: 'Chef Pepe Salinas', role: 'Dirección general', image: {} },
+      { id: 'cr-negron', name: 'Adolfo Mario Negrón Ojeda', role: '', image: {} },
+      { id: 'cr-cardenas', name: 'Diana Cárdenas', role: '', image: {} },
+      { id: 'cr-checo', name: 'Chef Checo', role: 'Investigación y desarrollo', image: photoOf('checo-laboratorio', 78, 25) },
+    ] }),
     section('galeria', 'libro-galeria', { title: 'Así se hizo', images: [photoOf('pizarron'), photoOf('pruebas'), photoOf('repisa'), photoOf('deshidratado')].map((image, index) => ({ id: `lg-${index}`, image, caption: '' })) }),
   ],
   comunidad: [

@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Un cambio nuevo reemplaza a la prueba del anterior: armar la app tarda varios minutos.
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   compras:
     name: Compras en un iPhone simulado

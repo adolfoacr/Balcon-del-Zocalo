@@ -75,7 +75,8 @@ final class ComprasTests: XCTestCase {
     // El servidor lee estos campos del recibo firmado: aquí se confirma que StoreKit los manda así.
     func testElReciboLlevaLoQueLeeElServidor() async throws {
         let cuenta = UUID()
-        let producto = try XCTUnwrap(try await Product.products(for: [anual]).first)
+        let productos = try await Product.products(for: [anual])
+        let producto = try XCTUnwrap(productos.first)
         guard case .success(let resultado) = try await producto.purchase(options: [.appAccountToken(cuenta)]) else { return XCTFail("no se compró") }
         var parte = resultado.jwsRepresentation.split(separator: ".")[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         parte += String(repeating: "=", count: (4 - parte.count % 4) % 4)
@@ -125,7 +126,8 @@ final class ComprasTests: XCTestCase {
         try await evaluar("document.querySelector('\(selector)').click()")
     }
     private func vencimiento() async throws -> Double {
-        try XCTUnwrap(try await evaluar("Date.parse((await (await import('/app/store.js')).service.rpc('my_account')).access[0].expires_at)") as? Double)
+        let fecha = try await evaluar("Date.parse((await (await import('/app/store.js')).service.rpc('my_account')).access[0].expires_at)")
+        return try XCTUnwrap(fecha as? Double)
     }
     private func comprobarSinAcceso() async throws {
         let accesos = try await evaluar("(await (await import('/app/store.js')).service.rpc('my_account')).access.length") as? Int

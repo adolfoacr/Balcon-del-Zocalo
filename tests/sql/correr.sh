@@ -14,3 +14,14 @@ sql -c "insert into auth.users(id,email,email_confirmed_at) select ('11111111-00
 codigo=$(sql -At -c "select set_config('test.uid','00000000-0000-0000-0000-00000000000a',false);" -c "select public.admin_create_offer('Carrera','suscripcion',12,'','',now()+interval '1 day',1)#>>'{codes,0,code}'" | tail -1)
 for n in $(seq 1 20); do sql -At -c "select set_config('test.uid','11111111-0000-0000-0000-$(printf %012d "$n")',false);" -c "select public.redeem_offer('$codigo')->>'ok'" | tail -1 & done | sort | uniq -c | tee /tmp/carrera.$$
 grep -qE '^ *1 true' /tmp/carrera.$$ && echo "ok: veinte canjes simultáneos, un solo ganador"
+# Lo que copia activar.html se puede volver a ejecutar mientras seis personas publican desde el panel, y si falla no deja nada a medias.
+codigo=$(node --input-type=module -e "import{readFileSync as leer}from'node:fs';const archivos=leer('activar.html','utf8').match(/FILES = \[(.*?)\]/)[1].match(/\w[\w-]*/g);console.log(['begin;',...archivos.map((a)=>leer('supabase/'+a+'.sql','utf8')),'commit;'].join('\n\n'))")
+if grep -qE '^(begin|commit);' supabase/*.sql; then echo "FALLA: un archivo de supabase/ abre o cierra su propia transacción"; exit 1; fi
+publicar="begin; select public.is_site_admin(); select pg_sleep(0.03); select 1 from public.cms_site where id=1 for update; commit; select pg_sleep(0.05);"
+personas=(); for n in $(seq 6); do (while :; do echo "$publicar"; done | sql >/dev/null 2>"/tmp/choque.$$.$n") & personas+=($!); done
+sleep 0.5; for n in $(seq 6); do sql -c "$codigo" 2>&1 | grep ERROR && { echo "FALLA: el código choca con quien está publicando"; kill "${personas[@]}"; exit 1; }; done
+kill "${personas[@]}" 2>/dev/null; wait "${personas[@]}" 2>/dev/null || true
+if grep -h ERROR /tmp/choque.$$.*; then echo "FALLA: el código interrumpió a quien estaba publicando"; exit 1; fi
+echo "ok: el código se ejecuta con gente publicando, sin choques"
+sql -c "drop function public.delete_work(uuid)"; sql -c "${codigo%commit;*} select 1/0; commit;" >/dev/null 2>&1 || true
+[ "$(sql -At -c "select to_regprocedure('public.delete_work(uuid)') is null")" = t ] && echo "ok: si el código falla, no queda nada a medias"

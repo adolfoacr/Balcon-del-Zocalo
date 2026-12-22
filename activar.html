@@ -14,17 +14,18 @@ body{margin:0;background:#1c1b1a;color:#f3efe2;font:17px/1.6 system-ui,sans-seri
 <h1>Activa el foro, las reseñas y los QR</h1>
 <p class="suave">Se hace una vez y toma unos dos minutos. No borra cuentas, recetas ni trabajos. Si lo ejecutas dos veces no pasa nada.</p>
 <section><h2>1. Copia el código</h2><div class="fila"><button class="boton" id="copiar">Copiar el código</button></div><p id="estado" role="status"></p></section>
-<section><h2>2. Pégalo en Supabase</h2><p>Se abre una hoja en blanco. Pega el código y pulsa <b>Run</b>. Si Supabase avisa que la consulta es destructiva, es porque reemplaza funciones por su versión nueva: confirma. Al terminar debe decir <b>Success</b>.</p><div class="fila"><a class="boton linea" id="abrir" target="_blank" rel="noopener">Abrir Supabase</a></div></section>
+<section><h2>2. Pégalo en Supabase</h2><p>Se abre una hoja en blanco. Pega el código y pulsa <b>Run</b>. Si Supabase avisa que la consulta es destructiva, es porque reemplaza funciones por su versión nueva: confirma. Al terminar debe decir <b>Success</b>. Si sale un error, tu base queda como estaba: vuelve a pulsar <b>Run</b>.</p><div class="fila"><a class="boton linea" id="abrir" target="_blank" rel="noopener">Abrir Supabase</a></div></section>
 <section><h2>3. Comprueba</h2><p>Abre la app: donde decía «Muy pronto» ya aparecen el foro y las reseñas. Entra con tu cuenta de administrador y crea tu primer QR en <b>Ofertas y descuentos</b>.</p><div class="fila"><a class="boton linea" href="index.html#comunidad/foro">Abrir el foro</a><a class="boton linea" href="index.html#admin/ofertas">Crear un QR</a></div></section>
 <p class="suave">Para cobrar con Stripe sigue la guía ACTIVAR.md del repositorio.</p>
 </main>
 <script type="module">
-const FILES = ['setup', 'upgrade-public-work', 'upgrade-work-delete', 'notifications', 'plataforma'];
+// Todo va en una sola transacción: si algo falla, la base queda como estaba.
+const FILES = ['turno', 'setup', 'upgrade-public-work', 'upgrade-work-delete', 'notifications', 'plataforma'];
 const status = document.querySelector('#estado');
 const page = await (await fetch('index.html')).text();
 const project = new URL(JSON.parse(page.match(/id="service-config">(.*?)<\/script>/s)[1]).url).hostname.split('.')[0];
 document.querySelector('#abrir').href = `https://supabase.com/dashboard/project/${project}/sql/new`;
-const code = Promise.all(FILES.map(async (name) => { const response = await fetch(`supabase/${name}.sql`, { cache: 'no-store' }); if (!response.ok) throw new Error(name); return response.text(); })).then((parts) => parts.join('\n\n'));
+const code = Promise.all(FILES.map(async (name) => { const response = await fetch(`supabase/${name}.sql`, { cache: 'no-store' }); if (!response.ok) throw new Error(name); return response.text(); })).then((parts) => ['begin;', ...parts, 'commit;'].join('\n\n'));
 code.catch(() => { status.textContent = 'No se pudo leer el código. Revisa tu conexión y recarga la página.'; });
 document.querySelector('#copiar').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(await code); status.textContent = 'Copiado. Sigue con el paso 2.'; } catch { status.textContent = 'Tu navegador no permitió copiar. Prueba con Chrome o Safari actualizados.'; }

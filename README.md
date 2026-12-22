@@ -35,6 +35,8 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 - Un recibo de Apple da acceso únicamente después de comprobar su firma en el servidor.
 - La dirección del sitio no está fija en el código. Al mudar de alojamiento se cambia `APP_URL` en Supabase y `SITIO` en `service-health.yml`.
 
+- Los archivos de `supabase/` no abren ni cierran transacciones: `activar.html` los junta en una sola, con `turno.sql` al principio, para que un error no deje la base a medias ni choque con quien usa la app.
+
 ## Revistas
 
 `data/media-sources.json` lista las seis revistas. Cada hora `media-news.yml` las lee y guarda título, resumen, foto y enlace. Si el feed no trae foto, se toma la que la propia nota ofrece para compartirse. Aunque no haya notas nuevas, la fecha de revisión se guarda al menos cada 12 horas. Si una revista no responde, se conserva su última copia y la app muestra el resumen en lugar de enviar a una página que no abre.

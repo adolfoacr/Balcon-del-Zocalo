@@ -3,7 +3,6 @@
 -- Se puede ejecutar más de una vez: no borra cuentas, contenido ni trabajos.
 -- Regla general: ninguna tabla de este archivo se lee o escribe directo desde la app. Todo pasa por
 -- funciones que comprueban quién llama. Los permisos de pago solo se escriben desde el servidor.
-begin;
 
 -- ───────────── Personas ─────────────
 create table if not exists public.member_profiles(
@@ -776,5 +775,4 @@ begin
     elsif f.fn=any(server_only) then execute format('grant execute on function %s to service_role',f.sig); end if;
   end loop;
 end $$;
-commit;
 notify pgrst,'reload schema';

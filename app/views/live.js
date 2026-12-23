@@ -61,7 +61,7 @@ const reportContent = async (kind, item) => {
 
 // ───── Recetas ─────
 export const recipeCard = (recipe) => html`<article class="receta ${recipe.cutout && 'recortada'}" data-recipe="${recipe.id}"><a href="#recetario/${recipe.id}">
-  ${photo(recipe.image, { fallbackLabel: recipe.name, attributes: '' })}<h3>${recipe.name}</h3><p>${recipe.categories.join(' · ')}</p></a>
+  ${photo(recipe.image, { fallbackLabel: recipe.name, attributes: '' })}<h3 class="cartel">${recipe.name}</h3><p>${recipe.categories.join(' · ')}</p></a>
   ${recipe.access === 'suscripcion' && html`<span class="sello">${icon(canOpen(recipe) ? 'listo' : 'candado')}Suscripción</span>`}
   <button type="button" class="redondo favorito" data-favorite="${recipe.id}" aria-pressed="${favorites().has(recipe.id)}" aria-label="Guardar ${recipe.name} en favoritos">${icon('corazon')}</button></article>`;
 export const recipeRow = ({ category, amount }) => { const list = allRecipes().filter((recipe) => category === 'Todos' || recipe.categories.includes(category)).slice(0, amount); return list.length ? html`<div class="fila-recetas">${list.map(recipeCard)}</div>` : emptyState('Todavía no hay recetas aquí', 'Elige otra categoría o agrega una receta desde el panel.'); };
@@ -70,7 +70,7 @@ export const recipeRow = ({ category, amount }) => { const list = allRecipes().f
 export const notesGrid = (context) => {
   const notes = state.site.notes.filter((note) => !note.hidden);
   if (!notes.length) return context.editing || service.isAdmin ? emptyState('Todavía no hay notas', 'Lo que publiques en «Notas» aparece aquí.', html`<a class="boton linea" href="#admin/notas">Escribir una nota</a>`) : emptyState('Pronto habrá notas', 'Aquí publicaremos lo que el laboratorio va encontrando.');
-  return html`<div class="fila-notas">${notes.map((note) => html`<a class="nota" href="#nota/${note.id}">${photo(note.image, { fallbackLabel: note.kind || 'Nota' })}${note.kind && html`<p class="cinta">${note.kind}</p>`}<h3>${note.title}</h3><p>${note.excerpt}</p></a>`)}</div>`;
+  return html`<div class="fila-notas">${notes.map((note) => html`<a class="nota" href="#nota/${note.id}">${photo(note.image, { fallbackLabel: note.kind || 'Nota' })}<h3 class="cartel">${note.title}</h3>${note.kind && html`<p class="tipo">${note.kind}</p>`}<p>${note.excerpt}</p></a>`)}</div>`;
 };
 
 // ───── Reseñas: solo estrellas ─────
@@ -95,7 +95,7 @@ export const mountReviews = (root, props, context) => {
 
 // ───── Foro ─────
 export const TOPIC_CATEGORIES = { general: 'General', tecnicas: 'Técnicas', ingredientes: 'Ingredientes', aprovechamiento: 'Aprovechamiento', presentaciones: 'Preséntate' };
-export const topicRow = (topic) => html`<a class="tema" href="#comunidad/foro/${topic.id}"><div><p class="tema-datos">${topic.pinned && html`<span class="fijo">Fijado</span>`}${topic.hidden && html`<span class="por-confirmar">Oculto</span>`}${TOPIC_CATEGORIES[topic.category]} · ${topic.author_name} · ${timeAgo(topic.last_activity ?? topic.created_at)}</p><h3>${topic.title}</h3><p>${topic.body}</p></div><span class="respuestas"><b>${topic.reply_count}</b>${topic.reply_count === 1 ? 'respuesta' : 'respuestas'}</span></a>`;
+export const topicRow = (topic) => html`<a class="tema" href="#comunidad/foro/${topic.id}"><div><p class="tema-datos">${topic.pinned && html`<span class="fijo">Fijado</span>`}${topic.hidden && html`<span class="por-confirmar">Oculto</span>`}${TOPIC_CATEGORIES[topic.category]} · ${topic.author_name} · ${timeAgo(topic.last_activity ?? topic.created_at)}</p><h3 class="cartel">${topic.title}</h3><p>${topic.body}</p></div><span class="respuestas"><b>${topic.reply_count}</b>${topic.reply_count === 1 ? 'respuesta' : 'respuestas'}</span></a>`;
 export const mountForumPreview = (root, props) => {
   loadInto($('[data-live]', root), () => service.rpc('forum_list', { p_take: props.amount ?? 4 }), (topics) => html`${topics.length ? html`<div class="temas">${topics.map(topicRow)}</div>` : emptyState('El foro está por empezar', 'Abre el primer tema: una duda, una técnica o una prueba que salió mal.')}<p class="acciones"><a class="boton dorado" href="#comunidad/foro/nuevo">Abrir un tema</a><a class="boton linea" href="#comunidad/foro">Ver todo el foro</a></p>`);
 };

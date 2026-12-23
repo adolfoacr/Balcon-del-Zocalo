@@ -23,17 +23,17 @@ const slide = (source, item, index) => {
   const canOpen = Boolean(openUrl(source, item.url)); const home = openUrl(source, source.home);
   return html`<div class="lamina ${index === 0 && 'activa'}" data-item="${item.id}" role="group" aria-roledescription="lámina" ${index > 0 && 'inert'}>
     <a class="revista-foto" ${articleLink(source, item)} tabindex="-1" aria-hidden="true">${articlePhoto(source, item)}</a>
-    <div class="revista-texto"><time datetime="${item.publishedAt}">${formatDate(item.publishedAt)}</time><h3>${item.title}</h3>${item.excerpt && html`<p>${excerpt(item.excerpt)}</p>`}</div>
+    <div class="revista-texto"><time datetime="${item.publishedAt}">${formatDate(item.publishedAt)}</time><h3 class="subtitulo">${item.title}</h3>${item.excerpt && html`<p>${excerpt(item.excerpt)}</p>`}</div>
     <div class="revista-acciones"><a class="boton dorado" ${articleLink(source, item)}>${canOpen ? 'Leer la nota' : 'Ver resumen'}${icon(canOpen ? 'externo' : 'flecha')}</a>${home && html`<a class="boton linea" ${linkAttributes(home)}>Visita ${source.name}</a>`}</div></div>`;
 };
-const magazine = (source) => html`<article class="revista" data-revista="${source.name}" aria-label="${source.name}" aria-roledescription="carrusel"><p class="cinta">${source.name}</p>
+const magazine = (source) => html`<article class="revista" data-revista="${source.name}" aria-label="${source.name}" aria-roledescription="carrusel"><h3 class="cartel">${source.name}</h3>
   <div class="laminas">${source.items.map((item, index) => slide(source, item, index))}</div>
   <div class="revista-pie">${source.items.length > 1 && carouselControls('nota')}<span>${isHealthy(source) ? `Actualizado ${timeAgo(source.lastOkAt)}` : 'Su sitio está caído. Abrimos copias guardadas.'}</span></div></article>`;
-const latestNote = ({ source, item }) => html`<a class="nota" data-revista="${source.name}" ${articleLink(source, item)}>${articlePhoto(source, item)}<p class="cinta">${source.name}</p><h3>${item.title}</h3></a>`;
+const latestNote = ({ source, item }) => html`<a class="nota" data-revista="${source.name}" ${articleLink(source, item)}>${articlePhoto(source, item)}<h3 class="cartel">${source.name}</h3><p class="subtitulo">${item.title}</p></a>`;
 
 const openSummary = (source, item) => {
   const search = `https://www.google.com/search?q=${encodeURIComponent(`${item.title} ${source.name}`)}`; const blog = savedCopy(source, source.home);
-  openDialog(html`<p class="cinta">${source.name}</p><h2>${item.title}</h2>${item.excerpt && html`<p>${excerpt(item.excerpt)}</p>`}
+  openDialog(html`<h2>${source.name}</h2><p class="subtitulo">${item.title}</p>${item.excerpt && html`<p>${excerpt(item.excerpt)}</p>`}
   <p class="suave">El sitio de ${source.name} no respondió cuando lo revisamos; por eso no te mandamos directo. Puede que ya haya vuelto.</p>
   <div class="acciones"><a class="boton dorado" href="${search}" target="_blank" rel="noopener">Buscar la nota${icon('externo')}</a><a class="boton linea" href="${blog ?? source.home}" target="_blank" rel="noopener">${blog ? 'Ver el blog guardado' : `Intentar abrir ${source.name}`}</a></div>`);
 };

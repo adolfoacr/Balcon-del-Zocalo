@@ -11,12 +11,12 @@ import { loadEditorStyles } from './content.js';
 
 const FRAME = { ratio: 1.6, phoneRatio: 366 / 530 }; // la forma del carrusel en computadora y en teléfono
 const slidesField = SECTIONS.banner.fields.find((field) => field.key === 'slides');
-const PHOTOS = { ...slidesField, label: 'Fotos', itemName: 'foto', listOnly: true, title: (slide) => slide.title || 'Foto sin título', fields: slidesField.fields.filter((field) => field.key !== 'eyebrow') };
+const PHOTOS = { ...slidesField, label: 'Fotos', itemName: 'foto', listOnly: true, title: (slide) => slide.title || 'Foto sin título', fields: slidesField.fields.filter((field) => field.key !== 'subtitle') };
 
 const findNews = (site) => site.pages.inicio.find((section) => section.id === NEWS_ID);
 // Si alguien quitó el carrusel desde el editor, vuelve a su lugar al publicar.
 const ensureNews = (site) => { if (!findNews(site)) site.pages.inicio.unshift(findNews(defaultSite())); return findNews(site); };
-const newSlide = (src) => ({ id: uid('d'), eyebrow: '', title: '', text: '', linkLabel: '', link: '', image: { src, alt: '', x: 50, y: 50, zoom: 1, fit: 'cover' } });
+const newSlide = (src) => ({ id: uid('d'), title: '', subtitle: '', text: '', linkLabel: '', link: '', image: { src, alt: '', x: 50, y: 50, zoom: 1, fit: 'cover' } });
 
 // Lo que no se ha publicado sigue aquí si la persona sale a otra pantalla y regresa.
 let unpublished = null;

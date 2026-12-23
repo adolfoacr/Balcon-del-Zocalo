@@ -47,15 +47,15 @@ export const listenFavorites = () => document.addEventListener('click', async (e
 });
 
 const wall = () => html`<div class="muro">${icon('candado')}<h2>Receta para suscriptores</h2><p>Con la suscripción ves los ingredientes, la preparación y los cuidados de todas las recetas.</p>${config.features.plans && html`<a class="boton dorado" href="#planes">Ver planes</a>`}${!service.user && html`<a class="boton linea" href="#cuenta">Ya tengo cuenta</a>`}</div>`;
-const preparation = (recipe) => html`<div class="receta-cuerpo"><section><h2>Ingredientes</h2><ul class="ingredientes">${recipe.ingredients.map((item) => html`<li><label><input type="checkbox"><span>${item}</span></label></li>`)}</ul></section>
-  <section><h2>Preparación</h2><ol class="pasos">${recipe.steps.map((step) => html`<li><div>${step.title && html`<b>${step.title}</b>`}<p>${lines(step.text)}</p></div></li>`)}</ol>${recipe.safety && html`<aside class="cuidado">${icon('alerta')}<div><b>Qué cuidar</b><p>${recipe.safety}</p></div></aside>`}</section></div>`;
+const preparation = (recipe) => html`<div class="receta-cuerpo"><section><h2 class="subtitulo">Ingredientes</h2><ul class="ingredientes">${recipe.ingredients.map((item) => html`<li><label><input type="checkbox"><span>${item}</span></label></li>`)}</ul></section>
+  <section><h2 class="subtitulo">Preparación</h2><ol class="pasos">${recipe.steps.map((step) => html`<li><div>${step.title && html`<b>${step.title}</b>`}<p>${lines(step.text)}</p></div></li>`)}</ol>${recipe.safety && html`<aside class="cuidado">${icon('alerta')}<div><b>Qué cuidar</b><p>${recipe.safety}</p></div></aside>`}</section></div>`;
 
 export const recipePage = {
   title: (params) => findRecipe(params[0])?.name ?? 'Receta',
   render: ([id]) => {
     const recipe = findRecipe(id);
     if (!recipe) return html`<div class="ancho pagina">${emptyState('No encontramos esta receta', 'Puede que haya cambiado de nombre.', html`<a class="boton dorado" href="#recetario">Volver al recetario</a>`)}</div>`;
-    return html`<article class="ficha ancho"><a class="volver" href="#recetario">${icon('atras')}Recetario</a><header class="ficha-cabeza ${recipe.cutout && 'recortada'}">${photo(recipe.image, { eager: true, fallbackLabel: recipe.name })}<div><p class="cinta">${recipe.categories.join(' · ')}</p><h1>${recipe.name}</h1><p class="bajada">${recipe.description}</p>${recipe.time && html`<p class="tiempo">${icon('reloj')}${recipe.time}</p>`}
+    return html`<article class="ficha ancho"><a class="volver" href="#recetario">${icon('atras')}Recetario</a><header class="ficha-cabeza ${recipe.cutout && 'recortada'}">${photo(recipe.image, { eager: true, fallbackLabel: recipe.name })}<div><h1>${recipe.name}</h1><p class="tipo">${recipe.categories.join(' · ')}</p><p class="bajada">${recipe.description}</p>${recipe.time && html`<p class="tiempo">${icon('reloj')}${recipe.time}</p>`}
       <div class="acciones"><button type="button" class="boton linea" data-favorite="${recipe.id}" aria-pressed="${favorites().has(recipe.id)}">${icon('corazon')}Guardar</button><button type="button" class="boton linea" data-share>${icon('enviar')}Compartir</button></div>${recipe.bookPage && html`<p class="suave">Página ${recipe.bookPage} del libro.</p>`}</div></header><div data-body></div></article>`;
   },
   mount: (root, [id]) => {
@@ -72,6 +72,6 @@ export const notePage = {
   render: ([id]) => {
     const note = state.site.notes.find((item) => item.id === id && (!item.hidden || service.isAdmin));
     if (!note) return html`<div class="ancho pagina">${emptyState('Esta nota ya no está', 'Mira lo más reciente en «En el medio».', html`<a class="boton dorado" href="#medio">Ir a «En el medio»</a>`)}</div>`;
-    return html`<article class="ancho articulo"><a class="volver" href="#medio">${icon('atras')}En el medio</a>${note.kind && html`<p class="cinta">${note.kind}</p>`}<h1>${note.title}</h1>${note.date && html`<p class="suave">${formatDate(note.date)}</p>`}${note.image?.src && photo(note.image, { eager: true })}<div class="prosa">${paragraphs(note.body || note.excerpt)}</div>${note.link && html`<a class="boton linea" ${linkAttributes(note.link)}>Ver la fuente${icon('externo')}</a>`}</article>`;
+    return html`<article class="ancho articulo"><a class="volver" href="#medio">${icon('atras')}En el medio</a><h1>${note.title}</h1>${note.kind && html`<p class="tipo">${note.kind}</p>`}${note.date && html`<p class="suave">${formatDate(note.date)}</p>`}${note.image?.src && photo(note.image, { eager: true })}<div class="prosa">${paragraphs(note.body || note.excerpt)}</div>${note.link && html`<a class="boton linea" ${linkAttributes(note.link)}>Ver la fuente${icon('externo')}</a>`}</article>`;
   },
 };

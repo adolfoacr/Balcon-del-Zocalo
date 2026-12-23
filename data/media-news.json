@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-22T23:51:00Z",
+ "updatedAt": "2026-12-23T03:59:42Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,16 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T19:15:41Z",
+   "lastOkAt": "2026-12-23T03:59:42Z",
    "items": [
+    {
+     "id": "external-e1d77ce7f630bd0e",
+     "title": "Sergi Arola, embajador de los Mares del Sur en Austral",
+     "url": "https://www.7canibales.com/restaurantes/austral-sergi-arola/",
+     "excerpt": "Queda muy bonito, al hablar del recién inaugurado restaurante Austral, decir que supone “El regreso de Sergi Arola a Madrid”, tal y como ha sido definido por casi todos a la vez y en todas partes, cual si del bíblico hijo pródigo que retorna al hogar en pro…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/1.-Sergi-Arola-en-el-comedor-entre-motivos-etnicos-chilenos..webp",
+     "publishedAt": "2026-12-22T23:01:51Z"
+    },
     {
      "id": "external-4c1b670005e232de",
      "title": "Los grandes líderes de la cocina mundial son convocados en el planeta MF25A para combatir las amenazas de la gastronomía",
@@ -111,14 +119,6 @@
      "excerpt": "Cuando el joven francés Louis-Antoine Luyt preguntó cuál era el destino de las uvas de aquellos viejos viñedos que veía en el camino, irguiéndose como guerreros imponentes, se sintió aturdido por la respuesta: «No te interesarán, dan vinos corrientes». La…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Vinedos-de-Pais-centenario-en-Reserva-de-Calibroo-secano-del-Maule..webp",
      "publishedAt": "2026-12-20T23:01:03Z"
-    },
-    {
-     "id": "external-353d097b1f3bac81",
-     "title": "Corea, Japón, Tenerife",
-     "url": "https://www.7canibales.com/opinion/corea-japon-tenerife/",
-     "excerpt": "Akira Back es un personaje con una curiosa historia detrás. Nacido en Seúl en 1974 como Sung Ook Back, su familia se trasladó a Estados Unidos cuando aún era un niño. Concretamente a Aspen, en Colorado, una de las estaciones de esquí más famosas del mundo.…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Akira-Back-Tenerife..webp",
-     "publishedAt": "2026-12-20T23:01:02Z"
     }
    ]
   },
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-22T23:51:00Z",
+   "lastOkAt": "2026-12-23T03:59:42Z",
    "items": [
+    {
+     "id": "external-164c5d8661fe04cb",
+     "title": "Porque brindar con agua es de mala suerte… acá te dejo 7 vinos para tu brindis de fiestas decembrinas",
+     "url": "https://grupoanimal.mx/gastronomia/tips/vinos-para-brindar-fiestas-decembrinas",
+     "excerpt": "Hay ocasiones en la vida que ameritan un buen brindis y las fiestas de fin de año es una de ellas. La temporada navideña te invita a compartir, a detener el ritmo y a reconectar con lo esencial, que e",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/brindis-navidad-ano-nuevo.webp",
+     "publishedAt": "2026-12-22T18:00:57Z"
+    },
     {
      "id": "external-19c6f89d8166a3a8",
      "title": "Cocineras y Cocineros Tradicionales tendrán una Red Nacional para preservar su gastronomía",
@@ -168,14 +176,6 @@
      "excerpt": "El Día de Reyes, que se le conoce en México a la fecha en que los Reyes Magos traen regalos a los niños a los hogares, da por finalizado el clásico Maratón Guadalupe-Reyes, que inicia el 12 de diciemb",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/partir-rosca-reyes-dia.webp",
      "publishedAt": "2026-12-21T17:00:46Z"
-    },
-    {
-     "id": "external-7c65a9a48f99ba6d",
-     "title": "Dónde salir a cenar en Nochebuena y Navidad en CDMX: opciones ricas para todos los bolsillos",
-     "url": "https://grupoanimal.mx/gastronomia/donde-comer/salir-cenar-nochebuena-navidad-cdmx-opciones-menu-precios",
-     "excerpt": "Si este 24 de diciembre buscas un plan distinto y olvidarte de la cocina, te presentamos opciones de restaurantes en CDMX para cenar en Navidad y Nochebuena, clasificados según tu presupuesto. Así que",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/donde-cenar-cdmx-navidad.webp",
-     "publishedAt": "2026-12-21T12:00:55Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T23:51:00Z",
+   "lastOkAt": "2026-12-23T03:59:42Z",
    "items": [
     {
      "id": "external-427e186930413982",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-22T23:51:00Z",
+   "lastOkAt": "2026-12-23T03:59:42Z",
    "items": [
     {
      "id": "external-0baa1df42c7bba92",
@@ -297,8 +297,8 @@
    "id": "vatel",
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
-   "status": "sin_respuesta",
-   "lastOkAt": "2026-12-22T19:15:41Z",
+   "status": "ok",
+   "lastOkAt": "2026-12-23T03:59:42Z",
    "items": [
     {
      "id": "external-b1ca005a6975ad70",

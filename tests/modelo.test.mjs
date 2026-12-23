@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readSite, writeDocument, siteProblems } from '../app/model/site.js';
 import { forbiddenWord } from '../app/services/filter.js';
+import { accessEnd, withMargin } from '../app/model/access.js';
 
 const LEGACY = {
   cmsVersion: 1, home: {}, appearance: { color: 'x' }, brand: {}, recipePage: {}, bookPage: {}, shortcuts: [],
@@ -62,4 +63,12 @@ test('el filtro detiene groserías disfrazadas y deja pasar la cocina', () => {
 test('el libro publicado se lee desde la propia app, también dentro del iPhone', () => {
   assert.equal(readSite({ ...LEGACY, bookPage: { pdfURL: 'https://adolfoacr.github.io/Balcon-del-Zocalo/assets/books/libro.pdf' } }).book.pdf, 'assets/books/libro.pdf');
   const site = readSite(null); site.book.pdf = 'https://otro.example/libro.pdf'; assert.equal(readSite(writeDocument(LEGACY, site)).book.pdf, 'https://otro.example/libro.pdf');
+});
+test('la fecha de un acceso pagado es la del cobro, sin el día de margen', () => {
+  const now = Date.parse('2026-12-23T17:05:00Z'); const paidUntil = '2027-01-23T17:04:28.000Z'; const stored = withMargin(paidUntil);
+  assert.equal(stored, '2027-01-24T17:04:28.000Z');
+  for (const source of ['stripe', 'apple']) assert.equal(accessEnd({ source, expires_at: stored }, now), paidUntil, source);
+  for (const source of ['regalo', 'admin']) assert.equal(accessEnd({ source, expires_at: stored }, now), stored, `${source} no lleva margen`);
+  assert.equal(accessEnd({ source: 'stripe', expires_at: null }, now), null, 'lo comprado para siempre no tiene fecha');
+  assert.equal(accessEnd({ source: 'apple', expires_at: '2026-12-23T17:35:00Z' }, now), new Date(now).toISOString(), 'nunca se muestra una fecha pasada');
 });

@@ -312,6 +312,16 @@ test('los textos legales y los planes dicen cómo se cobra en la web', async () 
   await go(page, '#planes'); await page.locator('.plan', { hasText: 'Se cobra hoy y cada año en esta fecha' }).waitFor(); await page.getByText('cinco días antes de cada renovación').waitFor();
   await go(page, '#terminos'); await page.getByText('cinco días hábiles para arrepentirte').waitFor(); await close(page);
 });
+test('Mi cuenta dice el día en que se cobra la renovación, y el regalo conserva su fecha', async () => {
+  const page = await open('cuenta');
+  const dates = await page.evaluate(async () => {
+    const { service } = await import('/app/store.js'); const { formatDate } = await import('/app/lib/dom.js'); service.data.products[1].price_cents = 12000; await service.pay('checkout', 'suscripcion-mensual');
+    const month = new Date(); month.setMonth(month.getMonth() + 1); const gift = new Date(); gift.setMonth(gift.getMonth() + 3);
+    const member = service.user.id; service.become('admin'); await service.rpc('admin_grant_access', { p_user: member, p_months: 3 }); service.become('cuenta'); return { month: formatDate(month), gift: formatDate(gift) };
+  });
+  await page.reload(); await ready(page); await go(page, '#cuenta'); await page.getByText(`Pago en línea · Se renueva el ${dates.month}`).waitFor(); await page.getByText(`Cortesía del equipo · Hasta el ${dates.gift}`).waitFor();
+  await become(page, 'admin'); await go(page, '#admin/personas'); await page.getByText(`(pago) hasta ${dates.month}`).waitFor(); await page.getByText(`(cortesía) hasta ${dates.gift}`).waitFor(); await close(page);
+});
 
 // ───── iPhone: compra de Apple simulada ─────
 const openIPhone = async (person, hash) => {

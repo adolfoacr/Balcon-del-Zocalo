@@ -155,6 +155,12 @@ export class DemoService {
     admin_unsuspend: ({ p_user: user }) => { this.data.banned = this.data.banned.filter((item) => item !== user); },
     admin_set_word: ({ p_word: word, p_on: on }) => { this.data.words = this.data.words.filter((item) => item !== word); if (on) this.data.words.push(word); },
     admin_members: () => ({ total: 3, subscribed: this.data.entitlements.filter((item) => item.product_id === 'suscripcion').length, items: Object.values(PEOPLE).filter(Boolean).map((person) => ({ ...person, created_at: ago(20), access: this.data.entitlements.filter((item) => item.user_id === person.id) })) }),
+    admin_subscriptions: () => {
+      const paid = (item) => ['stripe', 'apple'].includes(item.source); const now = new Date().toISOString();
+      const active = this.data.entitlements.filter((item) => item.product_id === 'suscripcion' && (!item.expires_at || item.expires_at > now)).sort((a, b) => paid(b) - paid(a) || Boolean(b.renews) - Boolean(a.renews) || (b.expires_at ?? '9').localeCompare(a.expires_at ?? '9'));
+      const people = [...new Map(active.reverse().map((item) => [item.user_id, item])).values()]; const count = (source) => people.filter((item) => item.source === source).length;
+      return { total: people.length, stripe: count('stripe'), apple: count('apple'), regalo: count('regalo'), admin: count('admin'), ending: people.filter((item) => paid(item) && !item.renews).length, items: people.map((item) => ({ name: this.#name(item.user_id), email: Object.values(PEOPLE).find((person) => person?.id === item.user_id)?.email ?? '', source: item.source, expires_at: item.expires_at, renews: Boolean(item.renews) })) };
+    },
     admin_grant_access: ({ p_user: user, p_months: months }) => { this.data.entitlements.push({ id: id(), user_id: user, product_id: 'suscripcion', source: 'admin', expires_at: addMonths(months) }); },
     admin_revoke_access: ({ p_entitlement: entitlement }) => { this.data.entitlements = this.data.entitlements.filter((item) => item.id !== entitlement); },
     admin_inbox: () => ({ messages: this.data.messages, newsletter: this.data.newsletter }),

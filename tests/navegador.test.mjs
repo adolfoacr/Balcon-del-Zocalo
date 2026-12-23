@@ -60,7 +60,7 @@ test('el encabezado cabe completo y todo usa las letras de la casa', async () =>
 });
 for (const viewport of [PHONE, DESK]) test(`el panel no se desborda a ${viewport.width} px`, async () => {
   const page = await open('admin', '#admin', viewport);
-  for (const task of ['', '/nuevo', '/recetas', '/recetas/nueva', '/recetas/libro-kombucha', '/notas', '/notas/nueva', '/libro', '/revistas', '/ofertas', '/productos', '/trabajos', '/moderacion', '/personas', '/mensajes', '/equipo', '/historial']) { await go(page, `#admin${task}`); await page.waitForSelector('.panel h1'); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${task} se pasa ${extra} px`); }
+  for (const task of ['', '/nuevo', '/recetas', '/recetas/nueva', '/recetas/libro-kombucha', '/notas', '/notas/nueva', '/libro', '/revistas', '/suscripciones', '/ofertas', '/productos', '/trabajos', '/moderacion', '/personas', '/mensajes', '/equipo', '/historial']) { await go(page, `#admin${task}`); await page.waitForSelector('.panel h1'); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${task} se pasa ${extra} px`); }
   await close(page);
 });
 
@@ -138,6 +138,17 @@ test('un QR de regalo se crea, se canjea una sola vez y nadie más puede usarlo'
   await become(page, 'cuenta'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.getByText('Tienes suscripción gratis hasta').waitFor();
   await become(page, 'otra'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.locator('[data-result] .error').waitFor(); assert.equal(await page.evaluate(async () => (await import('/app/store.js')).state.account.subscribed), false);
   await become(page, 'admin'); await go(page, '#admin/ofertas'); await page.getByText('1 de 1 usados').waitFor(); await page.click('[data-codes]'); await page.locator('dialog').getByText('Usado', { exact: true }).waitFor(); await close(page);
+});
+test('el panel cuenta las suscripciones y separa las pagadas de las regaladas con QR', async () => {
+  const page = await open('admin', '#admin'); await page.getByText('0 suscripciones activas').waitFor(); await go(page, '#admin/suscripciones'); await page.getByText('Todavía no hay suscripciones').waitFor();
+  const add = (list) => page.evaluate(async (items) => { const { data } = (await import('/app/store.js')).service; const end = new Date(Date.now() + 9e9).toISOString(); data.entitlements.push(...items.map(([user, source, renews, expires = end], index) => ({ id: `s-${source}-${index}`, user_id: user, product_id: 'suscripcion', source, renews, expires_at: expires }))); }, list);
+  await add([['u-ana', 'regalo', false], ['u-ana', 'stripe', true], ['u-beto', 'regalo', false], ['u-admin', 'stripe', true, '2020-01-01T00:00:00Z']]);
+  const [charge, end] = await page.evaluate(async () => { const { formatDate } = await import('/app/lib/dom.js'); return [Date.now() + 9e9 - 864e5, Date.now() + 9e9].map(formatDate); });
+  await go(page, '#admin'); await page.getByText('2 suscripciones activas').waitFor(); await page.getByText('1 pagada y 1 regalada.').click(); await page.waitForSelector('.conteo');
+  assert.deepEqual(await page.locator('.conteo strong').allInnerTexts(), ['2', '1', '1']); assert.equal(await page.locator('.filas li').count(), 2); await page.locator('.filas li', { hasText: 'Ana' }).getByText('Pagada en la web').waitFor();
+  await page.getByText(`Se renueva el ${charge}`).waitFor(); await page.getByText(`Termina el ${end}`).waitFor(); // lo pagado lleva un día de margen en la base; lo regalado no
+  await become(page, 'cuenta'); await go(page, '#admin/suscripciones'); await page.getByText('Esta sección es para administradores').waitFor();
+  assert.equal(await page.evaluate(async () => (await import('/app/store.js')).service.rpc('admin_subscriptions').then(() => 'abierto', () => 'cerrado')), 'cerrado'); await close(page);
 });
 for (const benefit of ['porcentaje', 'monto', 'articulo']) test(`una oferta de ${benefit} se crea y se canjea`, async () => {
   const page = await open('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.locator(`dialog [value=${benefit}]`).check(); await page.fill('dialog [name=name]', `Oferta ${benefit}`); await page.fill('dialog [name=quantity]', '3'); await page.click('dialog .boton.dorado'); await page.waitForSelector('.hoja-qr svg'); const codes = await page.$$eval('.hoja-qr [data-code]', (nodes) => nodes.map((node) => node.dataset.code)); assert.equal(new Set(codes).size, 3);

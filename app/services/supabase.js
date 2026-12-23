@@ -41,13 +41,24 @@ export class SupabaseService {
 
   #save(data) {
     if (!data?.access_token || !data?.refresh_token) return;
-    this.session = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at || Date.now() / 1000 + (data.expires_in || 3600) };
-    try { localStorage.setItem(this.storageKey, JSON.stringify(this.session)); } catch { /* navegación privada */ }
+    this.session = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at || Date.now() / 1000 + (data.expires_in || 3600), owner: data.user?.id ?? this.session?.owner };
+    this.#remember();
   }
+  #remember() { try { localStorage.setItem(this.storageKey, JSON.stringify(this.session)); } catch { /* navegación privada */ } }
   #clear() { this.session = null; this.user = null; this.role = null; try { localStorage.removeItem(this.storageKey); } catch { /* sin almacenamiento */ } }
+  // Cada renovación gasta la llave anterior. Con la app abierta en dos pestañas, la segunda usa la que ya renovó la primera en vez de cerrar la sesión de ambas.
+  #adopt() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.storageKey)); const isNewer = saved?.expires_at > this.session.expires_at && saved.expires_at > Date.now() / 1000 + 30;
+      if (isNewer && saved.owner && saved.owner === this.session.owner) { this.session = saved; return true; }
+    } catch { /* sin almacenamiento */ }
+    return false;
+  }
   #refresh() {
+    if (this.#adopt()) return Promise.resolve();
     this.#refreshing ??= (async () => {
       try { this.#save(await this.request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', json: { refresh_token: this.session.refresh_token }, authorized: false })); } catch (error) {
+        if (this.#adopt()) return;
         if (error.code !== 'sin_conexion') this.#clear();
         throw error;
       } finally { this.#refreshing = null; }
@@ -60,6 +71,7 @@ export class SupabaseService {
     try {
       const user = await this.request('/auth/v1/user');
       this.user = { id: user.id, email: user.email, confirmed: Boolean(user.email_confirmed_at || user.confirmed_at), name: user.user_metadata?.full_name || '' };
+      if (this.session.owner !== user.id) { this.session.owner = user.id; this.#remember(); }
       const roles = await this.request(`/rest/v1/cms_admins?user_id=eq.${encodeURIComponent(user.id)}&select=user_id,owner,chef`);
       this.role = roles?.find((row) => row.user_id === user.id) ?? null;
     } catch (error) { if (error.status === 401) this.#clear(); throw error; }
@@ -69,7 +81,7 @@ export class SupabaseService {
   async restore() {
     if (!this.configured) return;
     try { const saved = JSON.parse(localStorage.getItem(this.storageKey) || 'null'); if (saved?.refresh_token) this.session = saved; } catch { /* sesión ilegible */ }
-    const url = new URL(location.href); const query = url.searchParams; const hash = new URLSearchParams(location.hash.slice(1));
+    const url = new URL(location.href); const query = url.searchParams; const hash = new URLSearchParams(location.hash.split('#').at(-1)); // el enlace del correo puede llegar como «#cuenta#access_token=…»
     const read = (key) => hash.get(key) || query.get(key);
     const recovery = read('type') === 'recovery' || query.get('auth') === 'recovery';
     if (!['access_token', 'error', 'error_code', 'token_hash'].some(read) && query.get('auth') !== 'recovery') { await this.#identify(); return; }
@@ -89,7 +101,7 @@ export class SupabaseService {
   }
   async login(email, password) { this.#clear(); this.#save(await this.request('/auth/v1/token?grant_type=password', { method: 'POST', json: { email: email.trim().toLowerCase(), password }, authorized: false })); await this.#identify(); }
   async register(name, email, password) {
-    const data = await this.request(`/auth/v1/signup?redirect_to=${encodeURIComponent(`${appURL()}#cuenta`)}`, { method: 'POST', json: { email: email.trim().toLowerCase(), password, data: { full_name: name.trim() } }, authorized: false });
+    const data = await this.request(`/auth/v1/signup?redirect_to=${encodeURIComponent(appURL())}`, { method: 'POST', json: { email: email.trim().toLowerCase(), password, data: { full_name: name.trim() } }, authorized: false });
     if (!data?.access_token) return false;
     this.#save(data); await this.#identify(); return true;
   }

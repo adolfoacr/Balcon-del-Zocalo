@@ -60,13 +60,15 @@ const benefitText = (gift) => ({
   suscripcion: `Tienes suscripción gratis hasta el ${formatDate(gift.expires_at)}.`, porcentaje: `Tienes ${gift.amount} % de descuento. Se aplica automáticamente al pagar.`,
   monto: `Tienes ${money(gift.amount)} de descuento. Se aplica automáticamente al pagar.`, articulo: 'El artículo ya está en tu cuenta.',
 }[gift.benefit]);
+const typedCode = (code = '') => { try { return decodeURIComponent(code); } catch { return code; } };
 export const redeemPage = {
   title: () => 'Canjear regalo',
   render: ([code]) => html`<div class="ancho pagina angosta"><header class="titulo"><h1>Canjear un regalo</h1><div class="bajada"><p>Escanea tu QR o escribe el código. Cada código funciona una sola vez y queda ligado a tu cuenta.</p></div></header>
-    <form class="formulario tarjeta-suelta"><label>Código<input name="code" value="${decodeURIComponent(code ?? '')}" required minlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" class="codigo"></label><div class="acciones"><button class="boton dorado">Canjear</button><button type="button" class="boton linea" data-scan>${icon('qr')}Escanear QR</button></div><div data-result aria-live="polite"></div></form></div>`,
+    <form class="formulario tarjeta-suelta"><label>Código<input name="code" value="${typedCode(code)}" required minlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" class="codigo"></label><div class="acciones"><button class="boton dorado">Canjear</button><button type="button" class="boton linea" data-scan>${icon('qr')}Escanear QR</button></div><div data-result aria-live="polite"></div></form></div>`,
   mount: (root) => {
     const form = $('form', root); const result = $('[data-result]', root);
     form.addEventListener('submit', (event) => { event.preventDefault(); withBusy($('.boton', form), async () => {
+      history.replaceState(null, '', `#canjear/${encodeURIComponent(formValues(form).code.trim())}`); // al volver de crear la cuenta, el código sigue aquí
       if (!await requireAccount('El regalo se guarda en tu cuenta. Crea una o entra y volverás a este código.')) return;
       const gift = await service.rpc('redeem_offer', { p_code: formValues(form).code });
       if (!gift.ok) { render(result, html`<p class="error">${REDEEM_REASONS[gift.reason] ?? 'No pudimos canjear este código.'}</p>`); return; }

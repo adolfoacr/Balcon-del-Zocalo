@@ -1,5 +1,5 @@
 // Arranque, navegación y estructura común de la app.
-import { html, $, $$, render, toast } from './lib/dom.js';
+import { html, $, $$, render, toast, isTyping } from './lib/dom.js';
 import { icon } from './lib/icons.js';
 import { config } from './config.js';
 import { service, state, loadContent, loadAccount } from './store.js';
@@ -17,6 +17,8 @@ import { PEOPLE } from './services/demo.js';
 import { drawPhoneBar, markCurrent } from './phone-bar.js';
 import { keepUpdated } from './updates.js';
 
+// Lo que se ve en estas páginas no depende de quién entró.
+const SAME_FOR_ALL = ['medio', 'visitanos', 'conocer', 'nota', 'canjear', 'normas', 'privacidad', 'terminos'];
 const LEGACY_ROUTES = { noticias: 'inicio', novedades: 'medio', comparte: 'comunidad', 'section-fbc97490-7ba': 'visitanos', recuperar: 'cuenta/recuperar', 'nueva-clave': 'cuenta/nueva-clave' };
 const modules = { recetario: mountRecipeBook, libro: mountBook, comunidad: mountCommunity };
 const adminPage = { title: () => 'Panel', render: () => html`<div class="ancho pagina" data-admin></div>`, mount: async (root, params) => (await import('./admin/panel.js')).mountPanel($('[data-admin]', root), params) };
@@ -32,7 +34,7 @@ const stopPage = () => { cleanups.forEach((cleanup) => cleanup?.()); cleanups = 
 // Páginas hechas de secciones: las mismas que se ven son las que se editan.
 export const drawSections = (pageId, sections, params = []) => {
   const context = { editing: state.editing, params, modules, page: pageId };
-  render(main, html`<div class="pagina-secciones" data-page="${pageId}">${sections.map((section) => renderSection(section, context))}</div>`);
+  render(main, html`${pageId === 'inicio' && html`<h1 class="oculto-visual">${config.appName}</h1>`}<div class="pagina-secciones" data-page="${pageId}">${sections.map((section) => renderSection(section, context))}</div>`);
   for (const section of sections) { const root = document.getElementById(section.id); if (root) cleanups.push(mountSection(root, section, context)); }
 };
 export const redrawSection = (section, pageId, params = []) => {
@@ -50,7 +52,7 @@ export const drawPage = ({ keepScroll = false } = {}) => {
   let title = '';
   if (requested === 'recetario' && params[0] && params[0] !== 'categoria') { title = recipePage.title(params); drawView(recipePage, params); } else if (requested === 'libro' && params[0] === 'leer') { title = readerPage.title(); drawView(readerPage, params); } else if (PAGES[requested]) { title = PAGES[requested].title(params); drawView(PAGES[requested], params); } else {
     const sections = pageSections(state.site, requested);
-    if (sections) { title = SYSTEM_PAGES[requested] ?? state.site.customPages.find((item) => item.id === requested)?.title; drawSections(requested, sections, params); } else render(main, html`<div class="ancho pagina">${emptyState('Esta página no existe', 'Puede que el enlace sea antiguo.', html`<a class="boton dorado" href="#inicio">Ir al inicio</a>`)}</div>`);
+    if (sections) { title = SYSTEM_PAGES[requested] ?? state.site.customPages.find((item) => item.id === requested)?.title; drawSections(requested, sections, params); } else { title = 'Página no encontrada'; render(main, html`<div class="ancho pagina">${emptyState('Esta página no existe', 'Puede que el enlace sea antiguo.', html`<a class="boton dorado" href="#inicio">Ir al inicio</a>`)}</div>`); }
   }
   document.title = requested === 'inicio' ? `${config.appName} · Investigación y desarrollo` : `${title} · ${config.appName}`;
   document.body.dataset.ruta = requested; document.body.classList.toggle('leyendo', requested === 'libro' && params[0] === 'leer');
@@ -91,6 +93,15 @@ export const startEditor = async () => { if (state.editing || !service.isAdmin) 
 // Vista de teléfono del editor: la misma app, leyendo el borrador guardado en este equipo.
 const showDraft = async () => { const { readDraft, onDraftSaved } = await import('./editor/draft.js'); const use = async () => { const draft = await readDraft(); if (draft) { state.site = draft.site; drawFrame(); drawPage({ keepScroll: true }); } }; await use(); onDraftSaved(use); };
 
+// Cuando llegan los datos de la cuenta se dibuja de nuevo, sin borrar lo que alguien ya empezó a escribir ni recargar el libro que está leyendo.
+const showAccount = () => {
+  drawFrame(); const { page } = routeParts();
+  if (document.body.classList.contains('leyendo') || (isTyping() && !(service.user && ['cuenta', 'admin'].includes(page)))) return;
+  if (service.notice || service.issue || service.isAdmin || state.account?.subscribed || !SAME_FOR_ALL.includes(page)) drawPage({ keepScroll: true });
+};
+// Quien abrió la app sin internet vuelve a su cuenta en cuanto regresa la conexión.
+const reconnect = async () => { if (!service.session || service.user) return; await service.restore().catch(console.error); await loadAccount(); if (service.user) showAccount(); };
+
 const start = async () => {
   document.body.dataset.canal = config.channel;
   if (config.demo && !new URLSearchParams(location.search).has('borrador')) drawDemoBar();
@@ -101,9 +112,9 @@ const start = async () => {
   drawFrame(); listenFrame(); listenFavorites(); drawPage(); document.body.classList.remove('cargando');
   const previewing = new URLSearchParams(location.search).has('borrador'); if (previewing) { document.body.classList.add('vista-previa'); await showDraft(); return; }
   addEventListener('editar', startEditor);
-  addEventListener('hashchange', () => drawPage()); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
-  fresh.then((changed) => { if (changed && !state.editing) { drawFrame(); drawPage({ keepScroll: true }); } if (state.offline) toast('Sin conexión con el servicio: ves la última copia guardada.', 'error'); });
+  addEventListener('hashchange', () => { if (!state.editing) $$('dialog[open]').forEach((dialog) => dialog.close()); service.notice = ''; service.issue = ''; drawPage(); }); addEventListener('online', reconnect); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
+  fresh.then((changed) => { if (changed && !state.editing) { drawFrame(); if (!isTyping()) drawPage({ keepScroll: true }); } if (state.offline) toast('Sin conexión con el servicio: ves la última copia guardada.', 'error'); });
   await session; await loadAccount(); if (config.features.apple) startAppStore();
-  if (service.user || service.issue) { drawFrame(); if (service.notice || service.issue || service.isAdmin || state.account?.subscribed || ['cuenta', 'admin', 'comunidad', 'inicio'].includes(routeParts().page)) drawPage({ keepScroll: true }); }
+  if (service.user || service.issue) showAccount();
 };
 start(); keepUpdated();

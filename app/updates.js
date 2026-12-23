@@ -1,5 +1,5 @@
 // Mantiene la app al día: al abrirla (sw.js) y al volver a ella si se quedó abierta en segundo plano.
-import { $, $$ } from './lib/dom.js';
+import { $, isTyping } from './lib/dom.js';
 import { config } from './config.js';
 import { state } from './store.js';
 
@@ -9,7 +9,7 @@ const publishedVersion = async () => {
   return response.ok && date ? Math.floor(new Date(date).getTime() / 1000) : null;
 };
 // Recargar no debe borrar lo que alguien está escribiendo ni cerrar lo que está leyendo.
-const isBusy = () => state.editing || Boolean($('dialog[open]')) || document.body.classList.contains('leyendo') || Boolean($('[data-pendiente]')) || $$('form input:not([type=radio],[type=checkbox]), form textarea').some((field) => field.value !== field.defaultValue);
+const isBusy = () => state.editing || Boolean($('dialog[open]')) || document.body.classList.contains('leyendo') || Boolean($('[data-pendiente]')) || isTyping();
 const refreshOnReturn = async () => {
   if (document.hidden) return;
   const published = await publishedVersion().catch(() => null);

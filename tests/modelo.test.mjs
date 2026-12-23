@@ -59,3 +59,7 @@ test('el filtro detiene groserías disfrazadas y deja pasar la cocina', () => {
   for (const text of ['Huevos con chile y panocha', 'La disputa del culantro', 'Hace 5 años cocino con piña', 'cono de vainilla', 'Computadora']) assert.equal(forbiddenWord(text), null, text);
   assert.equal(forbiddenWord('una zanahoria', ['zanahoria']), 'zanahoria');
 });
+test('el libro publicado se lee desde la propia app, también dentro del iPhone', () => {
+  assert.equal(readSite({ ...LEGACY, bookPage: { pdfURL: 'https://adolfoacr.github.io/Balcon-del-Zocalo/assets/books/libro.pdf' } }).book.pdf, 'assets/books/libro.pdf');
+  const site = readSite(null); site.book.pdf = 'https://otro.example/libro.pdf'; assert.equal(readSite(writeDocument(LEGACY, site)).book.pdf, 'https://otro.example/libro.pdf');
+});

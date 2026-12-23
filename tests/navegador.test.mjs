@@ -248,6 +248,40 @@ test('Mi cuenta abre al recargar con la sesión iniciada', async () => {
   const page = await open('cuenta', '#cuenta'); await page.reload(); await ready(page); await page.getByRole('heading', { name: /^Hola, Ana/ }).waitFor(); await close(page);
 });
 
+// La app real (sin demostración) con un servicio de cuentas simulado: cada llave de renovación sirve una sola vez, como en Supabase.
+const openReal = async (hash) => {
+  const context = await browser.newContext({ viewport: PHONE, reducedMotion: 'reduce' }); const auth = { key: 'llave-1', renewals: 0 }; const user = { id: 'u-1', email: 'ana@ejemplo.com', email_confirmed_at: '2026-12-01', user_metadata: { full_name: 'Ana' } };
+  await context.route(/^https:/, (route) => {
+    const url = route.request().url(); const answer = (json, status = 200) => route.fulfill({ status, json, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization', 'access-control-allow-methods': '*' } }); if (route.request().method() === 'OPTIONS') return answer({});
+    if (url.includes('grant_type=refresh_token')) { if (route.request().postDataJSON().refresh_token !== auth.key) return answer({ error_code: 'refresh_token_already_used' }, 400); auth.renewals += 1; auth.key = `llave-${auth.renewals + 1}`; return answer({ access_token: 'acceso', refresh_token: auth.key, expires_in: 3600, user }); }
+    if (url.includes('/auth/v1/user')) return answer(user);
+    if (url.includes('/rpc/my_account')) return answer({ name: 'Ana', email: user.email, confirmed: true, subscribed: false, access: [], discounts: [], favorites: [] });
+    return url.includes('/rest/v1/') ? answer([]) : route.abort();
+  });
+  const visit = async (next) => { const page = await context.newPage(); page.setDefaultTimeout(6000); await page.goto(base.replace('?demo=1', next)); await page.waitForSelector('body:not(.cargando)'); return page; };
+  return { context, auth, visit, page: await visit(hash) };
+};
+test('Mi cuenta explica cuando el enlace del correo ya caducó, y el aviso no se borra solo', async () => {
+  const { context, page } = await openReal('#error=access_denied&error_code=otp_expired'); await page.waitForTimeout(800); await page.locator('#contenido .error').waitFor(); await go(page, '#contacto'); await go(page, '#cuenta'); assert.equal(await page.locator('#contenido .error').count(), 0); await context.close();
+});
+test('Mi cuenta sigue abierta en dos pestañas cuando la sesión se renueva', async () => {
+  const { context, auth, visit, page } = await openReal('#cuenta#access_token=acceso&refresh_token=llave-1&expires_in=3600&type=signup'); await page.getByText('Correo confirmado').waitFor(); const other = await visit('#cuenta'); await other.getByText('Hola, Ana').waitFor();
+  for (const tab of [page, other]) await tab.evaluate(async () => { const { service } = await import('/app/store.js'); service.session = { ...service.session, expires_at: Date.now() / 1000 - 5 }; localStorage.setItem(service.storageKey, JSON.stringify(service.session)); });
+  for (const tab of [page, other]) assert.equal(await tab.evaluate(async () => { const { service } = await import('/app/store.js'); await service.rpc('my_account'); return Boolean(service.session && service.user); }), true);
+  assert.equal(auth.renewals, 1); await context.close();
+});
+test('un código QR escrito sin cuenta sigue ahí al volver, y uno mal escrito no rompe la página', async () => {
+  const page = await open('visitante', '#canjear'); await page.fill('[name=code]', 'AAAAA-BBBBB-CCCCC-DDDDD'); await page.click('form .boton.dorado'); await page.getByText('Entra con tu cuenta').waitFor(); assert.match(page.url(), /#canjear\/AAAAA-BBBBB-CCCCC-DDDDD$/);
+  await page.reload(); await ready(page); assert.equal(await page.inputValue('[name=code]'), 'AAAAA-BBBBB-CCCCC-DDDDD'); await go(page, '#canjear/%'); await page.locator('[name=code]').waitFor(); await close(page);
+});
+test('volver atrás con la ventana de la reseña abierta la cierra', async () => {
+  const page = await open('visitante', '#recetario'); await go(page, '#comunidad/resenas'); await page.click('[data-rate="3"]'); await page.locator('dialog[open]').waitFor(); await page.goBack(); await page.waitForTimeout(300); assert.equal(await page.locator('dialog[open]').count(), 0); await close(page);
+});
+test('después de enviar un trabajo el formulario queda vacío aunque hubiera un borrador', async () => {
+  const page = await open('cuenta', '#comunidad/comparte'); await page.fill('[name=title]', 'Mi borrador'); await page.fill('[name=summary]', 'Sobraban cáscaras de plátano cada semana.'); await page.fill('textarea[name=body]', 'Cáscaras, agua y azúcar. Fermentar dos semanas, colar y dejar oxidar al aire un mes más.'); await go(page, '#inicio'); await go(page, '#comunidad/comparte'); assert.equal(await page.inputValue('[name=title]'), 'Mi borrador');
+  await page.click('form .boton.dorado'); await toast(page, 'Recibimos tu trabajo'); await page.waitForTimeout(300); assert.equal(await page.inputValue('[name=title]'), ''); await close(page);
+});
+
 // ───── iPhone: compra de Apple simulada ─────
 const openIPhone = async (person, hash) => {
   const page = await open(person, '#inicio', PHONE);

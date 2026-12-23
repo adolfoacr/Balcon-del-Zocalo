@@ -1,11 +1,11 @@
 // Recetario: buscador, categorías, favoritos y ficha de receta.
-import { html, $, render, debounce, formatDate, paragraphs, withBusy, toast, linkAttributes, lines } from '../lib/dom.js';
+import { html, $, render, debounce, formatDate, paragraphs, toast, linkAttributes, lines } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
 import { service, state, allRecipes, findRecipe, favorites, toggleFavorite, canOpen } from '../store.js';
 import { CATEGORIES } from '../model/site.js';
 import { config, appURL } from '../config.js';
-import { recipeCard, emptyState } from './live.js';
+import { recipeCard, emptyState, loadInto } from './live.js';
 
 const slug = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const FILTERS = ['Todos', ...CATEGORIES, 'Favoritos'];
@@ -52,7 +52,7 @@ export const recipePage = {
     const recipe = findRecipe(id); const body = $('[data-body]', root); if (!recipe) return;
     if (recipe.access !== 'suscripcion') render(body, preparation(recipe));
     else if (!canOpen(recipe)) render(body, wall());
-    else withBusy(null, async () => { const content = await service.rpc('get_premium', { p_id: recipe.id }); render(body, preparation({ ...recipe, ...content, ingredients: content?.ingredients ?? recipe.ingredients, steps: content?.steps ?? recipe.steps })); });
+    else loadInto(body, () => service.rpc('get_premium', { p_id: recipe.id }), (content) => preparation({ ...recipe, ...content, ingredients: content?.ingredients ?? recipe.ingredients, steps: content?.steps ?? recipe.steps }));
     $('[data-share]', root)?.addEventListener('click', async () => { const data = { title: recipe.name, url: appURL() + location.hash }; if (navigator.share) await navigator.share(data).catch(() => null); else { await navigator.clipboard.writeText(data.url); toast('Enlace copiado'); } });
   },
 };

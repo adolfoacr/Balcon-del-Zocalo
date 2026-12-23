@@ -183,7 +183,7 @@ const migrateLegacy = (legacy) => {
   site.notes = (legacy.news ?? []).filter((note) => note.title && note.verification !== 'demo' && note.channel !== 'medio' && !isTest(note.title)).map((note) => ({ id: note.id, title: note.title, kind: note.kind ?? '', excerpt: note.excerpt ?? '', body: note.body ?? '', image: legacyImage(note), link: legacyLink(note.sourceURL ?? ''), date: note.date ?? '', hidden: false }));
   const banner = legacy.home?.bookBanner;
   if (banner?.title && banner.title !== 'Cerveza de pan') site.pages.inicio[0].slides.unshift({ id: uid('d'), ...applyEdits(legacyCopy(banner)), eyebrow: '', image: legacyImage(banner) });
-  if (/^https:/.test(legacy.bookPage?.pdfURL ?? '')) site.book.pdf = legacy.bookPage.pdfURL;
+  if (/^https:/.test(legacy.bookPage?.pdfURL ?? '')) site.book.pdf = ownBook(legacy.bookPage.pdfURL);
   for (const [from, to] of Object.entries(LEGACY_PAGES)) site.pages[to].push(...(legacy.sectionBlocks?.[from] ?? []).filter((block) => !isTest(block.title)).flatMap((block) => fromBlock(block, legacy.elementOverrides)));
   if (isOwnPhoto(legacy.bookPage?.cover)) site.book.cover = legacyImage({ image: legacy.bookPage.cover, alt: 'Portada del libro' });
   const homePhotos = (legacy.home?.slides ?? []).filter((slide) => isOwnPhoto(slide.image));
@@ -203,13 +203,16 @@ const migrateLegacy = (legacy) => {
   return site;
 };
 
+// El libro que vive en el propio sitio se pide con su ruta corta: con la dirección completa no abre en el iPhone ni al mudar de alojamiento.
+const ownBook = (address) => String(address).match(/^https:\/\/.*\/(assets\/books\/[\w.-]+\.pdf)$/)?.[1] ?? address;
+
 // Completa lo que falte sin tocar lo que un administrador haya cambiado.
 export const readSite = (document) => {
   const stored = document?.v2;
   if (!stored) return document ? migrateLegacy(correctTexts(document)) : defaultSite();
   const base = defaultSite();
   const site = { ...base, ...structuredClone(stored), brand: { ...base.brand, ...stored.brand }, book: { ...base.book, ...stored.book } };
-  site.pages = { ...base.pages, ...site.pages };
+  site.pages = { ...base.pages, ...site.pages }; site.book.pdf = ownBook(site.book.pdf);
   for (const item of MENU) if (!site.menu.some((entry) => entry.id === item.id)) site.menu.push({ id: item.id, label: item.label, hidden: true });
   return site;
 };

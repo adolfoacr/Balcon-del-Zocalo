@@ -6,8 +6,11 @@
    "id": "libro-cerveza-de-pan",
    "name": "Cerveza de pan",
    "categories": [
-    "Aprovechamientos",
     "Bebidas",
+    "Aprovechamientos",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Aprovechamientos",
@@ -47,8 +50,8 @@
    "id": "libro-noquis-de-pan",
    "name": "Ñoquis de pan",
    "categories": [
-    "Aprovechamientos",
-    "Alimentos"
+    "Alimentos",
+    "Aprovechamientos"
    ],
    "chapter": "Aprovechamientos",
    "description": "Masa tierna hecha con pan duro rehidratado, huevo y queso o harina. Convierte sobrantes en una pasta de textura rústica y gran capacidad para absorber salsas.",
@@ -89,8 +92,12 @@
    "id": "libro-miso-joven-de-merma-de-vainilla",
    "name": "Miso joven de merma de vainilla",
    "categories": [
-    "Fermentos",
-    "Aprovechamientos"
+    "Alimentos",
+    "Aprovechamientos",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Fermentos",
    "description": "Pasta tipo miso elaborada mediante el aprovechamiento de vainas de vainilla (sin relleno), las cuales aportan notas dulces, amaderadas y especiadas.",
@@ -142,7 +149,8 @@
    "id": "libro-queso-feta-en-aceite",
    "name": "Queso feta en aceite",
    "categories": [
-    "Alimentos"
+    "Alimentos",
+    "Conservas"
    ],
    "chapter": "Conservas",
    "description": "Cubos de feta cubiertos con aceite y hierbas. El aceite protege del aire y transporta aromas, pero no hace que el queso sea seguro fuera de refrigeración.",
@@ -182,6 +190,9 @@
    "name": "Kombucha",
    "categories": [
     "Bebidas",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Bebidas",
@@ -221,8 +232,12 @@
    "id": "libro-garum-de-atun",
    "name": "Garum de atún",
    "categories": [
-    "Fermentos",
-    "Aprovechamientos"
+    "Alimentos",
+    "Aprovechamientos",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Fermentos",
    "description": "Condimento líquido de sabor umami elaborado con merma de atún rostizada y koji de arroz.",
@@ -273,7 +288,10 @@
    "id": "libro-demi-glace-de-pan",
    "name": "Demi-glace de pan",
    "categories": [
-    "Aprovechamientos",
+    "Alimentos",
+    "Aprovechamientos"
+   ],
+   "tags": [
     "Aplicaciones"
    ],
    "chapter": "Aprovechamientos",
@@ -317,6 +335,10 @@
    "name": "Tepache",
    "categories": [
     "Bebidas",
+    "Aprovechamientos",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Bebidas",
@@ -356,6 +378,10 @@
    "id": "libro-naranja-negra",
    "name": "Naranja negra",
    "categories": [
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
     "Aplicaciones"
    ],
    "chapter": "No fermentados",
@@ -393,8 +419,12 @@
    "id": "libro-miso-maduro-de-cafe",
    "name": "Miso maduro de café",
    "categories": [
-    "Fermentos",
-    "Aprovechamientos"
+    "Alimentos",
+    "Aprovechamientos",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Fermentos",
    "description": "Pasta tipo miso a base de posos de café.",
@@ -442,8 +472,11 @@
    "id": "libro-amazake",
    "name": "Amazake",
    "categories": [
-    "Fermentos",
-    "Bebidas"
+    "Bebidas",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Fermentos",
    "description": "El amazake, cuyo significado es «sake dulce», es una bebida fermentada tradicional japonesa de sabor naturalmente dulce. Existen dos versiones principales: una elaborada mediante fermentación de koji (Aspergillus oryzae) sobre arroz cocido y otra preparada a partir de las lías del sake (sake kasu). La versión de koji no contiene alcohol, ya que su dulzor proviene de la acción enzimática del hongo, que transforma el almidón del arroz en azúcares simples como glucosa y maltosa.",
@@ -485,8 +518,11 @@
    "id": "libro-kefir",
    "name": "Kéfir",
    "categories": [
-    "Fermentos",
-    "Bebidas"
+    "Bebidas",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Fermentos",
    "description": "El kéfir es un alimento fermentado originario de la región del Cáucaso, elaborado tradicionalmente mediante la fermentación de leche utilizando los llamados gránulos de kéfir, una comunidad simbiótica de bacterias ácido-lácticas, bacterias acéticas y levaduras. Durante la fermentación, estos microorganismos transforman parte de la lactosa en ácido láctico, dióxido de carbono y pequeñas cantidades de alcohol, dando como resultado una bebida ligeramente ácida, cremosa y con una suave efervescencia.",
@@ -528,8 +564,12 @@
    "id": "libro-pina-fermentada",
    "name": "Piña fermentada",
    "categories": [
-    "Fermentos",
-    "Bebidas"
+    "Bebidas",
+    "Aprovechamientos",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Fermentos",
    "description": "La piña fermentada es un fermento obtenido a partir de la fermentación natural de la piña fresca mediante la acción de levaduras y bacterias ácido-lácticas presentes de forma natural en la fruta y en su cáscara. Dependiendo del método de elaboración, puede producir una bebida ligeramente efervescente, conocida en algunos países como tepache, o utilizarse como base para otras preparaciones fermentadas. Durante el proceso, los microorganismos transforman los azúcares naturales de la fruta en ácido láctico, dióxido de carbono y pequeñas cantidades de alcohol, desarrollando un sabor dulce, ácido y refrescante.",
@@ -573,8 +613,11 @@
    "id": "libro-mole-fermentado",
    "name": "Mole fermentado",
    "categories": [
-    "Fermentos",
-    "Alimentos"
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Fermentos",
    "description": "El mole fermentado es una interpretación contemporánea del mole mexicano que incorpora procesos de fermentación controlada para intensificar el desarrollo de aromas, sabores y compuestos bioactivos. Dependiendo de la receta, pueden fermentarse ingredientes como chiles, jitomate, tomate verde, frutas, ajo, cebolla, cacao o incluso la pasta completa del mole, mediante bacterias ácido-lácticas y levaduras presentes de forma natural o mediante cultivos iniciadores.",
@@ -624,6 +667,10 @@
    "id": "libro-koji",
    "name": "Koji",
    "categories": [
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Fermentos",
@@ -670,7 +717,8 @@
    "id": "libro-limones-encurtidos",
    "name": "Limones encurtidos",
    "categories": [
-    "Alimentos"
+    "Alimentos",
+    "Conservas"
    ],
    "chapter": "Conservas",
    "description": "Limones conservados con sal y su propio jugo. La pulpa se suaviza y la cáscara concentra aromas cítricos, salinos y ligeramente amargos.",
@@ -709,8 +757,11 @@
    "id": "libro-ajo-fermentado-en-miel",
    "name": "Ajo fermentado en miel",
    "categories": [
-    "Fermentos",
-    "Alimentos"
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Conservas",
    "description": "Dientes de ajo cubiertos con miel. El agua del ajo fluidifica la miel y permite una fermentación suave que redondea el picor y crea notas dulces y ácidas.",
@@ -748,8 +799,9 @@
    "id": "libro-cueritos-de-sandia",
    "name": "Cueritos de sandía",
    "categories": [
+    "Alimentos",
     "Aprovechamientos",
-    "Alimentos"
+    "Conservas"
    ],
    "chapter": "Conservas",
    "description": "La parte blanca de la cáscara de sandía se convierte en un encurtido crujiente, agridulce y especiado: una forma directa de aprovechar una merma abundante.",
@@ -790,8 +842,11 @@
    "id": "libro-ciruelas-umeboshi",
    "name": "Ciruelas umeboshi",
    "categories": [
-    "Fermentos",
-    "Alimentos"
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Conservas",
    "description": "Interpretación con ciruela o cereza inspirada en el umeboshi japonés: fruta salada, prensada y opcionalmente secada. Produce una sazón ácida, salina y frutal.",
@@ -829,7 +884,8 @@
    "id": "libro-naranjas-cristalizadas",
    "name": "Naranjas cristalizadas",
    "categories": [
-    "Alimentos"
+    "Alimentos",
+    "Conservas"
    ],
    "chapter": "Conservas",
    "description": "Rodajas o cáscaras cocidas gradualmente en almíbar y después secadas. El azúcar sustituye parte del agua y crea una textura brillante y masticable.",
@@ -868,7 +924,8 @@
    "id": "libro-jitomate-deshidratado",
    "name": "Jitomate deshidratado",
    "categories": [
-    "Alimentos"
+    "Alimentos",
+    "Conservas"
    ],
    "chapter": "Conservas",
    "description": "El secado concentra azúcares, acidez y glutamato del jitomate. La textura final puede ser flexible para cocina inmediata o crujiente para almacenamiento seco.",
@@ -906,8 +963,11 @@
    "id": "libro-ajo-negro",
    "name": "Ajo negro",
    "categories": [
-    "Aplicaciones",
-    "Alimentos"
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
+    "Aplicaciones"
    ],
    "chapter": "No fermentados",
    "description": "Ajo entero envejecido durante semanas con calor y humedad controlados. El oscurecimiento proviene de reacciones de Maillard, no de una fermentación microbiana.",
@@ -981,6 +1041,9 @@
    "id": "libro-koji-caramelizado",
    "name": "Koji caramelizado",
    "categories": [
+    "Alimentos"
+   ],
+   "tags": [
     "Aplicaciones"
    ],
    "chapter": "No fermentados",
@@ -1019,6 +1082,10 @@
    "id": "libro-limon-negro",
    "name": "Limón negro",
    "categories": [
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
     "Aplicaciones"
    ],
    "chapter": "No fermentados",
@@ -1056,6 +1123,10 @@
    "id": "libro-lima-negra",
    "name": "Lima negra",
    "categories": [
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
     "Aplicaciones"
    ],
    "chapter": "No fermentados",
@@ -1093,8 +1164,10 @@
    "id": "libro-tostada-de-tempeh",
    "name": "Tostada de tempeh",
    "categories": [
-    "Aplicaciones",
     "Alimentos"
+   ],
+   "tags": [
+    "Aplicaciones"
    ],
    "chapter": "No fermentados",
    "description": "Láminas de tempeh cocinadas hasta quedar doradas y crujientes. Aunque el tempeh nace de una fermentación, el tostado es una transformación térmica final.",
@@ -1133,7 +1206,11 @@
    "id": "libro-sal-de-cebolla",
    "name": "Sal de cebolla",
    "categories": [
+    "Alimentos",
     "Aprovechamientos",
+    "Conservas"
+   ],
+   "tags": [
     "Aplicaciones"
    ],
    "chapter": "Aprovechamientos",
@@ -1171,7 +1248,10 @@
    "id": "libro-jarabe-de-pan",
    "name": "Jarabe de pan",
    "categories": [
-    "Aprovechamientos",
+    "Alimentos",
+    "Aprovechamientos"
+   ],
+   "tags": [
     "Aplicaciones"
    ],
    "chapter": "Aprovechamientos",
@@ -1211,8 +1291,8 @@
    "id": "libro-queso-de-puerco",
    "name": "Queso de puerco",
    "categories": [
-    "Aprovechamientos",
-    "Alimentos"
+    "Alimentos",
+    "Aprovechamientos"
    ],
    "chapter": "Aprovechamientos",
    "description": "Producto cárnico prensado, no lácteo, elaborado principalmente con partes carnosas, adiposas y cutáneas de la cabeza del cerdo, sal, especias y cocción.",
@@ -1254,7 +1334,11 @@
    "id": "libro-polvo-de-merma-de-chiles",
    "name": "Polvo de merma de chiles",
    "categories": [
+    "Alimentos",
     "Aprovechamientos",
+    "Conservas"
+   ],
+   "tags": [
     "Aplicaciones"
    ],
    "chapter": "Aprovechamientos",
@@ -1293,6 +1377,9 @@
    "name": "Amazake para beber",
    "categories": [
     "Bebidas",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Bebidas",
@@ -1331,6 +1418,9 @@
    "name": "Sodas probióticas",
    "categories": [
     "Bebidas",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Bebidas",
@@ -1370,6 +1460,9 @@
    "name": "Hidromiel",
    "categories": [
     "Bebidas",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Bebidas",
@@ -1409,6 +1502,9 @@
    "name": "Kéfir de agua",
    "categories": [
     "Bebidas",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Bebidas",
@@ -1528,6 +1624,9 @@
    "name": "Café fermentado",
    "categories": [
     "Bebidas",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Bebidas",
@@ -1566,6 +1665,9 @@
    "name": "Jamaica fermentada",
    "categories": [
     "Bebidas",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Bebidas",
@@ -1604,6 +1706,10 @@
    "id": "libro-miso-medio-de-platano-macho",
    "name": "Miso medio de plátano macho",
    "categories": [
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
     "Fermentos"
    ],
    "chapter": "Fermentos",
@@ -1647,8 +1753,11 @@
    "id": "libro-baek-kimchi-kimchi-blanco",
    "name": "Baek kimchi (kimchi blanco)",
    "categories": [
-    "Fermentos",
-    "Alimentos"
+    "Alimentos",
+    "Conservas"
+   ],
+   "tags": [
+    "Fermentos"
    ],
    "chapter": "Fermentos",
    "description": "La variedad que podríamos considerar original, previa a la introducción de los chiles rojos de América. Su sabor es suave, perfumado y fresco.",

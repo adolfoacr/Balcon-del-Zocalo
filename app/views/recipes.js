@@ -3,32 +3,42 @@ import { html, $, render, debounce, formatDate, paragraphs, toast, linkAttribute
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
 import { service, state, allRecipes, findRecipe, favorites, toggleFavorite, canOpen } from '../store.js';
-import { CATEGORIES } from '../model/site.js';
+import { CATEGORIES, FORMER_CATEGORIES, GROUPS, KINDS } from '../model/site.js';
 import { config, appURL } from '../config.js';
 import { recipeCard, emptyState, loadInto } from './live.js';
 
 const slug = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const FILTERS = ['Todos', ...CATEGORIES, 'Favoritos'];
-const memory = { filter: 'Todos', query: '' };
+// `kind` separa bebidas de alimentos dentro de Aprovechamientos y de Conservas.
+const memory = { filter: 'Todos', kind: '', query: '' };
+const named = (names, wanted) => names.find((name) => slug(name) === wanted);
+const isIn = (recipe, saved) => (memory.filter === 'Todos' || (memory.filter === 'Favoritos' ? saved.has(recipe.id) : recipe.categories.includes(memory.filter))) && (!memory.kind || recipe.categories.includes(memory.kind));
+// Lo elegido queda en la dirección: al volver de una receta, o al compartirla, se abre igual.
+const keepAddress = () => { if (!state.editing) history.replaceState(history.state, '', `#${['recetario', ...(memory.filter === 'Todos' ? [] : ['categoria', memory.filter, memory.kind])].filter(Boolean).map(slug).join('/')}`); };
+const kindChips = () => (GROUPS.includes(memory.filter) ? html`<div class="chips dentro" role="group" aria-label="Dentro de ${memory.filter}">${['', ...KINDS].map((kind) => html`<button type="button" class="chip" data-kind="${kind}" aria-pressed="${kind === memory.kind}">${kind || 'Todo'}</button>`)}</div>` : '');
 
 export const mountRecipeBook = (box, context) => {
-  const requested = context.params[0] === 'categoria' ? FILTERS.find((name) => slug(name) === context.params[1]) : null;
-  if (requested) memory.filter = requested;
-  render(box, html`<div class="barra-filtros"><label class="buscador">${icon('buscar')}<span class="oculto-visual">Buscar receta o ingrediente</span><input type="search" value="${memory.query}" placeholder="Busca receta o ingrediente"></label><div class="chips" role="group" aria-label="Categorías">${FILTERS.map((name) => html`<button type="button" class="chip" data-filter="${name}" aria-pressed="${name === memory.filter}">${name === 'Favoritos' && icon('corazon')}${name}</button>`)}</div></div><div class="rejilla-recetas" aria-live="polite"></div>`);
-  const grid = $('.rejilla-recetas', box);
+  const [route, category, kind] = context.params; const former = named(Object.keys(FORMER_CATEGORIES), category);
+  const requested = route === 'categoria' && category ? FORMER_CATEGORIES[former] ?? named(FILTERS, category) : null;
+  if (requested) { memory.filter = requested; memory.kind = (GROUPS.includes(requested) && kind && named(KINDS, kind)) || ''; }
+  render(box, html`<div class="barra-filtros"><label class="buscador">${icon('buscar')}<span class="oculto-visual">Buscar receta o ingrediente</span><input type="search" value="${memory.query}" placeholder="Busca receta o ingrediente"></label><div class="chips categorias" role="group" aria-label="Categorías">${FILTERS.map((name) => html`<button type="button" class="chip" data-filter="${name}" aria-pressed="${name === memory.filter}">${name === 'Favoritos' ? html`${icon('corazon')}<span>${name}</span>` : name}</button>`)}</div><div class="filtro-dentro"></div></div><div class="rejilla-recetas" aria-live="polite"></div>`);
+  const grid = $('.rejilla-recetas', box); const inside = $('.filtro-dentro', box);
+  const drawKinds = () => render(inside, kindChips());
   const draw = () => {
     const words = slug(memory.query).split(/\s+/).filter(Boolean); const saved = favorites();
-    const found = allRecipes().filter((recipe) => (memory.filter === 'Todos' || (memory.filter === 'Favoritos' ? saved.has(recipe.id) : recipe.categories.includes(memory.filter)))
-      && words.every((word) => slug([recipe.name, recipe.description, ...recipe.categories, ...recipe.ingredients].join(' ')).includes(word)));
+    const found = allRecipes().filter((recipe) => isIn(recipe, saved)
+      && words.every((word) => slug([recipe.name, recipe.description, ...recipe.categories, ...(recipe.tags ?? []), ...recipe.ingredients].join(' ')).includes(word)));
     render(grid, found.length ? found.map(recipeCard) : memory.filter === 'Favoritos' && !memory.query ? emptyState('Aún no guardas recetas', 'Toca el corazón de una receta para encontrarla aquí.') : emptyState('No encontramos recetas', 'Prueba con otro ingrediente o quita el filtro.', html`<button type="button" class="boton linea" data-clear>Quitar filtros</button>`));
   };
   box.addEventListener('click', (event) => {
     const chip = event.target.closest('[data-filter]');
-    if (chip || event.target.closest('[data-clear]')) { memory.filter = chip?.dataset.filter ?? 'Todos'; if (!chip) { memory.query = ''; $('input', box).value = ''; } box.querySelectorAll('[data-filter]').forEach((item) => item.setAttribute('aria-pressed', item.dataset.filter === memory.filter)); draw(); }
+    if (chip || event.target.closest('[data-clear]')) { memory.filter = chip?.dataset.filter ?? 'Todos'; memory.kind = ''; keepAddress(); drawKinds(); if (!chip) { memory.query = ''; $('input', box).value = ''; } box.querySelectorAll('[data-filter]').forEach((item) => item.setAttribute('aria-pressed', item.dataset.filter === memory.filter)); draw(); }
+    const kind = event.target.closest('[data-kind]');
+    if (kind) { memory.kind = kind.dataset.kind; keepAddress(); box.querySelectorAll('[data-kind]').forEach((item) => item.setAttribute('aria-pressed', item === kind)); draw(); }
     if (event.target.closest('[data-favorite]') && memory.filter === 'Favoritos') setTimeout(draw, 50);
   });
   $('input', box).addEventListener('input', debounce((event) => { memory.query = event.target.value; draw(); }, 120));
-  draw();
+  drawKinds(); draw();
 };
 // Un solo punto escucha todos los corazones de la app.
 export const listenFavorites = () => document.addEventListener('click', async (event) => {

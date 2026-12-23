@@ -158,8 +158,21 @@ test('anular o pausar un QR lo deja sin efecto', async () => {
   const page = await open('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.fill('dialog [name=name]', 'Para anular'); await page.click('dialog .boton.dorado'); const code = await page.locator('.hoja-qr [data-code]').getAttribute('data-code'); await page.keyboard.press('Escape');
   await page.click('[data-codes]'); await page.click('[data-revoke]'); await page.locator('dialog').last().getByRole('button', { name: 'Anular' }).click(); await toast(page, 'QR anulado'); await become(page, 'cuenta'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.locator('[data-result] .error').waitFor(); await close(page);
 });
+test('el recetario separa bebidas y alimentos, también dentro de aprovechamientos y conservas', async () => {
+  const page = await open('visitante', '#recetario', PHONE); const chip = (name) => page.locator('.barra-filtros .chip', { hasText: new RegExp(`^${name}$`) });
+  const shown = () => page.$$eval('[data-recipe] p', (nodes) => nodes.map((node) => node.textContent.split(' · '))); const choose = async (name) => { await chip(name).first().click(); return shown(); };
+  assert.deepEqual(await page.locator('[data-filter]').allInnerTexts(), ['Todos', 'Bebidas', 'Alimentos', 'Aprovechamientos', 'Conservas', 'Favoritos']);
+  const all = await shown(); const drinks = await choose('Bebidas'); assert.equal(await page.locator('[data-kind]').count(), 0); const food = await choose('Alimentos'); assert.equal(drinks.length + food.length, all.length, 'cada receta es bebida o alimento');
+  for (const group of ['Aprovechamientos', 'Conservas']) {
+    const total = (await choose(group)).length; assert.ok(total);
+    for (const [kind, everywhere] of [['Bebidas', drinks], ['Alimentos', food]]) { await page.locator(`[data-kind=${kind}]`).click(); const found = await shown(); assert.ok(found.length); assert.ok(found.every((names) => names.includes(group) && names.includes(kind))); assert.equal(found.length, everywhere.filter((names) => names.includes(group)).length); }
+    await page.locator('[data-kind=""]').click(); assert.equal((await shown()).length, total);
+  }
+  await page.locator('[data-kind=Bebidas]').click(); const before = await shown(); await page.locator('[data-recipe] a').first().click(); await page.waitForSelector('.ficha'); await page.goBack(); await page.waitForSelector('.barra-filtros'); assert.deepEqual(await shown(), before, 'al volver sigue el mismo filtro');
+  await go(page, '#recetario/categoria/fermentos'); assert.equal(await chip('Conservas').getAttribute('aria-pressed'), 'true', 'los enlaces de antes siguen abriendo'); await close(page);
+});
 test('una receta reservada no deja su contenido en el sitio público', async () => {
-  const page = await open('admin', '#admin/recetas/nueva'); await page.fill('[name=name]', 'Garum secreto'); await page.locator('[value=Fermentos]').check(); await page.fill('[name=ingredients]', 'Ingrediente reservado'); await page.fill('[name=steps]', 'Mezcla: Paso reservado'); await page.locator('[name=access][value=suscripcion]').check(); await page.click('form .boton.dorado'); await toast(page, 'Receta publicada');
+  const page = await open('admin', '#admin/recetas/nueva'); await page.fill('[name=name]', 'Garum secreto'); await page.locator('[name=kind][value=Alimentos]').check(); await page.locator('[name=groups][value=Conservas]').check(); await page.fill('[name=ingredients]', 'Ingrediente reservado'); await page.fill('[name=steps]', 'Mezcla: Paso reservado'); await page.locator('[name=access][value=suscripcion]').check(); await page.click('form .boton.dorado'); await toast(page, 'Receta publicada');
   const published = await page.evaluate(async () => JSON.stringify((await import('/app/store.js')).state.document)); assert.match(published, /Garum secreto/); assert.doesNotMatch(published, /reservado/); const id = (await site(page)).recipes[0].id;
   await go(page, `#admin/recetas/${id}`); await page.waitForTimeout(200); assert.equal(await page.inputValue('[name=steps]'), 'Mezcla: Paso reservado');
   await become(page, 'cuenta'); await go(page, `#recetario/${id}`); await page.getByText('Receta para suscriptores').waitFor(); await close(page);

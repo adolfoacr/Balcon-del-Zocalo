@@ -27,8 +27,14 @@ test('Visítanos conserva cada restaurante con sus fotos y su reserva', () => {
   assert.deepEqual(visit.map((section) => section.type), ['encabezado', 'banner', 'banner', 'banner', 'texto', 'mapa']);
   const [balcon, salon, taco] = visit.filter((section) => section.type === 'banner'); assert.ok(salon.autoplay >= 2, 'sus fotos cambian solas');
   assert.equal(balcon.slides[0].title, 'Balcón del Zócalo'); assert.ok(balcon.slides[0].link.startsWith(`${OPENTABLE}el-balcon-del-zocalo`));
-  assert.deepEqual([salon.shared, salon.slides.length, salon.slides[2].title, salon.slides[2].linkLabel, salon.slides[2].link], [true, 3, 'SALON CENTRAL', 'RESERVA', `${OPENTABLE}block-1`]);
-  assert.deepEqual([salon.slides[1].image.src, salon.slides[1].image.x], ['https://fotos.example/block-1-2.webp', 20]); assert.equal(taco.slides[0].title, 'TACO TASTING ROOM');
+  assert.deepEqual([salon.shared, salon.slides.length, salon.slides[2].title, salon.slides[2].linkLabel, salon.slides[2].link], [true, 3, 'Salón Central', 'Reservar', `${OPENTABLE}block-1`]);
+  assert.deepEqual([salon.slides[1].image.src, salon.slides[1].image.x], ['https://fotos.example/block-1-2.webp', 20]); assert.equal(taco.slides[0].title, 'Taco Tasting Room');
+});
+test('lo publicado con el panel anterior se lee sin faltas, y lo que el equipo publique después manda', () => {
+  const old = { ...LEGACY, recipes: [{ id: 'g', name: 'Gnocchis de Pan', category: 'Alimentos', ingredients: ['chile wero\t\t0.150\tkg', 'Chile seco'], steps: ['Clarificamos mantequilla', '7- Emplatado:', 'Servir'] }] };
+  const site = readSite(old); const [recipe] = site.recipes;
+  assert.deepEqual([recipe.name, recipe.ingredients, recipe.steps.length], ['Gnocchis de pan', ['Chile güero: 0.150 kg', 'Chile seco'], 2]);
+  recipe.name = 'Gnocchis de Pan'; assert.equal(readSite(JSON.parse(JSON.stringify(writeDocument(old, site)))).recipes[0].name, 'Gnocchis de Pan');
 });
 test('un restaurante sin enlace guardado reserva en su página de OpenTable, y los retoques visuales se respetan', () => {
   const key = (path) => `page-section-fbc97490-7ba:article-block-block-1.${path}`;

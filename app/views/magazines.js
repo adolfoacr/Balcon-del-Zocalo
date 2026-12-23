@@ -1,4 +1,4 @@
-// Revistas de «En el Medio»: un carrusel por revista, con la foto arriba y la nota debajo.
+// Revistas de «En el medio»: un carrusel por revista, con la foto arriba y la nota debajo.
 import { html, $, $$, render, formatDate, timeAgo, openDialog, linkAttributes } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
@@ -34,7 +34,7 @@ const latestNote = ({ source, item }) => html`<a class="nota" data-revista="${so
 const openSummary = (source, item) => {
   const search = `https://www.google.com/search?q=${encodeURIComponent(`${item.title} ${source.name}`)}`; const blog = savedCopy(source, source.home);
   openDialog(html`<p class="cinta">${source.name}</p><h2>${item.title}</h2>${item.excerpt && html`<p>${excerpt(item.excerpt)}</p>`}
-  <p class="suave">El sitio de ${source.name} no respondió cuando lo revisamos, por eso no te mandamos directo. Puede que ya haya vuelto.</p>
+  <p class="suave">El sitio de ${source.name} no respondió cuando lo revisamos; por eso no te mandamos directo. Puede que ya haya vuelto.</p>
   <div class="acciones"><a class="boton dorado" href="${search}" target="_blank" rel="noopener">Buscar la nota${icon('externo')}</a><a class="boton linea" href="${blog ?? source.home}" target="_blank" rel="noopener">${blog ? 'Ver el blog guardado' : `Intentar abrir ${source.name}`}</a></div>`);
 };
 

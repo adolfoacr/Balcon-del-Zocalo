@@ -57,8 +57,8 @@ const webPlansPage = {
 export const plansPage = config.features.apple ? applePlansPage : webPlansPage;
 
 const benefitText = (gift) => ({
-  suscripcion: `Tienes suscripción gratis hasta el ${formatDate(gift.expires_at)}.`, porcentaje: `Tienes ${gift.amount} % de descuento. Se aplica solo cuando pagues.`,
-  monto: `Tienes ${money(gift.amount)} de descuento. Se aplica solo cuando pagues.`, articulo: 'El artículo ya está en tu cuenta.',
+  suscripcion: `Tienes suscripción gratis hasta el ${formatDate(gift.expires_at)}.`, porcentaje: `Tienes ${gift.amount} % de descuento. Se aplica automáticamente al pagar.`,
+  monto: `Tienes ${money(gift.amount)} de descuento. Se aplica automáticamente al pagar.`, articulo: 'El artículo ya está en tu cuenta.',
 }[gift.benefit]);
 export const redeemPage = {
   title: () => 'Canjear regalo',

@@ -68,7 +68,7 @@ begin
  perform public.notify_internal('user',new.author_id,'work_received','Gracias por compartir «'||left(new.title,150)||'»',
   'Recibimos tu '||k||'. Si tu proyecto es seleccionado, te contactaremos de forma privada para asegurar tu participación.','#comparte',
   jsonb_build_object('work_id',new.id,'title',left(new.title,160),'kind',new.kind,'name',who),null,'work:'||new.id);
- perform public.notify_internal('admins',null,'work_new','Nueva propuesta: «'||left(new.title,150)||'»',who||' envió una '||k||'. Revísala en Trabajos y colaboración.','#admin',
+ perform public.notify_internal('admins',null,'work_new','Nueva propuesta: «'||left(new.title,150)||'»',who||' envió '||case new.kind when 'research' then 'una ' else 'un ' end||k||'. Encuentra la propuesta en Trabajos recibidos.','#admin',
   jsonb_build_object('work_id',new.id),new.author_id,'work-admin:'||new.id);
  return new;
 exception when others then return new;

@@ -18,26 +18,26 @@ export const SYSTEM_PAGES = { inicio: 'Inicio', conocer: 'Conocer más', recetar
 
 // Los restaurantes de la casa y su página de reservas en OpenTable.
 const VENUES = [
-  { id: 'balcon', eyebrow: 'Restaurante', title: 'Balcón del Zócalo', text: 'Lo que sale del laboratorio llega a esta mesa, frente al Zócalo.', link: 'https://www.opentable.com/r/el-balcon-del-zocalo-ciudad-de-mexico', images: [photoOf('chef-zocalo', 38, 45, 'Vista al Zócalo desde Balcón'), photoOf('mesa', 50, 50, 'Mesa puesta con velas en Balcón del Zócalo')] },
-  { id: 'salon-central', eyebrow: 'Bar', title: 'Salón Central', text: 'Cubas y coctelería clásica en el Centro Histórico.', link: 'https://www.opentable.com/r/salon-central-ciudad-de-mexico', images: [{}] },
-  { id: 'taco-tasting-room', eyebrow: 'Barra de tacos', title: 'Taco Tasting Room', text: 'Un menú de degustación de tacos en el Centro Histórico.', link: 'https://www.opentable.com/r/taco-tasting-room-ciudad-de-mexico', images: [{}] },
+  { id: 'balcon', title: 'Balcón del Zócalo', subtitle: 'Restaurante', text: 'Lo que sale del laboratorio llega a esta mesa, frente al Zócalo.', link: 'https://www.opentable.com/r/el-balcon-del-zocalo-ciudad-de-mexico', images: [photoOf('chef-zocalo', 38, 45, 'Vista al Zócalo desde Balcón'), photoOf('mesa', 50, 50, 'Mesa puesta con velas en Balcón del Zócalo')] },
+  { id: 'salon-central', title: 'Salón Central', subtitle: 'Bar', text: 'Cubas y coctelería clásica en el Centro Histórico.', link: 'https://www.opentable.com/r/salon-central-ciudad-de-mexico', images: [{}] },
+  { id: 'taco-tasting-room', title: 'Taco Tasting Room', subtitle: 'Barra de tacos', text: 'Un menú de degustación de tacos en el Centro Histórico.', link: 'https://www.opentable.com/r/taco-tasting-room-ciudad-de-mexico', images: [{}] },
 ];
 
 const defaultPages = () => ({
   inicio: [
     section('banner', NEWS_ID, { tag: 'Lo nuevo', height: 'alta', layout: 'encima', align: 'izquierda', veil: 45, autoplay: 6, slides: [
-      { id: 'nuevo-1', eyebrow: '', title: 'Cerveza de pan', text: 'El pan que sobra también tiene una segunda vida. Conoce esta prueba de aprovechamiento del laboratorio.', linkLabel: 'Ver la receta', link: '#recetario/libro-cerveza-de-pan', image: photoOf('cerveza-de-pan', 12, 60, 'Pan tostado en trozos, frascos y agua para empezar una cerveza de pan') },
-      { id: 'nuevo-2', eyebrow: '', title: 'El libro ya está en la app', text: '41 recetas del laboratorio para leer en línea.', linkLabel: 'Ver el libro', link: '#libro', image: photoOf('cuaderno', 50, 50, 'Cuaderno de notas del laboratorio') },
-      { id: 'nuevo-3', eyebrow: '', title: 'Abrimos el foro', text: 'Pregunta, responde y cuenta qué te salió.', linkLabel: 'Entrar al foro', link: '#comunidad/foro', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo') },
+      { id: 'nuevo-1', title: 'Cerveza de pan', text: 'El pan que sobra también tiene una segunda vida. Conoce esta prueba de aprovechamiento del laboratorio.', linkLabel: 'Ver la receta', link: '#recetario/libro-cerveza-de-pan', image: photoOf('cerveza-de-pan', 12, 60, 'Pan tostado en trozos, frascos y agua para empezar una cerveza de pan') },
+      { id: 'nuevo-2', title: 'El libro ya está en la app', text: '41 recetas del laboratorio para leer en línea.', linkLabel: 'Ver el libro', link: '#libro', image: photoOf('cuaderno', 50, 50, 'Cuaderno de notas del laboratorio') },
+      { id: 'nuevo-3', title: 'Abrimos el foro', text: 'Pregunta, responde y cuenta qué te salió.', linkLabel: 'Entrar al foro', link: '#comunidad/foro', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo') },
     ] }),
-    section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir', text: 'Desde 2018 fermentamos, conservamos y aprovechamos cada ingrediente completo para que en la cocina se tire menos.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [] }),
-    section('tarjetas', 'inicio-secciones', { eyebrow: '', title: 'Explora', columns: 4, items: [
-      { id: 'c-recetario', eyebrow: '', title: 'Recetario', text: 'Recetas y fermentos paso a paso.', link: '#recetario', image: photoOf('fermentos', 50, 60) },
-      { id: 'c-libro', eyebrow: '', title: 'Libro', text: '41 recetas para leer o guardar en PDF.', link: '#libro', image: photoOf('cuaderno', 50, 50) },
-      { id: 'c-medio', eyebrow: '', title: 'En el medio', text: 'Lo que publican las revistas de cocina.', link: '#medio', image: photoOf('pizarron', 50, 50) },
-      { id: 'c-visitanos', eyebrow: '', title: 'Visítanos', text: 'Nuestras mesas y cómo reservar.', link: '#visitanos', image: photoOf('chef-zocalo', 38, 45) },
+    section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', title: 'Quiénes somos', subtitle: 'La cocina de Balcón del Zócalo que investiga antes de servir', text: 'Desde 2018 fermentamos, conservamos y aprovechamos cada ingrediente completo para que en la cocina se tire menos.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [] }),
+    section('tarjetas', 'inicio-secciones', { title: 'Explora', columns: 4, items: [
+      { id: 'c-recetario', title: 'Recetario', text: 'Recetas y fermentos paso a paso.', link: '#recetario', image: photoOf('fermentos', 50, 60) },
+      { id: 'c-libro', title: 'Libro', text: '41 recetas para leer o guardar en PDF.', link: '#libro', image: photoOf('cuaderno', 50, 50) },
+      { id: 'c-medio', title: 'En el medio', text: 'Lo que publican las revistas de cocina.', link: '#medio', image: photoOf('pizarron', 50, 50) },
+      { id: 'c-visitanos', title: 'Visítanos', text: 'Nuestras mesas y cómo reservar.', link: '#visitanos', image: photoOf('chef-zocalo', 38, 45) },
     ] }),
-    section('accesos', 'inicio-comunidad', { tone: 'elevado', eyebrow: 'Comunidad', title: 'Aquí se cocina entre todos', text: '', linkLabel: 'Entrar a Comunidad', link: '#comunidad', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo'), items: [
+    section('accesos', 'inicio-comunidad', { tone: 'elevado', title: 'Comunidad', subtitle: 'Aquí se cocina entre todos', text: '', linkLabel: 'Entrar a Comunidad', link: '#comunidad', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo'), items: [
       { id: 'a-foro', title: 'Pregunta en el foro', text: 'Pide ayuda o cuenta qué te salió.', link: '#comunidad/foro' },
       { id: 'a-trabajos', title: 'Descubre trabajos', text: 'Mira lo que investigan otras cocinas.', link: '#comunidad' },
       { id: 'a-comparte', title: 'Comparte el tuyo', text: 'Manda tu receta o investigación.', link: '#comunidad/comparte' },
@@ -45,7 +45,7 @@ const defaultPages = () => ({
     ] }),
   ],
   conocer: [
-    section('globos', 'conocer-globos', { eyebrow: 'Conocer más', title: 'Toca un globo', text: 'Cada uno cuenta una parte de lo que hacemos en el laboratorio.', items: [
+    section('globos', 'conocer-globos', { title: 'Conocer más', subtitle: 'Toca un globo', text: 'Cada uno cuenta una parte de lo que hacemos en el laboratorio.', items: [
       { id: 'g-que', label: '¿Qué hacemos?', text: 'Investigación y desarrollo de cocina: fermentación, conservación y aprovechamiento. Cada preparación se prueba, se ajusta y se documenta.', image: photoOf('laboratorio', 50, 72) },
       { id: 'g-quienes', label: '¿Quiénes?', text: 'El chef Checo dirige I+D con el equipo de cocina de Balcón del Zócalo.', image: photoOf('equipo', 50, 35) },
       { id: 'g-donde', label: '¿Dónde?', text: 'En la cocina de Balcón del Zócalo, Av. 5 de Mayo 61, Centro Histórico de la Ciudad de México.', image: photoOf('chef-zocalo', 60, 40) },
@@ -54,25 +54,25 @@ const defaultPages = () => ({
       { id: 'g-buscamos', label: '¿Qué buscamos?', text: 'Aprovechar cada ingrediente completo y compartir lo aprendido con cocinas, estudiantes y curiosos.', image: photoOf('frascos') },
       { id: 'g-resultados', label: '¿Qué ha salido?', text: 'Un libro con 41 recetas y una biblioteca de fermentos y conservas que sigue creciendo.', image: photoOf('repisa') },
     ] }),
-    section('fotoTexto', 'conocer-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.\n\nEmpezamos en 2018. En 2026 decidimos hacer esta aplicación para llegar a más gente, formar comunidad y llevar más lejos ese sentido ecológico de reciclar y aprovechar.', linkLabel: '', link: '', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
+    section('fotoTexto', 'conocer-quienes', { tone: 'papel', side: 'derecha', title: 'Quiénes somos', subtitle: 'La cocina de Balcón del Zócalo que investiga antes de servir', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.\n\nEmpezamos en 2018. En 2026 decidimos hacer esta aplicación para llegar a más gente, formar comunidad y llevar más lejos ese sentido ecológico de reciclar y aprovechar.', linkLabel: '', link: '', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
       { id: 'q-quien', label: 'Quiénes', value: 'El chef Checo y el equipo de cocina de Balcón del Zócalo' },
       { id: 'q-donde', label: 'Dónde', value: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México' },
       { id: 'q-cuando', label: 'Desde cuándo', value: '2018, y con esta aplicación desde 2026' },
     ] }),
-    section('cifras', 'conocer-resultados', { tone: 'elevado', eyebrow: 'Resultados', title: 'Lo que hemos visto hasta hoy', items: [
+    section('cifras', 'conocer-resultados', { tone: 'elevado', title: 'Resultados', subtitle: 'Lo que hemos visto hasta hoy', items: [
       { id: 'r-recetas', value: '41', label: 'recetas probadas y documentadas en el libro' },
       { id: 'r-escuelas', value: '35', label: 'escuelas de la Ciudad de México y sus alrededores colaboran con nuestro programa de practicantes' },
     ] }),
-    section('fotoTexto', 'conocer-libro', { side: 'izquierda', eyebrow: 'El libro', title: BOOK_TITLE, text: 'Este recetario reúne el trabajo de fermentación, conservación y aprovechamiento de la cocina de I+D. Cada preparación ha sido probada, ajustada y documentada.', linkLabel: 'Ver el libro', link: '#libro', image: { ...photoOf('portada-libro'), fit: 'contain' }, facts: [] }),
+    section('fotoTexto', 'conocer-libro', { side: 'izquierda', title: 'El libro', subtitle: BOOK_TITLE, text: 'Este recetario reúne el trabajo de fermentación, conservación y aprovechamiento de la cocina de I+D. Cada preparación ha sido probada, ajustada y documentada.', linkLabel: 'Ver el libro', link: '#libro', image: { ...photoOf('portada-libro'), fit: 'contain' }, facts: [] }),
   ],
   recetario: [
-    section('encabezado', 'recetario-titulo', { eyebrow: '', title: 'Recetario', text: 'Procesos que dejan huella: recetas, fermentos y aprovechamientos del laboratorio. Cada ficha dice qué necesitas, cómo se hace y qué cuidar.' }),
+    section('encabezado', 'recetario-titulo', { title: 'Recetario', text: 'Procesos que dejan huella: recetas, fermentos y aprovechamientos del laboratorio. Cada ficha dice qué necesitas, cómo se hace y qué cuidar.' }),
     section('modulo', 'recetario-lista', { module: 'recetario' }),
-    section('texto', 'recetario-aplicaciones', { tone: 'elevado', eyebrow: 'Aplicaciones', title: 'De la prueba al plato', text: 'Un fermento no termina en el frasco. En Aplicaciones reunimos usos concretos: salsas, sales, jarabes y masas que salen de una merma y vuelven a la carta.', linkLabel: 'Ver aplicaciones', link: '#recetario/categoria/aplicaciones', align: 'centro' }),
+    section('texto', 'recetario-aplicaciones', { tone: 'elevado', title: 'Aplicaciones', subtitle: 'De la prueba al plato', text: 'Un fermento no termina en el frasco. En Aplicaciones reunimos usos concretos: salsas, sales, jarabes y masas que salen de una merma y vuelven a la carta.', linkLabel: 'Ver aplicaciones', link: '#recetario/categoria/aplicaciones', align: 'centro' }),
   ],
   libro: [
     section('modulo', 'libro-ficha', { module: 'libro' }),
-    section('creditos', 'libro-creditos', { tone: 'elevado', eyebrow: 'Quienes lo hicieron', title: 'Las personas detrás del libro', text: 'Agradecemos a todo el equipo de cocina, cuyo esfuerzo e ideas hicieron posible este recetario.', items: [
+    section('creditos', 'libro-creditos', { tone: 'elevado', title: 'Quienes lo hicieron', subtitle: 'Las personas detrás del libro', text: 'Agradecemos a todo el equipo de cocina, cuyo esfuerzo e ideas hicieron posible este recetario.', items: [
       { id: 'cr-salinas', name: 'Chef Pepe Salinas', role: 'Dirección general', image: {} },
       { id: 'cr-negron', name: 'Adolfo Mario Negrón Ojeda', role: '', image: {} },
       { id: 'cr-cardenas', name: 'Diana Cárdenas', role: '', image: {} },
@@ -81,20 +81,20 @@ const defaultPages = () => ({
     section('galeria', 'libro-galeria', { title: 'Así se hizo', images: [photoOf('pizarron'), photoOf('pruebas'), photoOf('repisa'), photoOf('deshidratado')].map((image, index) => ({ id: `lg-${index}`, image, caption: '' })) }),
   ],
   comunidad: [
-    section('encabezado', 'comunidad-titulo', { eyebrow: '', title: 'Comunidad', text: 'Del descarte al descubrimiento: trabajos compartidos y conversación entre cocinas.' }),
+    section('encabezado', 'comunidad-titulo', { title: 'Comunidad', text: 'Del descarte al descubrimiento: trabajos compartidos y conversación entre cocinas.' }),
     section('modulo', 'comunidad-modulo', { module: 'comunidad' }),
   ],
   medio: [
-    section('encabezado', 'medio-titulo', { eyebrow: '', title: 'En el medio', text: 'Noticias y hallazgos de gastronomía, y las notas que elegimos.' }),
-    section('aviso', 'medio-publica', { tone: 'papel', title: '¿Te interesa que publiquemos tu investigación y desarrollo?', text: 'Contáctanos aquí y te contamos cómo aparecer en esta sección.', linkLabel: 'Contactar', link: '#contacto/publicar' }),
-    section('notas', 'medio-seleccion', { eyebrow: 'Nuestra selección', title: 'Notas del laboratorio' }),
-    section('medios', 'medio-revistas', { eyebrow: 'Recomendaciones', title: 'Revistas que leemos', layout: 'completo' }),
-    section('boletin', 'medio-boletin', { tone: 'elevado', eyebrow: 'Boletín', title: 'Recibe lo nuevo en tu correo', text: 'Recetas, hallazgos y notas del laboratorio. Sin publicidad de terceros.' }),
+    section('encabezado', 'medio-titulo', { title: 'En el medio', text: 'Noticias y hallazgos de gastronomía, y las notas que elegimos.' }),
+    section('aviso', 'medio-publica', { tone: 'papel', title: 'Publica con nosotros', subtitle: '¿Te interesa que publiquemos tu investigación y desarrollo?', text: 'Contáctanos aquí y te contamos cómo aparecer en esta sección.', linkLabel: 'Contactar', link: '#contacto/publicar' }),
+    section('notas', 'medio-seleccion', { title: 'Nuestra selección', subtitle: 'Notas del laboratorio' }),
+    section('medios', 'medio-revistas', { title: 'Recomendaciones', subtitle: 'Revistas que leemos', layout: 'completo' }),
+    section('boletin', 'medio-boletin', { tone: 'elevado', title: 'Boletín', subtitle: 'Recibe lo nuevo en tu correo', text: 'Recetas, hallazgos y notas del laboratorio. Sin publicidad de terceros.' }),
   ],
   visitanos: [
-    section('encabezado', 'visitanos-titulo', { eyebrow: '', title: 'Visítanos', text: 'Lo que sale del laboratorio se prueba en la mesa.' }),
-    ...VENUES.map(({ id, ...venue }) => section('banner', `visitanos-${id}`, { height: 'media', layout: 'encima', align: 'izquierda', veil: 50, autoplay: 6, shared: true, slides: venue.images.map((image, index) => ({ id: `${id}-${index}`, eyebrow: venue.eyebrow, title: venue.title, text: venue.text, linkLabel: 'Reservar', link: venue.link, image })) })),
-    section('mapa', 'visitanos-mapa', { tone: 'elevado', eyebrow: 'Cómo llegar', title: 'Encuéntranos en el corazón de la ciudad', text: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México', query: 'Balcón del Zócalo, Av. 5 de Mayo 61, Ciudad de México', linkLabel: 'Cómo llegar' }),
+    section('encabezado', 'visitanos-titulo', { title: 'Visítanos', text: 'Lo que sale del laboratorio se prueba en la mesa.' }),
+    ...VENUES.map(({ id, ...venue }) => section('banner', `visitanos-${id}`, { height: 'media', layout: 'encima', align: 'izquierda', veil: 50, autoplay: 6, shared: true, slides: venue.images.map((image, index) => ({ id: `${id}-${index}`, title: venue.title, subtitle: venue.subtitle, text: venue.text, linkLabel: 'Reservar', link: venue.link, image })) })),
+    section('mapa', 'visitanos-mapa', { tone: 'elevado', title: 'Cómo llegar', subtitle: 'Encuéntranos en el corazón de la ciudad', text: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México', query: 'Balcón del Zócalo, Av. 5 de Mayo 61, Ciudad de México', linkLabel: 'Cómo llegar' }),
   ],
 });
 
@@ -189,7 +189,7 @@ const migrateLegacy = (legacy) => {
   const homePhotos = (legacy.home?.slides ?? []).filter((slide) => isOwnPhoto(slide.image));
   if (homePhotos.length) site.pages.conocer.push(section('galeria', 'conocer-galeria', { title: 'El laboratorio en fotos', images: homePhotos.map((slide) => ({ id: uid('g'), image: legacyImage(slide), caption: '' })) }));
   const { location } = legacy; const map = site.pages.visitanos.find((entry) => entry.type === 'mapa');
-  if (location) Object.assign(map, { title: location.title || map.title, text: location.address || map.text, query: location.query || map.query, linkLabel: location.buttonLabel || map.linkLabel });
+  if (location) Object.assign(map, { subtitle: location.title || map.subtitle, text: location.address || map.text, query: location.query || map.query, linkLabel: location.buttonLabel || map.linkLabel });
   const pages = (legacy.pages ?? []).filter((page) => !isTest(page.title));
   const sectionsOf = (page) => (page.blocks ?? []).flatMap((block) => fromBlock(block, legacy.elementOverrides));
   // «Empresas hermanas» pasa a «Visítanos»; las demás secciones propias conservan su lugar en el menú.
@@ -206,15 +206,28 @@ const migrateLegacy = (legacy) => {
 // El libro que vive en el propio sitio se pide con su ruta corta: con la dirección completa no abre en el iPhone ni al mudar de alojamiento.
 const ownBook = (address) => String(address).match(/^https:\/\/.*\/(assets\/books\/[\w.-]+\.pdf)$/)?.[1] ?? address;
 
+// Antes cada sección llevaba una etiqueta chica (`eyebrow`) sobre su título. Ahora el título es el cartel y lo demás, el subtítulo.
+// La etiqueta nombraba la sección («Comunidad»), así que pasa a ser su título; en páginas, láminas y tarjetas el nombre ya era el título.
+const withSubtitle = (keepsName) => ({ eyebrow, ...item }) => {
+  if (eyebrow === undefined) return item;
+  return keepsName || !eyebrow || !item.title ? { ...item, title: item.title || eyebrow, subtitle: item.title ? eyebrow : '' } : { ...item, title: eyebrow, subtitle: item.title };
+};
+const titledSection = (entry) => {
+  const next = withSubtitle(entry.type === 'encabezado')(entry);
+  for (const key of ['slides', 'items']) if (next[key]) next[key] = next[key].map(withSubtitle(true));
+  return next;
+};
+export const withTitles = (site) => ({ ...site, pages: Object.fromEntries(Object.entries(site.pages).map(([id, sections]) => [id, sections.map(titledSection)])), customPages: site.customPages.map((page) => ({ ...page, sections: page.sections.map(titledSection) })) });
+
 // Completa lo que falte sin tocar lo que un administrador haya cambiado.
 export const readSite = (document) => {
   const stored = document?.v2;
-  if (!stored) return document ? migrateLegacy(correctTexts(document)) : defaultSite();
+  if (!stored) return document ? withTitles(migrateLegacy(correctTexts(document))) : defaultSite();
   const base = defaultSite();
   const site = { ...base, ...structuredClone(stored), brand: { ...base.brand, ...stored.brand }, book: { ...base.book, ...stored.book } };
   site.pages = { ...base.pages, ...site.pages }; site.book.pdf = ownBook(site.book.pdf);
   for (const item of MENU) if (!site.menu.some((entry) => entry.id === item.id)) site.menu.push({ id: item.id, label: item.label, hidden: true });
-  return site;
+  return withTitles(site);
 };
 
 // ───── Escritura ─────

@@ -29,6 +29,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 
 ## Reglas que no conviene romper
 
+- Un solo formato de textos: título en su cartel naranja, derecho y siempre lo más grande de su sección o tarjeta; debajo, subtítulo, texto y nota. Los tamaños están juntos al inicio de `app/styles/base.css` (`--t-…`) y una prueba lo comprueba en cada pantalla.
 - El repositorio es público: ninguna clave secreta ni receta de pago va aquí. Las recetas reservadas se guardan en la base y se entregan solo a quien tiene acceso.
 - Los permisos de suscripción se escriben únicamente desde el servidor.
 - En el iPhone (`?canal=ios`) solo se vende con la compra de Apple: nada de Stripe, códigos QR ni enlaces a pagar en la web.

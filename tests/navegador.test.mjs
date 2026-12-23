@@ -58,6 +58,23 @@ test('el encabezado cabe completo y todo usa las letras de la casa', async () =>
     assert.deepEqual(await page.evaluate(() => [...new Set([...document.querySelectorAll('body *')].map((node) => getComputedStyle(node).fontFamily.split(',')[0]))]), ['Raleway']); assert.equal(await page.evaluate(() => document.fonts.check('700 20px Raleway', 'Ññáéíóú¿¡+0123')), true); await close(page);
   }
 });
+// Regla de Adolfo: todos los títulos llevan el mismo cartel, derecho, y son lo más grande de su sección o tarjeta.
+const titleProblems = () => {
+  const problems = []; const styles = new Set(); const box = 'article, .seccion, .pagina, .tarjeta, .nota, .tema, .plan, .tarjeta-suelta, .globo-detalle, .revista'; const size = (node) => parseFloat(getComputedStyle(node).fontSize);
+  const titles = [...document.querySelectorAll('#contenido :is(h1, h2, .cartel):not(.subtitulo, .prosa h2)')].filter((node) => node.getClientRects().length);
+  for (const title of titles) {
+    const look = getComputedStyle(title); styles.add([look.backgroundColor, look.color, look.fontFamily, look.fontWeight, look.borderRadius, look.transform, look.rotate].join('|'));
+    const container = title.closest(box) ?? document.querySelector('#contenido');
+    for (const node of container.querySelectorAll('*')) { const hasText = [...node.childNodes].some((child) => child.nodeType === 3 && child.data.trim()); if (hasText && !title.contains(node) && !titles.includes(node) && node.closest(box) === container && size(node) >= size(title)) problems.push(`«${node.textContent.trim().slice(0, 40)}» es igual o más grande que «${title.textContent.trim()}»`); }
+  }
+  for (const section of document.querySelectorAll('.seccion:not(.s-modulo)')) if (!section.querySelector('h1, h2, .cartel')) problems.push(`${section.id} no tiene título`);
+  return { count: titles.length, styles: [...styles], problems };
+};
+for (const [name, viewport] of [['teléfono', PHONE], ['computadora', DESK]]) test(`todos los títulos llevan el mismo cartel y son lo más grande de su lugar en ${name}`, async () => {
+  const page = await open('visitante', '#inicio', viewport); const looks = new Set();
+  for (const route of ROUTES) { await go(page, route); const { count, styles, problems } = await page.evaluate(titleProblems); assert.ok(count > 0, `${route} no tiene título`); assert.deepEqual(problems, [], route); styles.forEach((style) => looks.add(style)); }
+  assert.equal(looks.size, 1, [...looks].join('\n')); await close(page);
+});
 for (const viewport of [PHONE, DESK]) test(`el panel no se desborda a ${viewport.width} px`, async () => {
   const page = await open('admin', '#admin', viewport);
   for (const task of ['', '/nuevo', '/recetas', '/recetas/nueva', '/recetas/libro-kombucha', '/notas', '/notas/nueva', '/libro', '/revistas', '/ofertas', '/productos', '/trabajos', '/moderacion', '/personas', '/mensajes', '/equipo', '/historial']) { await go(page, `#admin${task}`); await page.waitForSelector('.panel h1'); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${task} se pasa ${extra} px`); }
@@ -215,7 +232,7 @@ test('Inicio es corto: un solo bloque de Comunidad, accesos a lo demás y carrus
 });
 test('un administrador sube, ordena y quita fotos de «Lo nuevo» desde el teléfono, y pasan solas en Inicio', async () => {
   const page = await open('admin', '#inicio', PHONE); const slides = page.locator('#inicio-nuevo .lamina'); const rows = page.locator('[data-photos] li'); const before = await slides.count();
-  assert.equal(await page.locator('.pagina-secciones > :first-child').getAttribute('id'), 'inicio-nuevo'); assert.equal(await page.locator('#inicio-nuevo .cinta-fija').innerText(), 'Lo nuevo');
+  assert.equal(await page.locator('.pagina-secciones > :first-child').getAttribute('id'), 'inicio-nuevo'); assert.equal(await page.locator('#inicio-nuevo .cartel-fijo').innerText(), 'Lo nuevo');
   await page.getByRole('link', { name: 'Cambiar fotos' }).tap(); await rows.first().waitFor(); assert.equal(await page.getByRole('button', { name: 'Publicar' }).isDisabled(), true);
   await page.setInputFiles('.panel input[type=file]', ['mesa', 'repisa'].map((name) => join(ROOT, `assets/fotos/${name}.webp`))); await page.getByText('Falta publicarlas').waitFor(); assert.equal(await rows.count(), before + 2);
   await rows.first().locator('[data-open-item]').tap(); await page.locator('.ed-dentro [data-key=title]').fill('Mole de temporada'); await page.locator('.ed-dentro [data-key=title]').blur();

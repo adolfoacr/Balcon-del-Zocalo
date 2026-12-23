@@ -1,7 +1,7 @@
 // Contenido: lo publicado con el formato anterior se conserva, y el filtro distingue groserías de cocina.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSite, writeDocument, siteProblems } from '../app/model/site.js';
+import { readSite, writeDocument, siteProblems, defaultSite } from '../app/model/site.js';
 import { forbiddenWord } from '../app/services/filter.js';
 
 const LEGACY = {
@@ -41,12 +41,12 @@ test('un restaurante sin enlace guardado reserva en su página de OpenTable, y l
   const [, , salon] = visitWith([restaurant('block-1', 'Nuestros espacios', { link: undefined, reservationTemplateVersion: undefined })], {
     [key('div-0.div-0.div-0.div-0.h2-0')]: { text: 'Salón Central' }, [key('div-0.div-0.div-0.div-0.a-0')]: { text: 'Reserva aquí' }, [key('div-0.div-0.div-1.button-0.img-0')]: { image: 'https://fotos.example/nueva.webp' }, [key('div-0.div-0.div-1.button-0.span-0')]: { text: '02' },
   });
-  assert.deepEqual([salon.slides[0].title, salon.slides[0].linkLabel, salon.slides[0].eyebrow], ['Salón Central', 'Reserva aquí', '']);
+  assert.deepEqual([salon.slides[0].title, salon.slides[0].linkLabel, salon.slides[0].subtitle], ['Salón Central', 'Reserva aquí', '']);
   assert.equal(salon.slides[0].link, `${OPENTABLE}salon-central-ciudad-de-mexico`); assert.equal(salon.slides[1].image.src, 'https://fotos.example/nueva.webp');
 });
 test('la dirección, la portada y las fotos propias del inicio también pasan', () => {
   const site = readSite({ ...LEGACY, home: { slides: [{ image: '@chef-jars' }, { image: 'https://fotos.example/inicio.webp' }] }, bookPage: { cover: 'https://fotos.example/portada.webp' }, location: { title: 'Ven', address: 'Calle 1', query: 'Balcón', buttonLabel: 'Llegar' } });
-  const map = site.pages.visitanos.at(-1); assert.deepEqual([map.title, map.text, map.query, map.linkLabel], ['Ven', 'Calle 1', 'Balcón', 'Llegar']);
+  const map = site.pages.visitanos.at(-1); assert.deepEqual([map.subtitle, map.text, map.query, map.linkLabel], ['Ven', 'Calle 1', 'Balcón', 'Llegar']);
   assert.equal(site.book.cover.src, 'https://fotos.example/portada.webp'); assert.deepEqual(site.pages.conocer.at(-1).images.map((item) => item.image.src), ['https://fotos.example/inicio.webp']);
 });
 test('publicar conserva el formato anterior y se vuelve a leer igual', () => {
@@ -62,4 +62,12 @@ test('el filtro detiene groserías disfrazadas y deja pasar la cocina', () => {
 test('el libro publicado se lee desde la propia app, también dentro del iPhone', () => {
   assert.equal(readSite({ ...LEGACY, bookPage: { pdfURL: 'https://adolfoacr.github.io/Balcon-del-Zocalo/assets/books/libro.pdf' } }).book.pdf, 'assets/books/libro.pdf');
   const site = readSite(null); site.book.pdf = 'https://otro.example/libro.pdf'; assert.equal(readSite(writeDocument(LEGACY, site)).book.pdf, 'https://otro.example/libro.pdf');
+});
+test('lo guardado con la etiqueta chica pasa a título y subtítulo, una sola vez', () => {
+  const site = defaultSite();
+  site.pages.inicio = [{ id: 's', type: 'accesos', eyebrow: 'Comunidad', title: 'Aquí se cocina entre todos', items: [{ id: 'a', eyebrow: 'Bar', title: 'Salón Central' }] }, { id: 'p', type: 'encabezado', eyebrow: 'Cursos', title: 'Talleres' }, { id: 't', type: 'texto', eyebrow: 'Solo etiqueta', title: '' }];
+  const read = readSite({ v2: site }); const [section, page, text] = read.pages.inicio;
+  assert.deepEqual([section.title, section.subtitle, section.items[0].title, section.items[0].subtitle], ['Comunidad', 'Aquí se cocina entre todos', 'Salón Central', 'Bar']);
+  assert.deepEqual([page.title, page.subtitle, text.title, text.subtitle], ['Talleres', 'Cursos', 'Solo etiqueta', '']);
+  assert.deepEqual(readSite({ v2: read }).pages, read.pages); assert.doesNotMatch(JSON.stringify(read), /eyebrow/);
 });

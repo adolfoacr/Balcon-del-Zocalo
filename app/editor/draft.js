@@ -3,13 +3,13 @@ import { readItem, writeItem, removeItem } from '../lib/idb.js';
 import { debounce } from '../lib/dom.js';
 import { config } from '../config.js';
 import { state, publishSite } from '../store.js';
-import { siteProblems, readSite } from '../model/site.js';
+import { siteProblems, readSite, withTitles } from '../model/site.js';
 
 const KEY = config.demo ? 'borrador-demo' : 'borrador';
 const HISTORY_LIMIT = 80;
 const channel = 'BroadcastChannel' in globalThis ? new BroadcastChannel('balcon-borrador') : null;
 
-export const readDraft = () => readItem(KEY).catch(() => null);
+export const readDraft = () => readItem(KEY).then((draft) => draft && { ...draft, site: withTitles(draft.site) }).catch(() => null);
 export const onDraftSaved = (listener) => channel?.addEventListener('message', listener);
 const storeDraft = async (site, revision) => { await writeItem(KEY, { site, revision, savedAt: Date.now() }); channel?.postMessage('guardado'); };
 

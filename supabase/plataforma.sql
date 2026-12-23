@@ -662,6 +662,22 @@ begin
       from auth.users u where coalesce(p_search,'')='' or u.email ilike '%'||p_search||'%' or public.member_name(u.id) ilike '%'||p_search||'%'
       order by u.created_at desc limit 100) x),'[]'::jsonb));
 end $$;
+-- Suscripciones activas, una por persona. Lo que se paga manda sobre lo regalado para que las partes sumen el total.
+create or replace function public.admin_subscriptions() returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+begin
+  perform public.require_admin();
+  return (with active as (
+    select distinct on(e.user_id) e.user_id,e.source,e.starts_at,e.expires_at,e.renews from public.entitlements e
+    where e.product_id='suscripcion' and not e.revoked and e.starts_at<=now() and (e.expires_at is null or e.expires_at>now())
+    order by e.user_id,e.source in('stripe','apple') desc,e.renews desc,e.expires_at desc nulls first)
+  select jsonb_build_object('total',count(*),'stripe',count(*) filter(where source='stripe'),'apple',count(*) filter(where source='apple'),
+    'regalo',count(*) filter(where source='regalo'),'admin',count(*) filter(where source='admin'),
+    'ending',count(*) filter(where source in('stripe','apple') and not renews),
+    'items',coalesce((select jsonb_agg(to_jsonb(x)) from (
+      select public.member_name(a.user_id) name,u.email::text,a.source,a.expires_at,a.renews from active a join auth.users u on u.id=a.user_id
+      order by a.starts_at desc,a.user_id limit 200) x),'[]'::jsonb)) from active);
+end $$;
 create or replace function public.admin_grant_access(p_user uuid,p_months integer) returns void
 language plpgsql security definer set search_path='' as $$
 begin
@@ -761,7 +777,7 @@ do $$
 declare t text; f record;
   open_to_all text[] := array['forum_list','forum_thread','reviews_overview','public_works','community_works','is_public_work_file','list_products','join_newsletter','send_contact','has_access'];
   signed_in text[] := array['forum_post_topic','forum_post_reply','delete_content','report_content','block_author','my_blocks','unblock_author','save_review','set_mark','get_premium','redeem_offer','my_account','set_member_name','delete_my_account',
-    'admin_save_product','admin_save_premium','admin_create_offer','admin_list_offers','admin_offer_codes','admin_set_offer','admin_revoke_code','admin_reissue_code','admin_moderation','admin_moderate','admin_unsuspend','admin_set_word','admin_members','admin_grant_access','admin_revoke_access','admin_inbox','admin_attend_message'];
+    'admin_save_product','admin_save_premium','admin_create_offer','admin_list_offers','admin_offer_codes','admin_set_offer','admin_revoke_code','admin_reissue_code','admin_moderation','admin_moderate','admin_unsuspend','admin_set_word','admin_members','admin_subscriptions','admin_grant_access','admin_revoke_access','admin_inbox','admin_attend_message'];
   internal text[] := array['member_name','require_member','require_admin','notify_safe','plain_text','forbidden_word','require_clean','content_author','i_blocked','email_identity','code_fingerprint','new_offer_code','valid_email'];
   server_only text[] := array['stripe_checkout_context','stripe_link_customer','stripe_customer_of','stripe_apply','stripe_revoke','apple_apply'];
 begin

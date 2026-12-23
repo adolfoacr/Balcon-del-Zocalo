@@ -18,7 +18,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 | `app/model/site.js` | Forma del contenido, valores iniciales y paso desde el formato anterior |
 | `app/views/` | Recetario, libro, comunidad, cuenta, planes y textos legales (`legal.js`) |
 | `app/editor/` | Editor sobre la página: borrador, fotos, secciones y páginas |
-| `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, ofertas, precios, moderación, personas |
+| `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, suscripciones, ofertas, precios, moderación, personas |
 | `app/services/` | Conexión con Supabase y su doble para la demostración, con los mismos métodos |
 | `data/` | Recetas del libro y noticias de las revistas |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |

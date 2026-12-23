@@ -1,7 +1,8 @@
 // Contenido: lo publicado con el formato anterior se conserva, y el filtro distingue groserías de cocina.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSite, writeDocument, siteProblems, defaultSite } from '../app/model/site.js';
+import { readFile } from 'node:fs/promises';
+import { readSite, writeDocument, siteProblems, recipeCategories, KINDS, defaultSite } from '../app/model/site.js';
 import { forbiddenWord } from '../app/services/filter.js';
 import { accessEnd, withMargin } from '../app/model/access.js';
 
@@ -49,6 +50,14 @@ test('la dirección, la portada y las fotos propias del inicio también pasan', 
   const site = readSite({ ...LEGACY, home: { slides: [{ image: '@chef-jars' }, { image: 'https://fotos.example/inicio.webp' }] }, bookPage: { cover: 'https://fotos.example/portada.webp' }, location: { title: 'Ven', address: 'Calle 1', query: 'Balcón', buttonLabel: 'Llegar' } });
   const map = site.pages.visitanos.at(-1); assert.deepEqual([map.subtitle, map.text, map.query, map.linkLabel], ['Ven', 'Calle 1', 'Balcón', 'Llegar']);
   assert.equal(site.book.cover.src, 'https://fotos.example/portada.webp'); assert.deepEqual(site.pages.conocer.at(-1).images.map((item) => item.image.src), ['https://fotos.example/inicio.webp']);
+});
+test('cada receta es bebida o alimento, y lo guardado con las categorías de antes se acomoda', async () => {
+  const { recipes } = JSON.parse(await readFile(new URL('../data/recetas-libro.json', import.meta.url), 'utf8'));
+  for (const { name, categories } of recipes) { assert.equal(categories.filter((item) => KINDS.includes(item)).length, 1, name); assert.deepEqual(recipeCategories(categories), categories, name); }
+  const old = readSite({ ...LEGACY, recipes: [{ id: 'g', name: 'Gnocchis', category: 'Platos', ingredients: ['harina de merma de pan'] }, { id: 's', name: 'Shoyu', category: 'Fermentos' }] });
+  assert.deepEqual(old.recipes.map((recipe) => recipe.categories), [['Alimentos', 'Aprovechamientos'], ['Alimentos', 'Conservas']]);
+  const stored = readSite({ v2: { ...readSite(null), recipes: [{ id: 'k', name: 'Kombucha', categories: ['Bebidas', 'Fermentos'] }], bookRecipes: { x: { categories: ['Aplicaciones'] }, y: { hidden: true } }, customPages: [{ id: 'p', title: 'P', sections: [{ type: 'recetas', category: 'Fermentos' }] }] } });
+  assert.deepEqual([stored.recipes[0].categories, stored.bookRecipes.x.categories, stored.bookRecipes.y.categories, stored.customPages[0].sections[0].category], [['Bebidas', 'Conservas'], ['Alimentos'], undefined, 'Conservas']);
 });
 test('publicar conserva el formato anterior y se vuelve a leer igual', () => {
   const site = readSite(LEGACY); const document = writeDocument(LEGACY, site);

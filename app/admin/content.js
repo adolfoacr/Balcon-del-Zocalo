@@ -3,7 +3,7 @@ import { html, $, render, withBusy, toast, uid, confirmDialog, formatDate, debou
 import { icon } from '../lib/icons.js';
 import { photo, normalizeImage } from '../lib/image.js';
 import { service, state, allRecipes, findRecipe, loadMedia } from '../store.js';
-import { CATEGORIES } from '../model/site.js';
+import { GROUPS, KINDS, recipeCategories } from '../model/site.js';
 import { saveContent } from '../editor/draft.js';
 import { editPhoto } from '../editor/photo.js';
 import { emptyState } from '../views/live.js';
@@ -16,6 +16,7 @@ const connectPhoto = (form, image, ratio) => { loadEditorStyles(); $('[data-phot
 const guardForm = (form) => { let dirty = false; const warn = (event) => { if (dirty) event.preventDefault(); }; form.addEventListener('input', () => { dirty = true; }); addEventListener('beforeunload', warn); return { saved: () => { dirty = false; }, stop: () => removeEventListener('beforeunload', warn) }; };
 
 // ───── Recetas ─────
+const singular = (category) => category.replace(/s$/, '');
 // «Título: texto» o solo texto; una línea por paso.
 const readStep = (line) => { const match = line.match(/^([^:]{2,40}):\s+(.+)$/); return match ? { title: match[1], text: match[2] } : { title: '', text: line }; };
 const writeStep = (step) => (step.title ? `${step.title}: ${step.text}` : step.text);
@@ -30,7 +31,7 @@ const mountRecipeForm = (box, id) => {
   const isNew = id === 'nueva'; const recipe = isNew ? { id: uid('receta'), name: '', categories: [], description: '', ingredients: [], steps: [], time: '', safety: '', image: {}, access: 'libre', hidden: false } : structuredClone(findRecipe(id));
   if (!recipe) { render(box, emptyState('No encontramos esta receta', 'Vuelve a la lista para elegir otra.')); return undefined; }
   const image = normalizeImage(recipe.image); const wasPremium = recipe.access === 'suscripcion';
-  render(box, html`<form class="formulario ancho-form"><div class="dos-campos"><div class="formulario"><label>Nombre<input name="name" required maxlength="100" value="${recipe.name}"></label><fieldset class="interruptor"><legend>Categorías</legend>${CATEGORIES.map((name) => html`<label><input type="checkbox" name="categories" value="${name}" ${recipe.categories.includes(name) && 'checked'}>${name}</label>`)}</fieldset><label>Descripción<textarea name="description" rows="3" maxlength="600">${recipe.description}</textarea></label></div>${photoField(image, 1)}</div>
+  render(box, html`<form class="formulario ancho-form"><div class="dos-campos"><div class="formulario"><label>Nombre<input name="name" required maxlength="100" value="${recipe.name}"></label><fieldset class="interruptor"><legend>¿Es bebida o alimento?</legend>${KINDS.map((name) => html`<label><input type="radio" name="kind" value="${name}" required ${recipe.categories.includes(name) && 'checked'}>${singular(name)}</label>`)}</fieldset><fieldset class="interruptor"><legend>¿También es aprovechamiento o conserva?</legend>${GROUPS.map((name) => html`<label><input type="checkbox" name="groups" value="${name}" ${recipe.categories.includes(name) && 'checked'}>${singular(name)}</label>`)}<small>Puedes marcar las dos o ninguna. Conserva es lo que se guarda por fermentación, sal, azúcar, vinagre, aceite o secado.</small></fieldset><label>Descripción<textarea name="description" rows="3" maxlength="600">${recipe.description}</textarea></label></div>${photoField(image, 1)}</div>
     <label>Ingredientes<textarea name="ingredients" rows="7" required placeholder="Uno por línea">${recipe.ingredients.join('\n')}</textarea><small>Uno por línea, con su cantidad.</small></label>
     <label>Preparación<textarea name="steps" rows="9" required placeholder="Secado: Secar y trocear el pan.">${recipe.steps.map(writeStep).join('\n')}</textarea><small>Un paso por línea. Si empieza con «Nombre: », ese nombre se resalta.</small></label>
     <label>Tiempo<input name="time" maxlength="160" value="${recipe.time}"></label><label>Qué cuidar<textarea name="safety" rows="2" maxlength="600">${recipe.safety}</textarea></label>
@@ -40,7 +41,7 @@ const mountRecipeForm = (box, id) => {
   const form = $('form', box); const guard = guardForm(form); connectPhoto(form, image, 1);
   if (wasPremium) withBusy($('.boton.dorado', form), async () => { const content = await service.rpc('get_premium', { p_id: recipe.id }); if (content) { form.elements.ingredients.value = content.ingredients.join('\n'); form.elements.steps.value = content.steps.map(writeStep).join('\n'); form.elements.safety.value = content.safety ?? ''; } });
   form.addEventListener('submit', (event) => { event.preventDefault(); withBusy($('.boton.dorado', form), async () => {
-    const values = new FormData(form); const read = (name) => String(values.get(name) ?? '').trim(); const categories = values.getAll('categories'); if (!categories.length) throw new Error('Elige al menos una categoría.');
+    const values = new FormData(form); const read = (name) => String(values.get(name) ?? '').trim(); if (!read('kind')) throw new Error('Elige si es bebida o alimento.'); const categories = recipeCategories([read('kind'), ...values.getAll('groups')]);
     const next = { id: recipe.id, name: read('name'), categories, description: read('description'), ingredients: linesOf(read('ingredients')), steps: linesOf(read('steps')).map(readStep), time: read('time'), safety: read('safety'), image, access: read('access'), hidden: values.has('hidden') };
     // Lo reservado se guarda aparte, donde solo lo lee quien tiene acceso; en el sitio queda la portada.
     if (next.access === 'suscripcion') { await service.rpc('admin_save_premium', { p_id: next.id, p_content: { ingredients: next.ingredients, steps: next.steps, safety: next.safety } }); Object.assign(next, { ingredients: [], steps: [], safety: '' }); }

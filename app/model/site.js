@@ -4,7 +4,13 @@ import { normalizeImage } from '../lib/image.js';
 import { correctTexts } from './correcciones.js';
 
 export const MODEL_VERSION = 2;
-export const CATEGORIES = ['Aprovechamientos', 'Aplicaciones', 'Bebidas', 'Alimentos', 'Fermentos'];
+// Toda receta es bebida o alimento; además puede ser aprovechamiento, conserva, las dos o ninguna.
+export const KINDS = ['Bebidas', 'Alimentos'];
+export const GROUPS = ['Aprovechamientos', 'Conservas'];
+export const CATEGORIES = [...KINDS, ...GROUPS];
+// Nombres que tuvo el recetario hasta diciembre de 2026: siguen en enlaces compartidos y en lo ya publicado.
+export const FORMER_CATEGORIES = { Fermentos: 'Conservas', Aplicaciones: 'Aprovechamientos' };
+export const recipeCategories = (names) => { const has = new Set(names.map((name) => (name === 'Fermentos' ? 'Conservas' : name))); return CATEGORIES.filter((name) => (name === 'Alimentos' ? !has.has('Bebidas') : has.has(name))); };
 export const BOOK_TITLE = 'Del descarte al descubrimiento I+D Balcón';
 export const NEWS_ID = 'inicio-nuevo'; // el carrusel de hasta arriba de Inicio
 const photoOf = (name, x = 50, y = 50, alt = '') => ({ src: `assets/fotos/${name}.webp`, x, y, zoom: 1, fit: 'cover', alt });
@@ -68,7 +74,7 @@ const defaultPages = () => ({
   recetario: [
     section('encabezado', 'recetario-titulo', { title: 'Recetario', text: 'Procesos que dejan huella: recetas, fermentos y aprovechamientos del laboratorio. Cada ficha dice qué necesitas, cómo se hace y qué cuidar.' }),
     section('modulo', 'recetario-lista', { module: 'recetario' }),
-    section('texto', 'recetario-aplicaciones', { tone: 'elevado', title: 'Aplicaciones', subtitle: 'De la prueba al plato', text: 'Un fermento no termina en el frasco. En Aplicaciones reunimos usos concretos: salsas, sales, jarabes y masas que salen de una merma y vuelven a la carta.', linkLabel: 'Ver aplicaciones', link: '#recetario/categoria/aplicaciones', align: 'centro' }),
+    section('texto', 'recetario-aplicaciones', { tone: 'elevado', title: 'Aprovechamientos', subtitle: 'De la prueba al plato', text: 'Un fermento no termina en el frasco. En Aprovechamientos reunimos usos concretos: salsas, sales, jarabes y masas que salen de una merma y vuelven a la carta.', linkLabel: 'Ver aprovechamientos', link: '#recetario/categoria/aprovechamientos', align: 'centro' }),
   ],
   libro: [
     section('modulo', 'libro-ficha', { module: 'libro' }),
@@ -174,10 +180,13 @@ const placeVenues = (visit, sections) => {
 const isOwnPhoto = (value) => typeof value === 'string' && value !== '' && !value.startsWith('@');
 const LEGACY_PAGES = { noticias: 'inicio', novedades: 'medio', recetario: 'recetario', libro: 'libro', comparte: 'comunidad' };
 
+// El panel anterior guardaba una sola categoría; si la receta usa una merma, también es aprovechamiento.
+const legacyCategories = ({ name, category, ingredients = [] }) => recipeCategories([[...CATEGORIES, 'Fermentos'].find((item) => plain(item) === plain(category)), /merma/i.test([name, ...ingredients].join(' ')) && 'Aprovechamientos']);
+
 const migrateLegacy = (legacy) => {
   const site = defaultSite();
   site.recipes = (legacy.recipes ?? []).filter((recipe) => recipe.name && !isTest(recipe.name) && !/prueba.*ignorar/i.test(recipe.name)).map((recipe) => ({
-    id: recipe.id, name: recipe.name, categories: [CATEGORIES.find((name) => name.toLowerCase() === String(recipe.category).toLowerCase()) ?? 'Alimentos'], description: recipe.description ?? '', ingredients: recipe.ingredients ?? [],
+    id: recipe.id, name: recipe.name, categories: legacyCategories(recipe), description: recipe.description ?? '', ingredients: recipe.ingredients ?? [],
     steps: (recipe.steps ?? []).map((step) => (typeof step === 'string' ? { title: '', text: step } : step)), time: recipe.time ?? '', safety: '', image: legacyImage(recipe), access: 'libre', hidden: recipe.visible === false,
   }));
   site.notes = (legacy.news ?? []).filter((note) => note.title && note.verification !== 'demo' && note.channel !== 'medio' && !isTest(note.title)).map((note) => ({ id: note.id, title: note.title, kind: note.kind ?? '', excerpt: note.excerpt ?? '', body: note.body ?? '', image: legacyImage(note), link: legacyLink(note.sourceURL ?? ''), date: note.date ?? '', hidden: false }));
@@ -226,6 +235,8 @@ export const readSite = (document) => {
   const base = defaultSite();
   const site = { ...base, ...structuredClone(stored), brand: { ...base.brand, ...stored.brand }, book: { ...base.book, ...stored.book } };
   site.pages = { ...base.pages, ...site.pages }; site.book.pdf = ownBook(site.book.pdf);
+  for (const recipe of [...site.recipes, ...Object.values(site.bookRecipes)]) if (recipe.categories) recipe.categories = recipeCategories(recipe.categories);
+  for (const item of [...Object.values(site.pages), ...site.customPages.map((page) => page.sections)].flat()) if (item?.type === 'recetas') item.category = FORMER_CATEGORIES[item.category] ?? item.category;
   for (const item of MENU) if (!site.menu.some((entry) => entry.id === item.id)) site.menu.push({ id: item.id, label: item.label, hidden: true });
   return withTitles(site);
 };

@@ -83,7 +83,7 @@ export const SECTIONS = {
     ],
     render: (props) => html`<div class="banner" ${props.shared && 'data-compartido'} data-altura="${props.height}" data-acomodo="${props.layout}" data-lado="${props.align}" style="--velo:${props.veil / 100}">
       ${props.tag && html`<p class="cinta cinta-fija" data-edit="tag">${props.tag}</p>`}<div class="laminas" ${props.slides.length > 1 && 'aria-roledescription="carrusel"'}>${props.slides.map((slide, index) => slideView(slide, index, props))}</div>
-      ${props.slides.length > 1 && carouselControls(props.slides.map((slide) => slide.title || slide.image?.alt || 'foto'), { turnsAlone: props.autoplay >= 2 })}</div>`,
+      ${props.slides.length > 1 && carouselControls()}</div>`,
     mount: mountCarousel,
   },
   fotoTexto: {
@@ -100,6 +100,13 @@ export const SECTIONS = {
     fields: [{ key: 'columns', label: 'Tarjetas por fila', type: 'choice', options: [[1, '1'], [2, '2'], [3, '3'], [4, '4']] }, field.eyebrow, field.title, field.text, field.tone,
       { key: 'items', label: 'Tarjetas', type: 'items', itemName: 'tarjeta', max: 24, title: (item) => item.title, create: () => ({ id: uid('c'), eyebrow: '', title: 'Tarjeta nueva', text: '', link: '', image: { src: 'assets/fotos/repisa.webp' } }), fields: [field.image, field.eyebrow, field.title, field.text, field.link, field.linkLabel] }],
     render: (props) => html`${heading(props)}<div class="tarjetas" data-columnas="${props.columns}">${props.items.map((item) => html`<a class="tarjeta" data-item="${item.id}" ${linkAttributes(item.link)}>${photo(item.image, { attributes: 'data-photo="image"' })}<div class="tarjeta-texto">${item.eyebrow && html`<p class="cinta" data-edit="eyebrow">${item.eyebrow}</p>`}<h3 data-edit="title">${item.title}</h3>${item.text && html`<p data-edit="text">${item.text}</p>`}${item.linkLabel && html`<span class="ir">${item.linkLabel}${icon(isExternal(item.link) ? 'externo' : 'flecha')}</span>`}</div></a>`)}</div>`,
+  },
+  accesos: {
+    label: 'Accesos', hint: 'Una foto y la lista de lo que se puede hacer en una sección.', icon: 'flecha',
+    create: () => ({ eyebrow: '', title: '¿Qué puedes hacer aquí?', text: '', linkLabel: '', link: '', image: { src: 'assets/fotos/equipo.webp' }, tone: 'elevado', items: [1, 2, 3].map((number) => ({ id: uid('a'), title: `Acceso ${number}`, text: '', link: '' })) }),
+    fields: [field.image, field.eyebrow, field.title, field.text, field.linkLabel, field.link, field.tone,
+      { key: 'items', label: 'Accesos', type: 'items', itemName: 'acceso', max: 8, title: (item) => item.title, create: () => ({ id: uid('a'), title: 'Acceso nuevo', text: '', link: '' }), fields: [field.title, field.text, field.link] }],
+    render: (props) => html`<div class="con-accesos">${photo(props.image, { attributes: 'data-photo="image"' })}<div>${heading(props)}<ul class="renglones">${props.items.map((item) => html`<li data-item="${item.id}"><a ${linkAttributes(item.link)}><span><b data-edit="title">${item.title}</b>${item.text && html`<span data-edit="text">${item.text}</span>`}</span>${icon(isExternal(item.link) ? 'externo' : 'flecha')}</a></li>`)}</ul>${button(props)}</div></div>`,
   },
   texto: {
     label: 'Texto', hint: 'Título y párrafos, con botón opcional.', icon: 'lapiz',
@@ -148,7 +155,7 @@ export const SECTIONS = {
   },
   modulo: { label: 'Contenido principal', hint: '', icon: 'ajustes', fixed: true, fields: [], render: () => html`<div data-module></div>` },
 };
-export const ADDABLE = ['banner', 'fotoTexto', 'tarjetas', 'texto', 'galeria', 'cifras', 'aviso', 'creditos', 'globos', 'recetas', 'medios', 'notas', 'resenas', 'foro', 'boletin', 'mapa'];
+export const ADDABLE = ['banner', 'fotoTexto', 'tarjetas', 'accesos', 'texto', 'galeria', 'cifras', 'aviso', 'creditos', 'globos', 'recetas', 'medios', 'notas', 'resenas', 'foro', 'boletin', 'mapa'];
 
 export const renderSection = (section, context) => {
   const type = SECTIONS[section.type];

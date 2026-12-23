@@ -27,6 +27,7 @@ select t.fails($$select public.forum_post_topic('Hola a todos','Mensaje de prueb
 select t.fails($$select public.save_review(5,'')$$,'permission denied','visitante no puede reseñar');
 select t.fails($$select * from public.offer_codes$$,'permission denied','visitante no lee códigos');
 select t.fails($$select * from public.entitlements$$,'permission denied','visitante no lee accesos');
+select t.fails($$select public.admin_subscriptions()$$,'permission denied','visitante no ve cuántas suscripciones hay');
 select t.fails($$select public.member_name('00000000-0000-0000-0000-000000000001')$$,'permission denied','función interna cerrada');
 select t.fails($$select public.stripe_apply('e','x',null,'p','x',now(),false,false)$$,'permission denied','visitante no escribe pagos');
 select t.ok((select count(*)=0 from public.forum_list()),'visitante sí puede leer el foro');
@@ -41,6 +42,7 @@ select t.fails($$select public.stripe_apply('e','x',auth.uid(),'suscripcion','x'
 select t.fails($$insert into public.entitlements(user_id,product_id,source,external_id) values(auth.uid(),'suscripcion','admin','x')$$,'permission denied','una cuenta no puede insertar acceso');
 select t.fails($$select public.admin_create_offer('Regalo','suscripcion',12,'','',now()+interval '1 day',1)$$,'admin_required','solo administradores crean QR');
 select t.fails($$select public.admin_members()$$,'admin_required','solo administradores ven cuentas');
+select t.fails($$select public.admin_subscriptions()$$,'admin_required','solo administradores ven cuántas suscripciones hay');
 insert into t.v values('tema',to_jsonb(public.forum_post_topic('¿Cómo secan la cáscara?','Busco tiempos para mango y piña.','tecnicas')));
 select t.fails(format('select public.forum_post_topic(%L,%L)',title,body),'forbidden_language','filtro: '||title) from (values
   ('Eres un pendejo','Mensaje normal'),('Mensaje normal','qué  P U T A  cosa'),('Mensaje normal','eres un p3nd3j0'),('Mensaje normal','puuuutos todos'),('Mensaje normal','C.A.B.R.O.N'),('Mensaje normal','¡Cabrón!'),('Mensaje normal','hijo   de puta'),('Mensaje normal','qué c0ño')) v(title,body);
@@ -167,4 +169,17 @@ select t.fails($$select public.apple_apply(auth.uid(),auth.uid(),'com.balcondelz
 select public.delete_my_account('ELIMINAR'); reset role;
 insert into auth.users(id,email,email_confirmed_at) values('00000000-0000-0000-0000-0000000000a3','iphone@ejemplo.com',now());
 select t.ok(t.apple('a3','a1','c1','2 months','1 day','5 days')='ok','Apple: quien borró su cuenta recupera su compra en la nueva');
+
+-- Conteo de suscripciones: una por persona, y lo pagado aparte de lo regalado.
+delete from public.entitlements;
+insert into public.entitlements(user_id,product_id,source,external_id,expires_at,renews,revoked) select ('00000000-0000-0000-0000-0000000000'||who)::uuid,product,source,'conteo'||n,now()+ends,renews,revoked from (values
+ (1,'01','suscripcion','regalo',interval '1 year',false,false),(2,'01','suscripcion','stripe',interval '1 month',true,false),(3,'02','suscripcion','regalo',interval '1 year',false,false),
+ (4,'03','suscripcion','admin',interval '1 month',false,false),(5,'05','suscripcion','apple',interval '1 month',false,false),(6,'07','suscripcion','stripe',interval '-1 day',true,false),
+ (7,'0a','suscripcion','stripe',interval '1 year',true,true),(8,'a2','libro-pdf','stripe',null,false,false)) v(n,who,product,source,ends,renews,revoked);
+set role authenticated; select set_config('test.uid','00000000-0000-0000-0000-00000000000a',false);
+select t.ok(public.admin_subscriptions()-'items'='{"total":4,"stripe":1,"apple":1,"regalo":1,"admin":1,"ending":1}','cuenta activas por origen, sin repetir personas, vencidas, reembolsadas ni libros');
+select t.ok(jsonb_array_length(public.admin_subscriptions()->'items')=4 and public.admin_subscriptions()->'items' @> '[{"name":"Ana","source":"stripe","renews":true}]','la lista dice quién y de dónde viene');
+reset role; delete from public.entitlements; set role authenticated;
+select t.ok(public.admin_subscriptions()='{"total":0,"stripe":0,"apple":0,"regalo":0,"admin":0,"ending":0,"items":[]}','sin suscripciones responde ceros');
+reset role;
 select 'TODO BIEN' resultado;

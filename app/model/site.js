@@ -29,27 +29,19 @@ const defaultPages = () => ({
       { id: 'nuevo-2', eyebrow: '', title: 'El libro ya está en la app', text: '41 recetas del laboratorio para leer en línea.', linkLabel: 'Ver el libro', link: '#libro', image: photoOf('cuaderno', 50, 50, 'Cuaderno de notas del laboratorio') },
       { id: 'nuevo-3', eyebrow: '', title: 'Abrimos el foro', text: 'Pregunta, responde y cuenta qué te salió.', linkLabel: 'Entrar al foro', link: '#comunidad/foro', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo') },
     ] }),
-    section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir.', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.\n\nEmpezamos en 2018. En 2026 decidimos hacer esta aplicación para llegar a más gente, formar comunidad y llevar más lejos ese sentido ecológico de reciclar y aprovechar.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
-      { id: 'q-quien', label: 'Quiénes', value: 'El chef Checo y el equipo de cocina de Balcón del Zócalo' },
-      { id: 'q-donde', label: 'Dónde', value: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México' },
-      { id: 'q-cuando', label: 'Desde cuándo', value: '2018, y con esta aplicación desde 2026' },
+    section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir.', text: 'Desde 2018 fermentamos, conservamos y aprovechamos cada ingrediente completo para que en la cocina se tire menos.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [] }),
+    section('tarjetas', 'inicio-secciones', { eyebrow: '', title: 'Explora', columns: 4, items: [
+      { id: 'c-recetario', eyebrow: '', title: 'Recetario', text: 'Recetas y fermentos paso a paso.', link: '#recetario', image: photoOf('fermentos', 50, 60) },
+      { id: 'c-libro', eyebrow: '', title: 'Libro', text: '41 recetas para leer o guardar en PDF.', link: '#libro', image: photoOf('cuaderno', 50, 50) },
+      { id: 'c-medio', eyebrow: '', title: 'En el Medio', text: 'Lo que publican las revistas de cocina.', link: '#medio', image: photoOf('pizarron', 50, 50) },
+      { id: 'c-visitanos', eyebrow: '', title: 'Visítanos', text: 'Nuestras mesas y cómo reservar.', link: '#visitanos', image: photoOf('chef-zocalo', 38, 45) },
     ] }),
-    section('tarjetas', 'inicio-secciones', { eyebrow: 'Explora', title: 'Entra por donde quieras', columns: 2, items: [
-      { id: 'c-recetario', eyebrow: 'Recetario', title: 'Procesos que dejan huella', text: 'Fermentos, bebidas y aprovechamientos paso a paso.', link: '#recetario', image: photoOf('fermentos', 50, 60) },
-      { id: 'c-comunidad', eyebrow: 'Comunidad', title: 'Del descarte al descubrimiento', text: 'Lo que otras cocinas están investigando, y el foro para platicarlo.', link: '#comunidad', image: photoOf('equipo', 50, 40) },
-      { id: 'c-comparte', eyebrow: 'Comunidad', title: 'Comparte tu trabajo', text: 'Tu investigación o tu receta puede llegar al laboratorio.', link: '#comunidad/comparte', image: photoOf('chef-probando', 60, 30) },
-      { id: 'c-libro', eyebrow: 'Libro', title: 'Descarga el libro en PDF', text: '41 recetas del laboratorio para guardar y consultar sin conexión.', link: '#libro', image: photoOf('cuaderno', 50, 50) },
+    section('accesos', 'inicio-comunidad', { tone: 'elevado', eyebrow: 'Comunidad', title: 'Aquí se cocina entre todos', text: '', linkLabel: 'Entrar a Comunidad', link: '#comunidad', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo'), items: [
+      { id: 'a-foro', title: 'Pregunta en el foro', text: 'Pide ayuda o cuenta qué te salió.', link: '#comunidad/foro' },
+      { id: 'a-trabajos', title: 'Descubre trabajos', text: 'Mira lo que investigan otras cocinas.', link: '#comunidad' },
+      { id: 'a-comparte', title: 'Comparte el tuyo', text: 'Manda tu receta o investigación.', link: '#comunidad/comparte' },
+      { id: 'a-resenas', title: 'Califica con estrellas', text: 'Dinos qué te parece I+D Balcón.', link: '#comunidad/resenas' },
     ] }),
-    section('banner', 'inicio-recetario', { height: 'media', layout: 'lado', align: 'izquierda', veil: 40, autoplay: 0, slides: [{ id: 'rec-1', eyebrow: 'Recetario', title: 'Cocina con lo que otros tiran', text: 'Kombucha, miso, tepache, garum, polvos y conservas. Cada ficha dice qué necesitas, cómo se hace y qué cuidar.', linkLabel: 'Abrir el recetario', link: '#recetario', image: photoOf('frascos', 50, 50, 'Frascos con ingredientes en conserva') }] }),
-    section('recetas', 'inicio-recetas', { eyebrow: '', title: 'Para empezar', category: 'Todos', amount: 8 }),
-    section('cifras', 'inicio-resultados', { tone: 'elevado', eyebrow: 'Resultados', title: 'Lo que hemos visto hasta hoy', items: [
-      { id: 'r-recetas', value: '41', label: 'recetas probadas y documentadas en el libro' },
-      { id: 'r-escuelas', value: '35', label: 'escuelas de la Ciudad de México y sus alrededores colaboran con nuestro programa de practicantes' },
-    ] }),
-    section('texto', 'inicio-aplicaciones', { eyebrow: 'Aplicaciones', title: 'De la prueba al plato', text: 'Un fermento no termina en el frasco. En Aplicaciones reunimos usos concretos: salsas, sales, jarabes y masas que salen de una merma y vuelven a la carta.', linkLabel: 'Ver aplicaciones', link: '#recetario/categoria/aplicaciones', align: 'centro' }),
-    section('medios', 'inicio-medios', { eyebrow: 'En el Medio', title: 'Lo que se está publicando', layout: 'compacto' }),
-    section('resenas', 'inicio-resenas', { tone: 'elevado', eyebrow: 'Reseñas', title: 'Lo que opina la comunidad' }),
-    section('foro', 'inicio-foro', { eyebrow: 'Foro de la comunidad', title: 'Pregunta, responde, cuenta qué te salió', amount: 4 }),
   ],
   conocer: [
     section('globos', 'conocer-globos', { eyebrow: 'Conocer más', title: 'Toca un globo', text: 'Cada uno cuenta una parte de lo que hacemos en el laboratorio.', items: [
@@ -61,11 +53,21 @@ const defaultPages = () => ({
       { id: 'g-buscamos', label: '¿Qué buscamos?', text: 'Aprovechar cada ingrediente completo y compartir lo aprendido con cocinas, estudiantes y curiosos.', image: photoOf('frascos') },
       { id: 'g-resultados', label: '¿Qué ha salido?', text: 'Un libro con 41 recetas y una biblioteca de fermentos y conservas que sigue creciendo.', image: photoOf('repisa') },
     ] }),
+    section('fotoTexto', 'conocer-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir.', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.\n\nEmpezamos en 2018. En 2026 decidimos hacer esta aplicación para llegar a más gente, formar comunidad y llevar más lejos ese sentido ecológico de reciclar y aprovechar.', linkLabel: '', link: '', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
+      { id: 'q-quien', label: 'Quiénes', value: 'El chef Checo y el equipo de cocina de Balcón del Zócalo' },
+      { id: 'q-donde', label: 'Dónde', value: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México' },
+      { id: 'q-cuando', label: 'Desde cuándo', value: '2018, y con esta aplicación desde 2026' },
+    ] }),
+    section('cifras', 'conocer-resultados', { tone: 'elevado', eyebrow: 'Resultados', title: 'Lo que hemos visto hasta hoy', items: [
+      { id: 'r-recetas', value: '41', label: 'recetas probadas y documentadas en el libro' },
+      { id: 'r-escuelas', value: '35', label: 'escuelas de la Ciudad de México y sus alrededores colaboran con nuestro programa de practicantes' },
+    ] }),
     section('fotoTexto', 'conocer-libro', { side: 'izquierda', eyebrow: 'El libro', title: BOOK_TITLE, text: 'Este recetario reúne el trabajo de fermentación, conservación y aprovechamiento de la cocina de I+D. Cada preparación ha sido probada, ajustada y documentada.', linkLabel: 'Ver el libro', link: '#libro', image: { ...photoOf('portada-libro'), fit: 'contain' }, facts: [] }),
   ],
   recetario: [
-    section('encabezado', 'recetario-titulo', { eyebrow: '', title: 'Recetario', text: 'Procesos que dejan huella: recetas, fermentos y aprovechamientos del laboratorio.' }),
+    section('encabezado', 'recetario-titulo', { eyebrow: '', title: 'Recetario', text: 'Procesos que dejan huella: recetas, fermentos y aprovechamientos del laboratorio. Cada ficha dice qué necesitas, cómo se hace y qué cuidar.' }),
     section('modulo', 'recetario-lista', { module: 'recetario' }),
+    section('texto', 'recetario-aplicaciones', { tone: 'elevado', eyebrow: 'Aplicaciones', title: 'De la prueba al plato', text: 'Un fermento no termina en el frasco. En Aplicaciones reunimos usos concretos: salsas, sales, jarabes y masas que salen de una merma y vuelven a la carta.', linkLabel: 'Ver aplicaciones', link: '#recetario/categoria/aplicaciones', align: 'centro' }),
   ],
   libro: [
     section('modulo', 'libro-ficha', { module: 'libro' }),

@@ -4,17 +4,18 @@ import { icon } from '../lib/icons.js';
 import { compressImage, photo } from '../lib/image.js';
 import { service, state, exampleWorks, publishSite } from '../store.js';
 import { PENDING_ACTIVATION } from '../services/errors.js';
-import { loadInto, requireAccount, emptyState, topicRow, openContentMenu, checkLanguage, TOPIC_CATEGORIES } from './live.js';
+import { loadInto, requireAccount, emptyState, mountReviews, topicRow, openContentMenu, checkLanguage, TOPIC_CATEGORIES } from './live.js';
 
 export const KIND_LABEL = { research: 'Investigación', development: 'Receta' };
-const TABS = [['trabajos', 'Trabajos', '#comunidad'], ['foro', 'Foro', '#comunidad/foro'], ['comparte', 'Comparte tu trabajo', '#comunidad/comparte']];
+const TABS = [['trabajos', 'Trabajos', '#comunidad'], ['foro', 'Foro', '#comunidad/foro'], ['comparte', 'Comparte tu trabajo', '#comunidad/comparte'], ['resenas', 'Reseñas', '#comunidad/resenas']];
 
 export const mountCommunity = (box, context) => {
   const [tab = 'trabajos', detail] = context.params;
   const active = TABS.some(([id]) => id === tab) ? tab : 'trabajos';
   render(box, html`<nav class="pestanas" aria-label="Comunidad">${TABS.map(([id, label, link]) => html`<a href="${link}" ${id === active && 'aria-current="page"'}>${label}</a>`)}</nav><div data-tab></div>`);
+  const tabs = $('.pestanas', box); const current = $('[aria-current]', tabs); tabs.scrollLeft = current.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - current.offsetWidth) / 2; // en teléfono la última pestaña queda fuera de la vista
   const content = $('[data-tab]', box);
-  if (active === 'foro') { if (detail === 'nuevo') mountNewTopic(content); else if (detail) mountThread(content, detail); else mountForum(content); } else if (active === 'comparte') mountShare(content); else mountWorks(content);
+  if (active === 'foro') { if (detail === 'nuevo') mountNewTopic(content); else if (detail) mountThread(content, detail); else mountForum(content); } else if (active === 'comparte') mountShare(content); else if (active === 'resenas') { render(content, html`<div data-live></div>`); mountReviews(content, {}, context); } else mountWorks(content);
 };
 
 // ───── Trabajos ─────

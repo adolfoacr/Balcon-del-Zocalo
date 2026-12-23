@@ -37,6 +37,13 @@ const toast = (page, text) => page.getByText(text).first().waitFor();
 const edit = async (page) => { await page.evaluate(() => dispatchEvent(new Event('editar'))); await page.waitForSelector('.ed-superior'); await page.waitForSelector('.ed-barra', { state: 'attached' }); };
 const act = async (page, section, name) => { await page.locator(`#${section}`).scrollIntoViewIfNeeded(); await page.locator(`#${section}`).hover({ position: { x: 200, y: 60 } }); await page.locator(`#${section} .ed-barra [data-act=${name}]`).click(); };
 const order = (page) => page.$$eval('[data-section]', (nodes) => nodes.map((node) => node.dataset.section));
+// Desliza con el dedo de verdad: `distance` negativa va hacia la izquierda. Con `hold` deja el dedo puesto.
+const swipe = async (page, selector, distance, { hold = false } = {}) => {
+  const touch = await page.context().newCDPSession(page); const box = await page.locator(selector).first().boundingBox(); const x = box.x + box.width / 2; const y = Math.max(box.y, 0) + 120;
+  const send = (type, at) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x: at, y }] });
+  await send('touchStart', x); for (let step = 1; step <= 5; step += 1) await send('touchMove', x + (distance * step) / 5);
+  if (!hold) await send('touchEnd'); return () => send('touchEnd');
+};
 const site = (page) => page.evaluate(async () => structuredClone((await import('/app/store.js')).state.site));
 
 const ROUTES = ['#inicio', '#conocer', '#recetario', '#recetario/libro-kombucha', '#libro', '#comunidad', '#comunidad/foro', '#comunidad/foro/t-1', '#comunidad/comparte', '#medio', '#visitanos', '#planes', '#canjear', '#cuenta', '#cuenta/crear', '#contacto', '#normas', '#privacidad', '#terminos'];
@@ -162,20 +169,21 @@ test('solo quien tiene cuenta escribe en el foro, y el filtro detiene groserías
   await become(page, 'admin'); await go(page, '#admin/moderacion'); await page.locator('.reporte').getByText('Una duda de masa madre').waitFor(); await page.click('[data-action=hide]'); await page.getByText('No hay reportes pendientes').waitFor(); await close(page);
 });
 test('una persona deja una sola reseña, solo con estrellas, y puede cambiarla', async () => {
-  const page = await open('visitante'); const reviews = page.locator('.resenas'); await reviews.scrollIntoViewIfNeeded(); await page.click('[data-rate="3"]'); await page.getByText('Entra con tu cuenta').waitFor(); await become(page, 'cuenta'); await reviews.scrollIntoViewIfNeeded();
+  const page = await open('visitante', '#comunidad/resenas'); const reviews = page.locator('.resenas'); await reviews.scrollIntoViewIfNeeded(); await page.click('[data-rate="3"]'); await page.getByText('Entra con tu cuenta').waitFor(); await become(page, 'cuenta'); await reviews.scrollIntoViewIfNeeded();
   for (const value of [4, 5]) { await page.click(`[data-rate="${value}"]`); await page.locator(`[data-rate="${value}"][aria-pressed=true]`).waitFor(); }
-  assert.equal(await page.locator('.s-resenas textarea, .s-resenas input').count(), 0); assert.deepEqual(await page.evaluate(async () => (await import('/app/store.js')).service.data.reviews.filter((item) => item.author_id === 'u-ana').map((item) => item.rating)), [5]); await close(page);
+  assert.equal(await page.locator('.resenas textarea, .resenas input').count(), 0); assert.deepEqual(await page.evaluate(async () => (await import('/app/store.js')).service.data.reviews.filter((item) => item.author_id === 'u-ana').map((item) => item.rating)), [5]); await close(page);
 });
 test('Visítanos muestra los tres restaurantes, cada uno con su reserva, y el mapa', async () => {
   const page = await open('visitante', '#visitanos');
   for (const [id, path] of [['balcon', 'el-balcon-del-zocalo'], ['salon-central', 'salon-central'], ['taco-tasting-room', 'taco-tasting-room']]) { const link = await page.locator(`#visitanos-${id} .lamina.activa .boton`).getAttribute('href'); assert.ok(link.startsWith(`https://www.opentable.com/r/${path}`), link); }
   await page.click('[data-map]'); assert.match(await page.locator('.mapa-marco iframe').getAttribute('src'), /google\.com\/maps/); await close(page);
 });
-test('en Visítanos las fotos pasan solas, también con movimiento reducido, y se pueden detener', async () => {
+test('en Visítanos las fotos pasan solas, también con movimiento reducido, y se deslizan con el dedo a los dos lados', async () => {
   const page = await open('visitante', '#visitanos', PHONE); const active = () => page.$eval('#visitanos-balcon .lamina.activa', (node) => node.dataset.item);
   const changesFrom = async (id) => { await page.waitForFunction((before) => document.querySelector('#visitanos-balcon .lamina.activa').dataset.item !== before, id, { timeout: 9000 }); return active(); };
-  const first = await active(); const second = await changesFrom(first); await page.locator('#visitanos-balcon [data-move="-1"]').tap(); assert.equal(await active(), first); assert.equal(await changesFrom(first), second);
-  await page.locator('#visitanos-balcon [data-pause]').tap(); await page.waitForTimeout(6500); assert.equal(await active(), second); await close(page);
+  const first = await active(); const second = await changesFrom(first); const photos = '#visitanos-balcon .laminas'; await page.locator(photos).scrollIntoViewIfNeeded();
+  await swipe(page, photos, 110); assert.equal(await active(), first); await swipe(page, photos, -110); assert.equal(await active(), second); await swipe(page, photos, -20); assert.equal(await active(), second, 'un roce no la cambia');
+  const lift = await swipe(page, photos, -20, { hold: true }); await page.waitForTimeout(6500); assert.equal(await active(), second, 'con el dedo encima espera'); await lift(); assert.equal(await changesFrom(second), first); await close(page);
 });
 test('la demostración parte del contenido publicado, con sus fotos', async () => {
   const page = await open(); const blocks = [{ id: 'b', type: 'carousel', title: 'Salón Central', buttonLabel: 'RESERVA', slides: [{ image: 'assets/fotos/repisa.webp' }, { image: 'assets/fotos/mesa.webp' }] }];
@@ -193,10 +201,17 @@ test('un trabajo se envía, se responde y se borra', async () => {
   await become(page, 'cuenta'); await go(page, '#comunidad/comparte'); await page.getByText('Lo probamos en el laboratorio.').waitFor(); await page.click('[data-mine] [data-delete]'); await page.locator('dialog').getByRole('button', { name: 'Borrar' }).click(); await page.getByText('Todavía no envías ninguno').waitFor(); await close(page);
 });
 test('la historia del proyecto y los créditos del libro están a la vista, en su orden', async () => {
-  const page = await open('visitante', '#inicio', PHONE); assert.match(await page.locator('.datos').first().innerText(), /2018[^]*2026/); assert.match(await page.locator('.cifras').innerText(), /35\s+escuelas/);
-  await page.goto(page.url().replace('#inicio', '#conocer')); await page.getByRole('button', { name: '¿Desde cuándo?' }).click(); await page.getByText('Desde 2018. En 2026').waitFor();
+  const page = await open('visitante', '#conocer', PHONE); assert.match(await page.locator('.datos').first().innerText(), /2018[^]*2026/); assert.match(await page.locator('.cifras').innerText(), /35\s+escuelas/);
+  await page.getByRole('button', { name: '¿Desde cuándo?' }).click(); await page.getByText('Desde 2018. En 2026').waitFor();
   await page.goto(page.url().replace('#conocer', '#libro')); await page.locator('.personas li').first().waitFor();
   assert.deepEqual(await page.locator('.personas li div b').allInnerTexts(), ['Chef Pepe Salinas', 'Adolfo Mario Negrón Ojeda', 'Diana Cárdenas', 'Chef Checo']); assert.match(await page.locator('.personas li').first().innerText(), /Dirección general/); await close(page);
+});
+test('Inicio es corto: un solo bloque de Comunidad, accesos a lo demás y carruseles sin botones a la vista', async () => {
+  const page = await open('visitante', '#inicio', PHONE); assert.deepEqual(await order(page), ['inicio-nuevo', 'inicio-quienes', 'inicio-secciones', 'inicio-comunidad']);
+  assert.deepEqual(await page.locator('#inicio-secciones .tarjeta').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), ['#recetario', '#libro', '#medio', '#visitanos']);
+  for (const [name, hash] of [['Pregunta en el foro', '#comunidad/foro'], ['Descubre trabajos', '#comunidad'], ['Comparte el tuyo', '#comunidad/comparte'], ['Califica con estrellas', '#comunidad/resenas']]) { await page.locator('#inicio-comunidad').getByRole('link', { name }).tap(); await page.waitForFunction((target) => location.hash === target, hash); await page.locator('.pestanas [aria-current]').waitFor(); await go(page, '#inicio'); }
+  for (const route of ['#inicio', '#visitanos', '#medio']) { await go(page, route); await page.locator('.controles-teclado').first().waitFor({ state: 'attached' }); const sizes = await page.locator('.controles-teclado button').evaluateAll((buttons) => buttons.map((button) => button.offsetWidth)); assert.ok(sizes.every((width) => width <= 1), route); }
+  await page.locator('.controles-teclado button').first().focus(); await page.keyboard.press('Tab'); assert.ok(await page.evaluate(() => document.activeElement.offsetWidth > 40), 'con el teclado sí aparecen'); await close(page);
 });
 test('un administrador sube, ordena y quita fotos de «Lo Nuevo» desde el teléfono, y pasan solas en Inicio', async () => {
   const page = await open('admin', '#inicio', PHONE); const slides = page.locator('#inicio-nuevo .lamina'); const rows = page.locator('[data-photos] li'); const before = await slides.count();
@@ -217,7 +232,7 @@ test('cada revista pasa sus notas sola, con la foto arriba y los dos botones deb
   assert.equal(await slide.getByRole('link', { name: 'Leer la nota' }).getAttribute('href'), source.items[0].url); assert.equal(await slide.getByRole('link', { name: `Visita ${source.name}` }).getAttribute('href'), source.home);
   const [photo, title] = await slide.evaluate((node) => [node.querySelector('.revista-foto').getBoundingClientRect().bottom, node.querySelector('h3').getBoundingClientRect().top]); assert.ok(title >= photo, 'el texto va debajo de la foto');
   await page.waitForFunction(([name, first]) => document.querySelector(`.revista[data-revista="${name}"] .activa`).dataset.item !== first, [source.name, source.items[0].id], { timeout: 9000 }); assert.equal(await active(), source.items[1].id);
-  await card.locator('[data-pause]').tap(); await page.waitForTimeout(8000); assert.equal(await active(), source.items[1].id); await close(page);
+  await swipe(page, `.revista[data-revista="${source.name}"]`, 110); assert.equal(await active(), source.items[0].id); await swipe(page, `.revista[data-revista="${source.name}"]`, -110); assert.equal(await active(), source.items[1].id); assert.equal(new URL(page.url()).hash, '#medio', 'deslizar no abre la nota'); await close(page);
 });
 test('una revista caída abre su copia guardada o un resumen, nunca una página rota', async () => {
   const page = await open('visitante', '#medio'); await page.waitForSelector('.revista'); const media = JSON.parse(await readFile(join(ROOT, 'data/media-news.json'), 'utf8')); assert.equal(await page.locator('.revista').count(), media.sources.length);
@@ -225,7 +240,7 @@ test('una revista caída abre su copia guardada o un resumen, nunca una página 
     const banner = page.locator(`.revista[data-revista="${down.name}"]`); const links = await banner.locator('a').evaluateAll((list) => list.map((link) => link.href)); assert.ok(links.every((link) => !link.startsWith(down.home)), `enlace a la página caída: ${links}`);
 if (down.archive) { assert.match(await banner.locator('.activa .boton.dorado').getAttribute('href'), /^https:\/\/web\.archive\.org\//); assert.equal(await banner.locator('.activa .boton.linea').getAttribute('href'), down.archive[down.home]); }
     const withoutCopy = down.items.findIndex((item) => !down.archive?.[item.url]);
-    if (withoutCopy >= 0) { const position = await banner.locator('.lamina').evaluateAll((slides) => slides.findIndex((slide) => slide.querySelector('[data-source]'))); await banner.locator(`[data-slide="${position}"]`).click(); await banner.locator('.activa [data-source].boton').click(); await page.locator('dialog').getByText('Buscar la nota').waitFor(); await page.keyboard.press('Escape'); }
+    if (withoutCopy >= 0) { await banner.evaluate((node) => node.showSlide(node.querySelector('.lamina:has([data-source])').dataset.item)); await banner.locator('.activa [data-source].boton').click(); await page.locator('dialog').getByText('Buscar la nota').waitFor(); await page.keyboard.press('Escape'); }
   }
   await close(page);
 });

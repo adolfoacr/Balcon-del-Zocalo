@@ -28,7 +28,7 @@ const slide = (source, item, index) => {
 };
 const magazine = (source) => html`<article class="revista" data-revista="${source.name}" aria-label="${source.name}" aria-roledescription="carrusel"><p class="cinta">${source.name}</p>
   <div class="laminas">${source.items.map((item, index) => slide(source, item, index))}</div>
-  <div class="revista-pie">${source.items.length > 1 && carouselControls(source.items.map((item) => item.title), { noun: 'notas' })}<span>${isHealthy(source) ? `Actualizado ${timeAgo(source.lastOkAt)}` : 'Su sitio está caído. Abrimos copias guardadas.'}</span></div></article>`;
+  <div class="revista-pie">${source.items.length > 1 && carouselControls('nota')}<span>${isHealthy(source) ? `Actualizado ${timeAgo(source.lastOkAt)}` : 'Su sitio está caído. Abrimos copias guardadas.'}</span></div></article>`;
 const latestNote = ({ source, item }) => html`<a class="nota" data-revista="${source.name}" ${articleLink(source, item)}>${articlePhoto(source, item)}<p class="cinta">${source.name}</p><h3>${item.title}</h3></a>`;
 
 const openSummary = (source, item) => {
@@ -54,7 +54,7 @@ export const mountMedia = (root, props, context) => {
   draw($('[data-live]', root), props).then(() => {
     if (isGone) return;
     // Cada revista lleva su propio ritmo para que no cambien todas al mismo tiempo.
-    stops = $$('.revista', root).map((card, index) => startCarousel(card, { seconds: context.editing ? 0 : SECONDS + (index % 3) * 0.8, visible: 0.4, noun: 'notas' }));
+    stops = $$('.revista', root).map((card, index) => startCarousel(card, { seconds: context.editing ? 0 : SECONDS + (index % 3) * 0.8, visible: 0.4 }));
   });
   return () => { isGone = true; stops.forEach((stop) => stop?.()); };
 };

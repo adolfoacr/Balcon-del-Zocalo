@@ -129,7 +129,7 @@ const mountShare = (box) => {
       const attachments = [];
       for (const file of files) attachments.push(await service.uploadWork(file.type.startsWith('image/') ? await compressImage(file) : file));
       await service.rpc('submit_work_with_visibility', { work_title: values.title, work_kind: values.kind, work_summary: values.summary, work_body: values.body, work_reference: values.reference, work_attachments: attachments, work_visibility: values.visibility });
-      localStorage.removeItem(DRAFT); form.reset(); toast('Recibimos tu trabajo. ¡Gracias por compartirlo!'); loadMine();
+      localStorage.removeItem(DRAFT); toast('Recibimos tu trabajo. ¡Gracias por compartirlo!'); mountShare(box);
     });
   });
   loadMine();

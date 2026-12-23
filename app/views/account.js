@@ -49,7 +49,6 @@ export const accountPage = {
   },
   mount: (root, [view]) => {
     if (isLoading(view)) return;
-    service.notice = ''; service.issue = '';
     if (view === 'pago-listo' && service.user) setTimeout(async () => { await loadAccount(); if (location.hash === '#cuenta/pago-listo') history.replaceState(null, '', '#cuenta'); dispatchEvent(new Event('hashchange')); }, 4000);
     root.addEventListener('click', (event) => {
       const reveal = event.target.closest('[data-reveal]'); if (reveal) { const input = reveal.previousElementSibling; input.type = input.type === 'password' ? 'text' : 'password'; }
@@ -60,7 +59,7 @@ export const accountPage = {
       if (event.target.closest('[data-delete-account]')) deleteAccount();
       const unblock = event.target.closest('[data-unblock]'); if (unblock) withBusy(unblock, async () => { await service.rpc('unblock_author', { p_block: unblock.dataset.unblock }); unblock.closest('li').remove(); });
     });
-    root.addEventListener('submit', (event) => { event.preventDefault(); const form = event.target; withBusy($('.boton', form), () => SUBMIT[form.dataset.form](formValues(form), form)); });
+    root.addEventListener('submit', (event) => { event.preventDefault(); const form = event.target; service.notice = ''; service.issue = ''; withBusy($('.boton', form), () => SUBMIT[form.dataset.form](formValues(form), form)); });
     const notices = $('[data-notices]', root); if (notices) mountNotices(notices);
     const blocks = $('[data-blocks]', root); if (blocks) service.rpc('my_blocks').then((list) => list.length && render(blocks, html`<h3>Personas bloqueadas</h3><ul class="accesos">${list.map((item) => html`<li><b>${item.name}</b><button type="button" class="enlace" data-unblock="${item.id}">Desbloquear</button></li>`)}</ul>`)).catch(() => null);
   },

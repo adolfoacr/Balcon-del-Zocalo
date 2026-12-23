@@ -79,6 +79,8 @@ export const withBusy = async (button, task) => {
     if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
   }
 };
+// Hay algo escrito sin enviar, o alguien está escribiendo: volver a dibujar la página se lo borraría.
+export const isTyping = () => Boolean(document.activeElement?.matches('input:not([type=radio],[type=checkbox],[type=range]), textarea')) || $$('form input:not([type=radio],[type=checkbox]), form textarea').some((field) => field.value !== field.defaultValue);
 export const formValues = (form) => Object.fromEntries(new FormData(form));
 export const copyText = async (text) => { await navigator.clipboard.writeText(text); toast('Copiado'); };
 export const downloadFile = (name, content, type = 'text/plain') => {

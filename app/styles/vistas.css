@@ -22,3 +22,5 @@
 .trabajo-abrir .foto{width:100%;aspect-ratio:3/2;border-radius:var(--radio-chico);margin-bottom:16px}.ejemplo-foto{display:block;aspect-ratio:3/2;border-radius:var(--radio);margin:16px 0}.pasos-cortos{counter-reset:paso;margin-bottom:34px}.pasos-cortos li{counter-increment:paso;position:relative;padding:12px 0 12px 44px}.pasos-cortos li::before{content:counter(paso);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--elevado);color:var(--dorado);font-weight:700}.pasos-cortos b,.pasos-cortos span{display:block}.pasos-cortos span{color:var(--suave);font-size:.94rem}
 
 [data-plans]~.acciones{margin-block:28px 20px}
+/* Las notas al pie de una lista o de un aviso respiran igual que el resto. */
+[data-list]+.suave{margin-top:18px}.regalo-linea+.suave{margin-top:14px}

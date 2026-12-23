@@ -5,7 +5,7 @@ import { SYSTEM_PAGES } from '../model/site.js';
 import { sortable } from './sortable.js';
 
 const RESERVED = [...Object.keys(SYSTEM_PAGES), 'admin', 'cuenta', 'planes', 'canjear', 'contacto', 'normas', 'privacidad', 'terminos', 'nota', 'noticias', 'novedades', 'comparte'];
-const pageId = (title, site) => { const base = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'pagina'; const taken = new Set([...RESERVED, ...site.customPages.map((page) => page.id)]); let id = /^[a-z]/.test(base) ? base : `p-${base}`; for (let number = 2; taken.has(id); number += 1) id = `${base}-${number}`; return id; };
+const pageId = (title, site) => { const base = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'pagina'; const taken = new Set([...RESERVED, ...site.customPages.map((page) => page.id)]); const first = /^[a-z]/.test(base) ? base : `p-${base}`; let id = first; for (let number = 2; taken.has(id); number += 1) id = `${first}-${number}`; return id; };
 
 export const openPages = (draft, { changed, goTo }) => openDialog(html`<h2>Menú y páginas</h2><p class="suave">Arrastra para ordenar. El ojo muestra u oculta la página en el menú.</p><ol class="ed-menu"></ol><form class="linea-correo"><label><span class="oculto-visual">Nombre de la página nueva</span><input name="title" required maxlength="40" placeholder="Nombre de la página nueva"></label><button class="boton dorado">Crear página</button></form>`, { onOpen: (dialog, close) => {
   const list = $('ol', dialog); const { site } = draft; const isCustom = (id) => site.customPages.some((page) => page.id === id);

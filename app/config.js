@@ -12,6 +12,9 @@ export const config = {
   // En iPhone, Apple exige su propia compra integrada y no admite códigos externos que abran contenido.
   features: { stripe: channel === 'web', offers: channel === 'web', apple: channel === 'ios', plans: channel === 'web' || channel === 'ios' },
   address: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México',
+  // Responsable ante la ley. Mientras falte un dato, los textos legales avisan que son preliminares. No se inventan:
+  // los da el restaurante. El correo de contacto se escribe en el panel, en «Libro y marca». `updated` cambia con cada edición de esos textos.
+  legal: { company: '', address: '', phone: '', updated: '23 de diciembre de 2026' },
 };
 // La dirección se toma de donde esté publicada la app: al mudar de alojamiento no hay nada que cambiar.
 // La app de iPhone trae sus propios archivos, así que lleva anotada la dirección pública (iphone/preparar.mjs).

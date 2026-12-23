@@ -38,13 +38,23 @@ Haz todo primero en **modo de prueba**.
    - `charge.refunded`
    - `charge.dispute.created`
 6. Copia el secreto de firma (`whsec_…`) y guárdalo en Supabase como `STRIPE_WEBHOOK_SECRET`.
-7. En Stripe activa el portal de clientes: **Settings → Billing → Customer portal**.
-8. En la app entra a **Panel → Suscripción y precios** y escribe los precios. No hace falta crear productos en Stripe.
-9. Paga con la tarjeta de prueba `4242 4242 4242 4242` y revisa que tu cuenta muestre la suscripción.
+7. En Stripe activa el portal de clientes: **Settings → Billing → Customer portal**. Deja activada la opción de cancelar suscripciones, al final del periodo: la ley mexicana exige poder cancelar de inmediato y los términos lo prometen.
+8. En Stripe entra a **Settings → Billing → Subscriptions and emails** y activa **Send emails about upcoming renewals**. En **Prevent failed payments → Upcoming renewal events** elige 7 días o más: la ley pide avisar al menos cinco días naturales antes de cada renovación.
+9. En la app entra a **Panel → Suscripción y precios** y escribe los precios totales, con IVA. No hace falta crear productos en Stripe.
+10. Paga con la tarjeta de prueba `4242 4242 4242 4242` y revisa que tu cuenta muestre la suscripción.
 
 Cuando funcione, cambia las dos claves de Stripe por las reales y vuelve a crear el webhook en modo real.
 
-## 5. Cobros en el iPhone
+## 5. Datos legales
+
+El aviso de privacidad y los términos dicen «Texto preliminar» mientras falte alguno de estos datos del responsable. La ley pide mostrarlos antes de cobrar.
+
+- Razón social, domicilio legal y teléfono: en `app/config.js`, en `legal`.
+- Correo de contacto: en **Panel → Libro y marca**.
+
+Los textos están en `app/views/legal.js`. Si cambia qué datos se guardan, quién los recibe o cómo se cobra, hay que cambiarlos también, junto con la fecha `updated` de `app/config.js`. Conviene que un abogado los revise antes de cobrar.
+
+## 6. Cobros en el iPhone
 
 Los hace Apple, no Stripe. Necesitan la cuenta de desarrollador de Apple. Los pasos están en [iphone/PUBLICAR.md](iphone/PUBLICAR.md).
 

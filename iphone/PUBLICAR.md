@@ -63,7 +63,11 @@ En **Users and Access → Sandbox** crea un comprador de prueba. Instala la app 
 ## 7. Enviar a revisión
 
 - La primera vez, los tres productos se envían junto con la versión de la app.
-- Pon la dirección de la página de privacidad y, en la descripción, el enlace al [contrato de licencia de Apple](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).
+- Completa antes los datos legales (paso 5 de [ACTIVAR.md](../ACTIVAR.md)): Apple revisa el aviso de privacidad y no debe decir «Texto preliminar».
+- Pon la dirección de la página de privacidad (la de la app, terminada en `#privacidad`) y, en la descripción, el enlace al [contrato de licencia de Apple](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).
+- En **App Privacy** declara lo mismo que el aviso de privacidad y `PrivacyInfo.xcprivacy`. Todo va ligado a la identidad y nada se usa para rastrear:
+  - Correo electrónico: funcionamiento de la app y publicidad o marketing propio (el boletín).
+  - Nombre, identificador de usuario, historial de compras, fotos o videos, atención al cliente y otro contenido del usuario: funcionamiento de la app.
 - Da a los revisores un correo y una contraseña de una cuenta de prueba ya confirmada.
 - En las notas explica por qué se pide cuenta antes de comprar. Texto sugerido:
 

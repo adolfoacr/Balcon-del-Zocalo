@@ -5,6 +5,7 @@ import { photo } from '../lib/image.js';
 import { service, state, allRecipes, favorites, canOpen } from '../store.js';
 import { PENDING_ACTIVATION } from '../services/errors.js';
 import { forbiddenWord } from '../services/filter.js';
+import { shortNotice } from './legal.js';
 
 // ───── Piezas compartidas ─────
 export const emptyState = (title, text, action = '') => html`<div class="vacio"><h3>${title}</h3><p>${text}</p>${action}</div>`;
@@ -100,6 +101,6 @@ export const mountForumPreview = (root, props) => {
 };
 
 // ───── Boletín ─────
-export const newsletterForm = () => html`<form class="linea-correo" data-newsletter><label><span class="oculto-visual">Tu correo</span><input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="tu@correo.com"></label><button class="boton dorado">Suscribirme al boletín</button><p class="suave">Usamos tu correo solo para esto. <a href="#privacidad">Aviso de privacidad</a></p></form>`;
+export const newsletterForm = () => html`<form class="linea-correo" data-newsletter><label><span class="oculto-visual">Tu correo</span><input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="tu@correo.com"></label><button class="boton dorado">Suscribirme al boletín</button>${shortNotice('tu correo solo para mandarte el boletín')}</form>`;
 export const mountNewsletter = (root) => { $('[data-newsletter]', root)?.addEventListener('submit', (event) => { event.preventDefault(); const form = event.target; withBusy($('button', form), async () => { await service.rpc('join_newsletter', { p_email: formValues(form).email, p_source: location.hash.slice(1, 40) }); render(form, html`<p class="listo">${icon('listo')}Listo. Te escribiremos cuando haya algo nuevo.</p>`); }); }); };
 export { paragraphs };

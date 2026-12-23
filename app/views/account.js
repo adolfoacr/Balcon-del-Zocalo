@@ -3,6 +3,7 @@ import { html, $, render, withBusy, toast, formValues, formatDate, timeAgo, mone
 import { icon } from '../lib/icons.js';
 import { service, state, loadAccount } from '../store.js';
 import { config } from '../config.js';
+import { accessEnd } from '../model/access.js';
 import { checkLanguage, loadInto, skeleton } from './live.js';
 import { manageApple } from '../services/apple.js';
 import { restorePurchases } from './plans.js';
@@ -19,7 +20,7 @@ const FORMS = {
 const goBack = () => { const target = sessionStorage.getItem('balcon-volver'); sessionStorage.removeItem('balcon-volver'); location.hash = target && !target.startsWith('#cuenta') ? target : '#cuenta'; };
 
 const SOURCE = { stripe: 'Pago en línea', apple: 'App Store', regalo: 'Regalo', admin: 'Cortesía del equipo' };
-const accessRow = (item) => html`<li><b>${item.product_id === 'suscripcion' ? 'Suscripción' : item.product_id === 'libro-pdf' ? 'Libro en PDF' : item.product_id}</b><span>${SOURCE[item.source]} · ${item.expires_at ? (item.renews ? `Se renueva el ${formatDate(item.expires_at)}` : `Hasta el ${formatDate(item.expires_at)}`) : 'Para siempre'}</span></li>`;
+const accessRow = (item) => html`<li><b>${item.product_id === 'suscripcion' ? 'Suscripción' : item.product_id === 'libro-pdf' ? 'Libro en PDF' : item.product_id}</b><span>${SOURCE[item.source]} · ${item.expires_at ? (item.renews ? `Se renueva el ${formatDate(accessEnd(item))}` : `Hasta el ${formatDate(accessEnd(item))}`) : 'Para siempre'}</span></li>`;
 // Cada suscripción se cancela donde se contrató: así lo exigen Apple y Stripe.
 const APPLE_SUBSCRIPTIONS = 'https://apps.apple.com/account/subscriptions';
 const subscriptionActions = (account) => {

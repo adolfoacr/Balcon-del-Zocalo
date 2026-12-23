@@ -2,6 +2,7 @@
 // Repite las reglas de supabase/plataforma.sql para poder probarlas con distintas cuentas.
 import { forbiddenWord } from './filter.js';
 import { toServiceError } from './errors.js';
+import { withMargin } from '../model/access.js';
 
 const KEY = 'bz-demo-4';
 const DAY = 86400000;
@@ -78,7 +79,7 @@ export class DemoService {
     if (action !== 'checkout') return { ok: true };
     const product = this.data.products.find((item) => item.id === productId);
     if (!product?.price_cents) fail('price_missing');
-    this.data.entitlements.push({ id: id(), user_id: this.#member(), product_id: product.kind === 'item' ? product.id : 'suscripcion', source: 'stripe', expires_at: product.kind === 'item' ? null : addMonths(product.kind === 'year' ? 12 : 1), renews: product.kind !== 'item' });
+    this.data.entitlements.push({ id: id(), user_id: this.#member(), product_id: product.kind === 'item' ? product.id : 'suscripcion', source: 'stripe', expires_at: product.kind === 'item' ? null : withMargin(addMonths(product.kind === 'year' ? 12 : 1)), renews: product.kind !== 'item' });
     this.data.codes.filter((code) => code.redeemed_by === this.user.id && !code.used).forEach((code) => { code.used = true; });
     this.#save(); return { url: `${location.pathname}${location.search}#cuenta/pago-listo` };
   }
@@ -90,7 +91,7 @@ export class DemoService {
       const product = this.data.products.find((item) => item.apple_product_id === purchase.productId); if (!product) return 'unknown_product';
       const external = String(purchase.originalTransactionId); const known = this.data.entitlements.find((item) => item.source === 'apple' && item.external === external);
       if (known && known.user_id !== me) return 'other_account';
-      const access = { user_id: me, product_id: product.kind === 'item' ? product.id : 'suscripcion', source: 'apple', external, expires_at: purchase.expiresDate ? new Date(purchase.expiresDate).toISOString() : null, renews: product.kind !== 'item' };
+      const access = { user_id: me, product_id: product.kind === 'item' ? product.id : 'suscripcion', source: 'apple', external, expires_at: purchase.expiresDate ? withMargin(purchase.expiresDate) : null, renews: product.kind !== 'item' };
       if (known) Object.assign(known, access); else this.data.entitlements.push({ id: id(), ...access });
       return 'ok';
     });

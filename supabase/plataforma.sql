@@ -322,8 +322,9 @@ create table if not exists public.products(
 insert into public.products(id,kind,name,description,position) values
  ('suscripcion-anual','year','Suscripción anual','Todas las recetas para suscriptores y el libro completo durante un año.',1),
  ('suscripcion-mensual','month','Suscripción mensual','Todas las recetas para suscriptores y el libro completo, mes a mes.',2),
- ('libro-pdf','item','Libro en PDF','Del descarte al descubrimiento I+D balcón, para descargar y conservar.',3)
+ ('libro-pdf','item','Libro en PDF','Del descarte al descubrimiento I+D Balcón, para descargar y conservar.',3)
 on conflict do nothing;
+update public.products set description=replace(description,'I+D balcón','I+D Balcón') where id='libro-pdf' and description like '%I+D balcón%';
 -- Identificadores que deben llevar estos productos en App Store Connect. Vacío: no se vende en el iPhone.
 update public.products p set apple_product_id=a.apple from (values
  ('suscripcion-anual','com.balcondelzocalo.idbalcon.anual'),('suscripcion-mensual','com.balcondelzocalo.idbalcon.mensual'),('libro-pdf','com.balcondelzocalo.idbalcon.libro')) a(id,apple)

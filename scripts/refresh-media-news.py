@@ -1,4 +1,4 @@
-"""Actualiza la copia de titulares de las revistas de «En el Medio», sin copiar artículos.
+"""Actualiza la copia de titulares de las revistas de «En el medio», sin copiar artículos.
 
 Cada revista se lee por separado: si una falla, las demás se actualizan igual y la que falló queda marcada
 para que la app no mande a nadie a una página caída.

@@ -1,19 +1,20 @@
 // Documento del sitio: contenido de fábrica, lectura del formato anterior y revisión antes de publicar.
 import { safeLink, uid } from '../lib/dom.js';
 import { normalizeImage } from '../lib/image.js';
+import { correctTexts } from './correcciones.js';
 
 export const MODEL_VERSION = 2;
 export const CATEGORIES = ['Aprovechamientos', 'Aplicaciones', 'Bebidas', 'Alimentos', 'Fermentos'];
-export const BOOK_TITLE = 'Del descarte al descubrimiento I+D balcón';
+export const BOOK_TITLE = 'Del descarte al descubrimiento I+D Balcón';
 export const NEWS_ID = 'inicio-nuevo'; // el carrusel de hasta arriba de Inicio
 const photoOf = (name, x = 50, y = 50, alt = '') => ({ src: `assets/fotos/${name}.webp`, x, y, zoom: 1, fit: 'cover', alt });
 const section = (type, id, props = {}) => ({ id, type, hidden: false, tone: 'oscuro', ...props });
 
 export const MENU = [
   { id: 'inicio', label: 'Inicio', icon: 'inicio' }, { id: 'recetario', label: 'Recetario', icon: 'recetario' }, { id: 'libro', label: 'Libro', icon: 'libro' },
-  { id: 'comunidad', label: 'Comunidad', icon: 'comunidad' }, { id: 'medio', label: 'En el Medio', icon: 'medio' }, { id: 'visitanos', label: 'Visítanos', icon: 'lugar' },
+  { id: 'comunidad', label: 'Comunidad', icon: 'comunidad' }, { id: 'medio', label: 'En el medio', icon: 'medio' }, { id: 'visitanos', label: 'Visítanos', icon: 'lugar' },
 ];
-export const SYSTEM_PAGES = { inicio: 'Inicio', conocer: 'Conocer más', recetario: 'Recetario', libro: 'Libro', comunidad: 'Comunidad', medio: 'En el Medio', visitanos: 'Visítanos' };
+export const SYSTEM_PAGES = { inicio: 'Inicio', conocer: 'Conocer más', recetario: 'Recetario', libro: 'Libro', comunidad: 'Comunidad', medio: 'En el medio', visitanos: 'Visítanos' };
 
 // Los restaurantes de la casa y su página de reservas en OpenTable.
 const VENUES = [
@@ -24,16 +25,16 @@ const VENUES = [
 
 const defaultPages = () => ({
   inicio: [
-    section('banner', NEWS_ID, { tag: 'Lo Nuevo', height: 'alta', layout: 'encima', align: 'izquierda', veil: 45, autoplay: 6, slides: [
+    section('banner', NEWS_ID, { tag: 'Lo nuevo', height: 'alta', layout: 'encima', align: 'izquierda', veil: 45, autoplay: 6, slides: [
       { id: 'nuevo-1', eyebrow: '', title: 'Cerveza de pan', text: 'El pan que sobra también tiene una segunda vida. Conoce esta prueba de aprovechamiento del laboratorio.', linkLabel: 'Ver la receta', link: '#recetario/libro-cerveza-de-pan', image: photoOf('cerveza-de-pan', 12, 60, 'Pan tostado en trozos, frascos y agua para empezar una cerveza de pan') },
       { id: 'nuevo-2', eyebrow: '', title: 'El libro ya está en la app', text: '41 recetas del laboratorio para leer en línea.', linkLabel: 'Ver el libro', link: '#libro', image: photoOf('cuaderno', 50, 50, 'Cuaderno de notas del laboratorio') },
       { id: 'nuevo-3', eyebrow: '', title: 'Abrimos el foro', text: 'Pregunta, responde y cuenta qué te salió.', linkLabel: 'Entrar al foro', link: '#comunidad/foro', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo') },
     ] }),
-    section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir.', text: 'Desde 2018 fermentamos, conservamos y aprovechamos cada ingrediente completo para que en la cocina se tire menos.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [] }),
+    section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir', text: 'Desde 2018 fermentamos, conservamos y aprovechamos cada ingrediente completo para que en la cocina se tire menos.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [] }),
     section('tarjetas', 'inicio-secciones', { eyebrow: '', title: 'Explora', columns: 4, items: [
       { id: 'c-recetario', eyebrow: '', title: 'Recetario', text: 'Recetas y fermentos paso a paso.', link: '#recetario', image: photoOf('fermentos', 50, 60) },
       { id: 'c-libro', eyebrow: '', title: 'Libro', text: '41 recetas para leer o guardar en PDF.', link: '#libro', image: photoOf('cuaderno', 50, 50) },
-      { id: 'c-medio', eyebrow: '', title: 'En el Medio', text: 'Lo que publican las revistas de cocina.', link: '#medio', image: photoOf('pizarron', 50, 50) },
+      { id: 'c-medio', eyebrow: '', title: 'En el medio', text: 'Lo que publican las revistas de cocina.', link: '#medio', image: photoOf('pizarron', 50, 50) },
       { id: 'c-visitanos', eyebrow: '', title: 'Visítanos', text: 'Nuestras mesas y cómo reservar.', link: '#visitanos', image: photoOf('chef-zocalo', 38, 45) },
     ] }),
     section('accesos', 'inicio-comunidad', { tone: 'elevado', eyebrow: 'Comunidad', title: 'Aquí se cocina entre todos', text: '', linkLabel: 'Entrar a Comunidad', link: '#comunidad', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo'), items: [
@@ -53,7 +54,7 @@ const defaultPages = () => ({
       { id: 'g-buscamos', label: '¿Qué buscamos?', text: 'Aprovechar cada ingrediente completo y compartir lo aprendido con cocinas, estudiantes y curiosos.', image: photoOf('frascos') },
       { id: 'g-resultados', label: '¿Qué ha salido?', text: 'Un libro con 41 recetas y una biblioteca de fermentos y conservas que sigue creciendo.', image: photoOf('repisa') },
     ] }),
-    section('fotoTexto', 'conocer-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir.', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.\n\nEmpezamos en 2018. En 2026 decidimos hacer esta aplicación para llegar a más gente, formar comunidad y llevar más lejos ese sentido ecológico de reciclar y aprovechar.', linkLabel: '', link: '', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
+    section('fotoTexto', 'conocer-quienes', { tone: 'papel', side: 'derecha', eyebrow: 'Quiénes somos', title: 'La cocina de Balcón del Zócalo que investiga antes de servir', text: 'Somos I+D Balcón, el área de investigación y desarrollo del restaurante, en el Centro Histórico de la Ciudad de México. Fermentamos, conservamos y aprovechamos los ingredientes completos, y documentamos cada prueba para que otras cocinas puedan usarla.\n\nBuscamos que en la cocina se tire menos: que una cáscara, un pan de ayer o un hueso tengan un segundo uso.\n\nEmpezamos en 2018. En 2026 decidimos hacer esta aplicación para llegar a más gente, formar comunidad y llevar más lejos ese sentido ecológico de reciclar y aprovechar.', linkLabel: '', link: '', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [
       { id: 'q-quien', label: 'Quiénes', value: 'El chef Checo y el equipo de cocina de Balcón del Zócalo' },
       { id: 'q-donde', label: 'Dónde', value: 'Av. 5 de Mayo 61, Centro Histórico, Ciudad de México' },
       { id: 'q-cuando', label: 'Desde cuándo', value: '2018, y con esta aplicación desde 2026' },
@@ -84,7 +85,7 @@ const defaultPages = () => ({
     section('modulo', 'comunidad-modulo', { module: 'comunidad' }),
   ],
   medio: [
-    section('encabezado', 'medio-titulo', { eyebrow: '', title: 'En el Medio', text: 'Noticias y hallazgos de gastronomía, y las notas que elegimos.' }),
+    section('encabezado', 'medio-titulo', { eyebrow: '', title: 'En el medio', text: 'Noticias y hallazgos de gastronomía, y las notas que elegimos.' }),
     section('aviso', 'medio-publica', { tone: 'papel', title: '¿Te interesa que publiquemos tu investigación y desarrollo?', text: 'Contáctanos aquí y te contamos cómo aparecer en esta sección.', linkLabel: 'Contactar', link: '#contacto/publicar' }),
     section('notas', 'medio-seleccion', { eyebrow: 'Nuestra selección', title: 'Notas del laboratorio' }),
     section('medios', 'medio-revistas', { eyebrow: 'Recomendaciones', title: 'Revistas que leemos', layout: 'completo' }),
@@ -205,7 +206,7 @@ const migrateLegacy = (legacy) => {
 // Completa lo que falte sin tocar lo que un administrador haya cambiado.
 export const readSite = (document) => {
   const stored = document?.v2;
-  if (!stored) return document ? migrateLegacy(document) : defaultSite();
+  if (!stored) return document ? migrateLegacy(correctTexts(document)) : defaultSite();
   const base = defaultSite();
   const site = { ...base, ...structuredClone(stored), brand: { ...base.brand, ...stored.brand }, book: { ...base.book, ...stored.book } };
   site.pages = { ...base.pages, ...site.pages };

@@ -188,7 +188,7 @@ test('en Visítanos las fotos pasan solas, también con movimiento reducido, y s
 test('la demostración parte del contenido publicado, con sus fotos', async () => {
   const page = await open(); const blocks = [{ id: 'b', type: 'carousel', title: 'Salón Central', buttonLabel: 'RESERVA', slides: [{ image: 'assets/fotos/repisa.webp' }, { image: 'assets/fotos/mesa.webp' }] }];
   await page.route(/cms_site/, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json: [{ revision: 7, document: { cmsVersion: 1, pages: [{ id: 'p', title: 'Empresas hermanas', blocks }] } }] }));
-  await page.reload(); await ready(page); await go(page, '#visitanos'); assert.equal(await page.locator('#visitanos-salon-central .lamina').count(), 2); await page.locator('#visitanos-salon-central').getByText('RESERVA').first().waitFor(); await close(page);
+  await page.reload(); await ready(page); await go(page, '#visitanos'); assert.equal(await page.locator('#visitanos-salon-central .lamina').count(), 2); await page.locator('#visitanos-salon-central').getByText('Reservar').first().waitFor(); await close(page);
 });
 test('los proyectos de ejemplo se leen completos y un administrador puede quitarlos', async () => {
   const page = await open('admin', '#comunidad'); await page.locator('[data-example]').first().waitFor(); assert.equal(await page.locator('[data-example]').count(), 4);
@@ -213,9 +213,9 @@ test('Inicio es corto: un solo bloque de Comunidad, accesos a lo demás y carrus
   for (const route of ['#inicio', '#visitanos', '#medio']) { await go(page, route); await page.locator('.controles-teclado').first().waitFor({ state: 'attached' }); const sizes = await page.locator('.controles-teclado button').evaluateAll((buttons) => buttons.map((button) => button.offsetWidth)); assert.ok(sizes.every((width) => width <= 1), route); }
   await page.locator('.controles-teclado button').first().focus(); await page.keyboard.press('Tab'); assert.ok(await page.evaluate(() => document.activeElement.offsetWidth > 40), 'con el teclado sí aparecen'); await close(page);
 });
-test('un administrador sube, ordena y quita fotos de «Lo Nuevo» desde el teléfono, y pasan solas en Inicio', async () => {
+test('un administrador sube, ordena y quita fotos de «Lo nuevo» desde el teléfono, y pasan solas en Inicio', async () => {
   const page = await open('admin', '#inicio', PHONE); const slides = page.locator('#inicio-nuevo .lamina'); const rows = page.locator('[data-photos] li'); const before = await slides.count();
-  assert.equal(await page.locator('.pagina-secciones > :first-child').getAttribute('id'), 'inicio-nuevo'); assert.equal(await page.locator('#inicio-nuevo .cinta-fija').innerText(), 'Lo Nuevo');
+  assert.equal(await page.locator('.pagina-secciones > :first-child').getAttribute('id'), 'inicio-nuevo'); assert.equal(await page.locator('#inicio-nuevo .cinta-fija').innerText(), 'Lo nuevo');
   await page.getByRole('link', { name: 'Cambiar fotos' }).tap(); await rows.first().waitFor(); assert.equal(await page.getByRole('button', { name: 'Publicar' }).isDisabled(), true);
   await page.setInputFiles('.panel input[type=file]', ['mesa', 'repisa'].map((name) => join(ROOT, `assets/fotos/${name}.webp`))); await page.getByText('Falta publicarlas').waitFor(); assert.equal(await rows.count(), before + 2);
   await rows.first().locator('[data-open-item]').tap(); await page.locator('.ed-dentro [data-key=title]').fill('Mole de temporada'); await page.locator('.ed-dentro [data-key=title]').blur();

@@ -78,7 +78,7 @@ const openWork = (work) => openDialog(html`<p class="cinta">${KIND_LABEL[work.ki
 // ───── Foro ─────
 const mountForum = (box) => {
   let category = null; let topics = [];
-  render(box, html`<div class="barra-filtros"><a class="boton dorado" href="#comunidad/foro/nuevo">${icon('agregar')}Abrir un tema</a><div class="chips" role="group" aria-label="Temas">${[['', 'Todos'], ...Object.entries(TOPIC_CATEGORIES)].map(([id, label]) => html`<button type="button" class="chip" data-category="${id}" aria-pressed="${!id}">${label}</button>`)}</div></div><div data-list></div><p class="suave">Al participar aceptas las <a href="#normas">normas de la comunidad</a>.</p>`);
+  render(box, html`<div class="barra-filtros"><a class="boton dorado" href="#comunidad/foro/nuevo">${icon('agregar')}Abrir un tema</a><div class="chips" role="group" aria-label="Temas">${[['', 'Todos'], ...Object.entries(TOPIC_CATEGORIES)].map(([id, label]) => html`<button type="button" class="chip" data-category="${id}" aria-pressed="${!id}">${label}</button>`)}</div></div><div data-list></div><p class="suave">Al participar, aceptas las <a href="#normas">normas de la comunidad</a>.</p>`);
   const list = $('[data-list]', box); const fetchPage = (skip) => service.rpc('forum_list', { p_category: category, p_take: PAGE, p_skip: skip });
   const view = () => (topics.length ? html`<div class="temas">${topics.map(topicRow)}</div>${topics.length % PAGE === 0 && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más temas</button></p>`}` : emptyState('No hay temas aquí todavía', 'Abre el primero: una duda, una técnica o una prueba que salió mal.'));
   const load = () => loadInto(list, async () => { topics = await fetchPage(0); }, view);

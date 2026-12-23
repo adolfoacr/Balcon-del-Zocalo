@@ -1,4 +1,4 @@
-// «Lo Nuevo»: el carrusel de hasta arriba de Inicio. Subir, ordenar y quitar fotos sin entrar al editor.
+// «Lo nuevo»: el carrusel de hasta arriba de Inicio. Subir, ordenar y quitar fotos sin entrar al editor.
 import { html, $, render, withBusy, toast, uid } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { state } from '../store.js';

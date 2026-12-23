@@ -93,7 +93,7 @@
     "Aprovechamientos"
    ],
    "chapter": "Fermentos",
-   "description": "Pasta tipo miso mediante el aprovechamiento de vainas de vainilla (sin relleno), las cuales aportan notas dulces, amaderadas y especiadas.",
+   "description": "Pasta tipo miso elaborada mediante el aprovechamiento de vainas de vainilla (sin relleno), las cuales aportan notas dulces, amaderadas y especiadas.",
    "ingredients": [
     "0.900 kg de soya cocida y escurrida",
     "0.100 kg de merma de vaina de vainilla",
@@ -145,7 +145,7 @@
     "Alimentos"
    ],
    "chapter": "Conservas",
-   "description": "Cubos de feta cubiertos con aceite y hierbas. El aceite protege del aire y transporta aromas, pero no vuelve al queso seguro fuera de refrigeración.",
+   "description": "Cubos de feta cubiertos con aceite y hierbas. El aceite protege del aire y transporta aromas, pero no hace que el queso sea seguro fuera de refrigeración.",
    "ingredients": [
     "Queso feta",
     "Aceite de oliva",
@@ -203,7 +203,7 @@
     },
     {
      "title": "Fermentación",
-     "text": "Fermentar cubierto con tela hasta acidez agradable."
+     "text": "Fermentar cubierto con tela hasta lograr una acidez agradable."
     },
     {
      "title": "Embotellado",
@@ -251,7 +251,7 @@
     },
     {
      "title": "Maduración",
-     "text": "Mantener de 55 a 60 °C. Remover diario la primera semana y después una vez por semana, evaluando sus cualidades."
+     "text": "Mantener de 55 a 60 °C. Remover a diario la primera semana y después una vez por semana, evaluando sus cualidades."
     },
     {
      "title": "Filtrado",
@@ -290,7 +290,7 @@
    "steps": [
     {
      "title": "Tostado",
-     "text": "Tostar pan y vegetales hasta pardo profundo sin quemar."
+     "text": "Tostar pan y vegetales hasta lograr un pardo profundo, sin quemarlos."
     },
     {
      "title": "Desglasado",
@@ -302,7 +302,7 @@
     },
     {
      "title": "Reducción",
-     "text": "Reducir hasta textura brillante y ajustar sal y acidez."
+     "text": "Reducir hasta obtener una textura brillante y ajustar sal y acidez."
     }
    ],
    "safety": "Enfriar en recipientes poco profundos y refrigerar. El pan quemado aporta amargor irreversible; buscar tostado, no carbonización.",
@@ -325,7 +325,7 @@
     "Piña bien lavada",
     "Agua potable",
     "Piloncillo",
-    "Canela y clavo opcional"
+    "Canela y clavo (opcionales)"
    ],
    "steps": [
     {
@@ -362,7 +362,7 @@
    "description": "Naranja deshidratada lentamente hasta adquirir color pardo oscuro. No es una categoría tradicional única: su perfil combina dulzor, amargor y aromas de cáscara tostada.",
    "ingredients": [
     "Naranjas pequeñas",
-    "Sal opcional"
+    "Sal (opcional)"
    ],
    "steps": [
     {
@@ -446,7 +446,7 @@
     "Bebidas"
    ],
    "chapter": "Fermentos",
-   "description": "El amazake, cuyo significado es “sake dulce”, es una bebida fermentada tradicional japonesa de sabor naturalmente dulce. Existen dos versiones principales: una elaborada mediante fermentación de koji (Aspergillus oryzae) sobre arroz cocido y otra preparada a partir de las lías del sake (sake kasu). La versión de koji no contiene alcohol, ya que su dulzor proviene de la acción enzimática del hongo, que transforma el almidón del arroz en azúcares simples como glucosa y maltosa.",
+   "description": "El amazake, cuyo significado es «sake dulce», es una bebida fermentada tradicional japonesa de sabor naturalmente dulce. Existen dos versiones principales: una elaborada mediante fermentación de koji (Aspergillus oryzae) sobre arroz cocido y otra preparada a partir de las lías del sake (sake kasu). La versión de koji no contiene alcohol, ya que su dulzor proviene de la acción enzimática del hongo, que transforma el almidón del arroz en azúcares simples como glucosa y maltosa.",
    "ingredients": [
     "Arroz blanco de grano corto (japonés)",
     "Koji de arroz (Aspergillus oryzae)",
@@ -455,11 +455,11 @@
    "steps": [
     {
      "title": "Cocción del arroz",
-     "text": "El arroz se lava, remoja y cocina hasta obtener una textura suave."
+     "text": "El arroz se lava, se remoja y se cocina hasta obtener una textura suave."
     },
     {
      "title": "Enfriamiento",
-     "text": "Se deja enfriar hasta aproximadamente 55-60 °C, temperatura ideal para la actividad enzimática del koji."
+     "text": "Se deja enfriar hasta aproximadamente 55–60 °C, temperatura ideal para la actividad enzimática del koji."
     },
     {
      "title": "Inoculación",
@@ -471,7 +471,7 @@
     },
     {
      "title": "Ajuste y conservación",
-     "text": "Se añade agua hasta obtener la consistencia deseada. Debe refrigerarse inmediatamente y consumirse preferentemente en una semana. ada únicamente con arroz y koji. Presenta un sabor suave, durante la elaboración del sake. Contiene una pequeña s intenso y complejo."
+     "text": "Se añade agua hasta obtener la consistencia deseada. Debe refrigerarse inmediatamente y consumirse preferentemente en una semana."
     }
    ],
    "safety": "",
@@ -559,7 +559,7 @@
     },
     {
      "title": "Conservación",
-     "text": "La bebida se refrigera para ralentizar la fermentación y conservar sus características sensoriales. e en:"
+     "text": "La bebida se refrigera para ralentizar la fermentación y conservar sus características sensoriales."
     }
    ],
    "safety": "",
@@ -594,7 +594,7 @@
    "steps": [
     {
      "title": "Preparación de los ingredientes",
-     "text": "Los chiles, tomates, cebolla y ajo se limpian y asan ligeramente para desarrollar compuestos aromáticos."
+     "text": "Los chiles, tomates, cebolla y ajo se limpian y se asan ligeramente para desarrollar compuestos aromáticos."
     },
     {
      "title": "Fermentación",
@@ -627,7 +627,7 @@
     "Fermentos"
    ],
    "chapter": "Fermentos",
-   "description": "El koji es un sustrato donde se cultiva controladamente el hongo aspergillus oryzae obtenido al inocular un cereal o una leguminosa cocida con su espora. Durante su crecimiento, este microorganismo produce enzimas como amilasas, proteasas y lipasas, capaces de transformar almidones, proteínas y grasas en compuestos más simples, esta actividad enzimática favorece el desarrollo de dulzor, umami, aromas y nuevas texturas. Por estas razones el koji constituye una herramienta tan importante en usos tradicionales y de investigación y desarrollo de nuevas aplicaciones dentro de la cocina.",
+   "description": "El koji es un sustrato donde se cultiva controladamente el hongo Aspergillus oryzae, obtenido al inocular un cereal o una leguminosa cocida con su espora. Durante su crecimiento, este microorganismo produce enzimas como amilasas, proteasas y lipasas, capaces de transformar almidones, proteínas y grasas en compuestos más simples. Esta actividad enzimática favorece el desarrollo de dulzor, umami, aromas y nuevas texturas. Por estas razones, el koji constituye una herramienta muy importante, tanto en los usos tradicionales como en la investigación y el desarrollo de nuevas aplicaciones dentro de la cocina.",
    "ingredients": [
     "Arroz, cebada o soya",
     "Esporas de Aspergillus oryzae (koji-kin)",
@@ -636,7 +636,7 @@
    "steps": [
     {
      "title": "Preparación del grano",
-     "text": "El arroz, cebada o soya se lava y remoja durante varias horas para hidratarlo."
+     "text": "El arroz, la cebada o la soya se lava y se remoja durante varias horas para hidratar el grano."
     },
     {
      "title": "Cocción",
@@ -652,7 +652,7 @@
     },
     {
      "title": "Incubación",
-     "text": "El grano inoculado se mantiene entre 30 y 35 °C, con una humedad relativa elevada (85–95 %) durante 40 a 48 horas. Durante este periodo el hongo desarrolla un fino micelio blanco que cubre los granos."
+     "text": "El grano inoculado se mantiene entre 30 y 35 °C, con una humedad relativa elevada (85–95 %) durante 40 a 48 horas. Durante este periodo, el hongo desarrolla un fino micelio blanco que cubre los granos."
     },
     {
      "title": "Maduración",
@@ -678,8 +678,7 @@
     "Limones sin cera",
     "Sal no yodada",
     "Jugo de limón",
-    "Opcionales: laurel",
-    "Pimienta y canela"
+    "Opcionales: laurel, pimienta y canela"
    ],
    "steps": [
     {
@@ -799,7 +798,7 @@
    "ingredients": [
     "Ciruelas pequeñas o cerezas firmes",
     "Sal equivalente a 15–20 % del peso de la fruta",
-    "Shiso rojo opcional"
+    "Shiso rojo (opcional)"
    ],
    "steps": [
     {
@@ -838,8 +837,7 @@
     "Naranjas",
     "Agua",
     "Azúcar",
-    "Opcionales: glucosa",
-    "Vainilla o chocolate"
+    "Opcionales: glucosa, vainilla o chocolate"
    ],
    "steps": [
     {
@@ -914,8 +912,7 @@
    "chapter": "No fermentados",
    "description": "Ajo entero envejecido durante semanas con calor y humedad controlados. El oscurecimiento proviene de reacciones de Maillard, no de una fermentación microbiana.",
    "ingredients": [
-    "Cabezas de ajo enteras",
-    "Firmes y secas"
+    "Cabezas de ajo enteras, firmes y secas"
    ],
    "steps": [
     {
@@ -953,7 +950,7 @@
    "ingredients": [
     "Plátano macho maduro",
     "Sal",
-    "Grasa neutra o mantequilla opcional"
+    "Grasa neutra o mantequilla (opcional)"
    ],
    "steps": [
     {
@@ -962,7 +959,7 @@
     },
     {
      "title": "Cocción",
-     "text": "Cocer con cáscara al vapor u horno hasta ablandar."
+     "text": "Cocer con cáscara al vapor o al horno hasta ablandar."
     },
     {
      "title": "Pelado",
@@ -991,7 +988,7 @@
    "ingredients": [
     "Koji fresco o seco",
     "Pequeña cantidad de agua",
-    "Azúcar o miel opcional"
+    "Azúcar o miel (opcional)"
    ],
    "steps": [
     {
@@ -1004,7 +1001,7 @@
     },
     {
      "title": "Tostado",
-     "text": "Tostar a fuego bajo u horno, moviendo con frecuencia."
+     "text": "Tostar a fuego bajo o en el horno, moviendo con frecuencia."
     },
     {
      "title": "Limpieza",
@@ -1142,8 +1139,7 @@
    "chapter": "Aprovechamientos",
    "description": "Condimento elaborado con recortes y pieles externas limpias de cebolla, deshidratados y molidos con sal. Concentra dulzor tostado y reduce merma.",
    "ingredients": [
-    "Pieles limpias",
-    "Capas externas sanas y puntas de cebolla",
+    "Pieles limpias, capas externas sanas y puntas de cebolla",
     "Sal fina"
    ],
    "steps": [
@@ -1157,7 +1153,7 @@
     },
     {
      "title": "Secado",
-     "text": "Deshidratar a 55–60 °C hasta quebradizo."
+     "text": "Deshidratar a 55–60 °C hasta que quede quebradizo."
     },
     {
      "title": "Molienda",
@@ -1184,12 +1180,12 @@
     "Pan duro",
     "Agua",
     "Azúcar o malta",
-    "Canela o vainilla opcional"
+    "Canela o vainilla (opcional)"
    ],
    "steps": [
     {
      "title": "Tostado",
-     "text": "Tostar el pan hasta dorado uniforme."
+     "text": "Tostar el pan hasta lograr un dorado uniforme."
     },
     {
      "title": "Infusión",
@@ -1201,7 +1197,7 @@
     },
     {
      "title": "Incorporación",
-     "text": "Añadir azúcar si hace falta y reducir hasta consistencia de jarabe."
+     "text": "Añadir azúcar si hace falta y reducir hasta obtener consistencia de jarabe."
     }
    ],
    "safety": "Enfriar rápido, envasar limpio y refrigerar. No confiar solo en la consistencia como garantía de estabilidad.",
@@ -1265,7 +1261,7 @@
    "description": "Tallitos, pieles y fragmentos limpios de chile se secan y muelen para crear un sazonador concentrado. Las semillas se incorporan solo si su amargor y picor son deseables.",
    "ingredients": [
     "Recortes sanos de chiles",
-    "Sal opcional"
+    "Sal (opcional)"
    ],
    "steps": [
     {
@@ -1278,7 +1274,7 @@
     },
     {
      "title": "Secado",
-     "text": "Deshidratar a 55–60 °C hasta quebradizo."
+     "text": "Deshidratar a 55–60 °C hasta que quede quebradizo."
     },
     {
      "title": "Molienda",
@@ -1308,7 +1304,7 @@
    "steps": [
     {
      "title": "Cocción",
-     "text": "Cocer el arroz hasta muy suave."
+     "text": "Cocer el arroz hasta que quede muy suave."
     },
     {
      "title": "Enfriamiento",
@@ -1338,7 +1334,7 @@
     "Fermentos"
    ],
    "chapter": "Bebidas",
-   "description": "Tres perfiles del proyecto: fresa; frutos rojos con ginger bug; y té negro infusionado con durazno. Son bebidas fermentadas con cultivos vivos; “probiótica” requiere validación.",
+   "description": "Tres perfiles del proyecto: fresa; frutos rojos con ginger bug; y té negro infusionado con durazno. Son bebidas fermentadas con cultivos vivos; «probiótica» requiere validación.",
    "ingredients": [
     "Fresa · base frutal",
     "Frutos rojos · ginger bug",
@@ -1362,7 +1358,7 @@
      "text": "Carbonatar bajo control y refrigerar."
     }
    ],
-   "safety": "Usar botellas para presión y cadena fría. No asumir que burbujas = seguridad. Sin cepa, recuento viable y beneficio demostrado, describir como bebida fermentada.",
+   "safety": "Usar botellas para presión y cadena fría. No asumir que las burbujas son señal de seguridad. Sin cepa, recuento viable y beneficio demostrado, describir como bebida fermentada.",
    "time": "",
    "image": "assets/recetas/sodas-probioticas.webp",
    "cutout": true,
@@ -1420,7 +1416,7 @@
    "ingredients": [
     "Gránulos de kéfir de agua",
     "Agua sin cloro",
-    "Azúcar y fruta seca o limón opcional"
+    "Azúcar y fruta seca o limón (opcional)"
    ],
    "steps": [
     {
@@ -1500,7 +1496,7 @@
     "Azúcar",
     "Agua",
     "Ácido cítrico o jugo de limón",
-    "Vainilla opcional"
+    "Vainilla (opcional)"
    ],
    "steps": [
     {
@@ -1551,7 +1547,7 @@
     },
     {
      "title": "Fermentación",
-     "text": "Fermentar corto tiempo y evaluar acidez."
+     "text": "Fermentar por corto tiempo y evaluar acidez."
     },
     {
      "title": "Filtrado",
@@ -1590,7 +1586,7 @@
     },
     {
      "title": "Fermentación",
-     "text": "Fermentar hasta equilibrio entre dulzor y acidez."
+     "text": "Fermentar hasta lograr un equilibrio entre dulzor y acidez."
     },
     {
      "title": "Embotellado",
@@ -1611,7 +1607,7 @@
     "Fermentos"
    ],
    "chapter": "Fermentos",
-   "description": "Pasta tipo miso a base de un sustrato de koji de plátano macho y más puré de plátano macho, sustituyendo al frijol de soya.",
+   "description": "Pasta tipo miso a base de koji de plátano macho y puré de plátano macho, que sustituyen al frijol de soya.",
    "ingredients": [
     "1 kg de plátano macho cocido y escurrido",
     "0.600 kg de koji fresco de plátano macho",

@@ -20,13 +20,13 @@ const seed = () => ({
     { id: 't-1', author_id: 'u-beto', category: 'tecnicas', title: '¿A qué temperatura secan la cáscara de piña?', body: 'Tema de ejemplo de la demostración. Busco que no pierda aroma.', pinned: false, locked: false, hidden: false, created_at: ago(2) },
     { id: 't-2', author_id: 'u-admin', category: 'general', title: 'Bienvenida al foro', body: 'Tema de ejemplo de la demostración. Preséntate y cuenta qué estás fermentando.', pinned: true, locked: false, hidden: false, created_at: ago(6) },
   ],
-  replies: [{ id: 'r-1', topic_id: 't-1', author_id: 'u-admin', body: 'A 55 °C durante unas diez horas, volteando a la mitad. (Respuesta de ejemplo)', hidden: false, created_at: ago(1) }],
+  replies: [{ id: 'r-1', topic_id: 't-1', author_id: 'u-admin', body: 'A 55 °C durante unas diez horas, volteando a la mitad. (Respuesta de ejemplo).', hidden: false, created_at: ago(1) }],
   reviews: [{ id: 'v-1', author_id: 'u-beto', rating: 5, hidden: false, created_at: ago(3) }],
   works: [{ id: 'w-1', author_id: 'u-beto', title: 'Tepache de cáscara de mango', kind: 'development', summary: 'Trabajo de ejemplo de la demostración: aprovechar la cáscara de la temporada.', body: 'Lavar la cáscara, cubrir con agua y piloncillo, tapar con tela y fermentar de dos a tres días. Colar y enfriar.', reference_url: '', attachment_paths: [], visibility: 'public', status: 'received', feedback: '', hidden: false, created_at: ago(4) }],
   products: [
     { id: 'suscripcion-anual', kind: 'year', apple_product_id: 'com.balcondelzocalo.idbalcon.anual', name: 'Suscripción anual', description: 'Todas las recetas para suscriptores y el libro completo durante un año.', price_cents: null, currency: 'mxn', active: true },
     { id: 'suscripcion-mensual', kind: 'month', apple_product_id: 'com.balcondelzocalo.idbalcon.mensual', name: 'Suscripción mensual', description: 'Todas las recetas para suscriptores y el libro completo, mes a mes.', price_cents: null, currency: 'mxn', active: true },
-    { id: 'libro-pdf', kind: 'item', apple_product_id: 'com.balcondelzocalo.idbalcon.libro', name: 'Libro en PDF', description: 'Del descarte al descubrimiento I+D balcón, para descargar y conservar.', price_cents: null, currency: 'mxn', active: true },
+    { id: 'libro-pdf', kind: 'item', apple_product_id: 'com.balcondelzocalo.idbalcon.libro', name: 'Libro en PDF', description: 'Del descarte al descubrimiento I+D Balcón, para descargar y conservar.', price_cents: null, currency: 'mxn', active: true },
   ],
 });
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';

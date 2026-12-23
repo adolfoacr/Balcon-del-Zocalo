@@ -61,7 +61,7 @@ export const notePage = {
   title: ([id]) => state.site.notes.find((note) => note.id === id)?.title ?? 'Nota',
   render: ([id]) => {
     const note = state.site.notes.find((item) => item.id === id && (!item.hidden || service.isAdmin));
-    if (!note) return html`<div class="ancho pagina">${emptyState('Esta nota ya no está', 'Mira lo más reciente en En el Medio.', html`<a class="boton dorado" href="#medio">Ir a En el Medio</a>`)}</div>`;
-    return html`<article class="ancho articulo"><a class="volver" href="#medio">${icon('atras')}En el Medio</a>${note.kind && html`<p class="cinta">${note.kind}</p>`}<h1>${note.title}</h1>${note.date && html`<p class="suave">${formatDate(note.date)}</p>`}${note.image?.src && photo(note.image, { eager: true })}<div class="prosa">${paragraphs(note.body || note.excerpt)}</div>${note.link && html`<a class="boton linea" ${linkAttributes(note.link)}>Ver la fuente${icon('externo')}</a>`}</article>`;
+    if (!note) return html`<div class="ancho pagina">${emptyState('Esta nota ya no está', 'Mira lo más reciente en «En el medio».', html`<a class="boton dorado" href="#medio">Ir a «En el medio»</a>`)}</div>`;
+    return html`<article class="ancho articulo"><a class="volver" href="#medio">${icon('atras')}En el medio</a>${note.kind && html`<p class="cinta">${note.kind}</p>`}<h1>${note.title}</h1>${note.date && html`<p class="suave">${formatDate(note.date)}</p>`}${note.image?.src && photo(note.image, { eager: true })}<div class="prosa">${paragraphs(note.body || note.excerpt)}</div>${note.link && html`<a class="boton linea" ${linkAttributes(note.link)}>Ver la fuente${icon('externo')}</a>`}</article>`;
   },
 };

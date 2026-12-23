@@ -8,7 +8,7 @@ const ORIGIN = { stripe: 'Pagada en la web', apple: 'Pagada en el iPhone', regal
 const isPaid = (source) => ['stripe', 'apple'].includes(source);
 const read = async () => { const data = await service.rpc('admin_subscriptions'); return { ...data, paid: data.stripe + data.apple, gifted: data.regalo + data.admin }; };
 const until = (item) => (item.expires_at ? `${item.renews ? 'Se renueva' : isPaid(item.source) ? 'Cancelada, termina' : 'Termina'} el ${formatDate(accessEnd(item))}` : 'Sin fecha de término');
-const card = (label, amount, details) => html`<div class="tarjeta-suelta"><dt>${label}</dt><dd><strong>${amount}</strong>${details.filter(Boolean).map((line) => html`<span>${line}</span>`)}</dd></div>`;
+const card = (label, amount, details) => html`<div class="tarjeta-suelta"><dt class="cartel">${label}</dt><dd><strong>${amount}</strong>${details.filter(Boolean).map((line) => html`<span>${line}</span>`)}</dd></div>`;
 
 export const mountSubscriptions = (box) => loadInto(box, read, ({ total, paid, gifted, ending, items, ...from }) => html`<p class="bajada">Cada persona cuenta una sola vez. Si paga y además tiene un regalo, cuenta como pagada.</p>
   <dl class="conteo">${card('Activas en total', total, [])}${card('Pagadas', paid, [`${from.stripe} en la web`, `${from.apple} en el iPhone`, ending > 0 && `${ending} ${ending === 1 ? 'cancelada, sigue' : 'canceladas, siguen'} hasta terminar su periodo`])}${card('Regaladas', gifted, [`${from.regalo} con QR`, `${from.admin} de cortesía`])}</dl>

@@ -61,7 +61,7 @@ test('el encabezado cabe completo y todo usa las letras de la casa', async () =>
 // Regla de Adolfo: todos los títulos llevan el mismo cartel, derecho, y son lo más grande de su sección o tarjeta.
 const titleProblems = () => {
   const problems = []; const styles = new Set(); const box = 'article, .seccion, .pagina, .tarjeta, .nota, .tema, .plan, .tarjeta-suelta, .globo-detalle, .revista'; const size = (node) => parseFloat(getComputedStyle(node).fontSize);
-  const titles = [...document.querySelectorAll('#contenido :is(h1, h2, .cartel):not(.subtitulo, .prosa h2)')].filter((node) => node.getClientRects().length);
+  const titles = [...document.querySelectorAll('#contenido :is(h1, h2, .cartel):not(.subtitulo, .prosa h2, .panel-tarea h2)')].filter((node) => node.getClientRects().length);
   for (const title of titles) {
     const look = getComputedStyle(title); styles.add([look.backgroundColor, look.color, look.fontFamily, look.fontWeight, look.borderRadius, look.transform, look.rotate].join('|'));
     const container = title.closest(box) ?? document.querySelector('#contenido');
@@ -73,6 +73,8 @@ const titleProblems = () => {
 for (const [name, viewport] of [['teléfono', PHONE], ['computadora', DESK]]) test(`todos los títulos llevan el mismo cartel y son lo más grande de su lugar en ${name}`, async () => {
   const page = await open('visitante', '#inicio', viewport); const looks = new Set();
   for (const route of ROUTES) { await go(page, route); const { count, styles, problems } = await page.evaluate(titleProblems); assert.ok(count > 0, `${route} no tiene título`); assert.deepEqual(problems, [], route); styles.forEach((style) => looks.add(style)); }
+  await become(page, 'admin');
+  for (const route of ['#admin', '#admin/suscripciones', '#admin/recetas', '#admin/ofertas', '#cuenta']) { await go(page, route); const { styles, problems } = await page.evaluate(titleProblems); assert.deepEqual(problems, [], route); styles.forEach((style) => looks.add(style)); }
   assert.equal(looks.size, 1, [...looks].join('\n')); await close(page);
 });
 for (const viewport of [PHONE, DESK]) test(`el panel no se desborda a ${viewport.width} px`, async () => {

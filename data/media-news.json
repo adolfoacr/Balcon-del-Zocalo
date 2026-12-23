@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-23T13:41:45Z",
+ "updatedAt": "2026-12-23T19:56:43Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,24 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-23T03:59:42Z",
+   "lastOkAt": "2026-12-23T19:56:43Z",
    "items": [
+    {
+     "id": "external-4520ac253f9e8491",
+     "title": "Madrid Fusión celebra sus 25 años con una cumbre de la élite de la cocina mundial",
+     "url": "https://www.7canibales.com/noticias/madrid-fusion-celebra-sus-25-anos/",
+     "excerpt": "Madrid Fusión Alimentos de España celebrará su 25 aniversario del 1 al 3 de febrero con una convocatoria histórica que reúne a la mayoría de los cocineros que han protagonizado las grandes transformaciones de la gastronomía contemporánea. Una nómina que…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/MF2027_PONENTES_INTERNACIONALES-01.webp",
+     "publishedAt": "2026-12-23T15:28:54Z"
+    },
+    {
+     "id": "external-3a016c4d7032e307",
+     "title": "Navidad en México: un ponche de culturas",
+     "url": "https://www.7canibales.com/mundo-canibal/navidad-en-mexico/",
+     "excerpt": "Del mestizaje cultural se habla poco durante las fiestas navideñas, pero es esto lo que hace mágico el fin de año. Basta asomarse a una olla de ponche –esa bebida caliente de frutas que no puede faltar en una posada— para encontrar siglos de historia y…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Quelites-con-mole-plato-tipico-de-Navidad-en-Mexico..webp",
+     "publishedAt": "2026-12-23T06:03:18Z"
+    },
     {
      "id": "external-e1d77ce7f630bd0e",
      "title": "Sergi Arola, embajador de los Mares del Sur en Austral",
@@ -103,22 +119,6 @@
      "excerpt": "La resaca de las estrellas Michelin ha reabierto estos días el debate sobre la pérdida de peso específico de la gastronomía vasca, que durante décadas fue el gran bastión de la alta cocina en nuestro país. Este año ha habido motivos para la celebración, con…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Los-ganadores-de-la-primera-estrella-Michelin-sobre-el-escenario-de-la-gala..webp",
      "publishedAt": "2026-12-21T23:01:57Z"
-    },
-    {
-     "id": "external-d508ceb431ee11b5",
-     "title": "De jóvenes promesas a grandes talentos",
-     "url": "https://www.7canibales.com/noticias/jovenes-grandes-talentos-cocineros-revelacion/",
-     "excerpt": "Creado en 2003, el Premio Cocinero Revelación de Madrid Fusión Alimentos de España cumplirá en 2027 su 25ª edición, consolidándose como uno de los grandes aceleradores de trayectorias en la cocina española: un reconocimiento que pone el foco en restaurantes…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/MF-25-ANIV_7CANIBALES-HOME-02.webp",
-     "publishedAt": "2026-12-21T12:11:21Z"
-    },
-    {
-     "id": "external-158a1cb1e18ad3e3",
-     "title": "Los viñedos centenarios de Chile: un tesoro aún oculto",
-     "url": "https://www.7canibales.com/comer-y-beber/vinedos-centenarios-chile/",
-     "excerpt": "Cuando el joven francés Louis-Antoine Luyt preguntó cuál era el destino de las uvas de aquellos viejos viñedos que veía en el camino, irguiéndose como guerreros imponentes, se sintió aturdido por la respuesta: «No te interesarán, dan vinos corrientes». La…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Vinedos-de-Pais-centenario-en-Reserva-de-Calibroo-secano-del-Maule..webp",
-     "publishedAt": "2026-12-20T23:01:03Z"
     }
    ]
   },
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-23T13:41:45Z",
+   "lastOkAt": "2026-12-23T19:56:43Z",
    "items": [
+    {
+     "id": "external-62a65fff3b951d27",
+     "title": "Guía de la sidra 2026: qué es, cuánto cuesta y cómo conservarla",
+     "url": "https://grupoanimal.mx/gastronomia/tips/sidra-tipos-mexico-que-es-precio-conservar",
+     "excerpt": "La sidra es una de las bebidas que suelen acompañar los brindis de Navidad y Año Nuevo debido a que combina un sabor frutal y refrescante, además de que en supermercados y tiendas es posible encontrar",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/sidra-tipos.webp",
+     "publishedAt": "2026-12-23T10:00:12Z"
+    },
     {
      "id": "external-164c5d8661fe04cb",
      "title": "Porque brindar con agua es de mala suerte… acá te dejo 7 vinos para tu brindis de fiestas decembrinas",
@@ -168,14 +176,6 @@
      "excerpt": "Antes de que se levante el telón de ECHO en la Ciudad de México, un equipo encabezado por el chef Sebastián Leal monta en menos de 72 horas un restaurante móvil dentro de tres tráilers para servir 250",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/Cirque-du-solei-echo-mexico-scaled.jpg",
      "publishedAt": "2026-12-21T18:00:52Z"
-    },
-    {
-     "id": "external-a33e2b24f99f2971",
-     "title": "¿5 o 6 de enero? Esta es la fecha correcta para partir la Rosca de Reyes 2027, su historia y qué implica encontrar el Niño Dios",
-     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/fecha-partir-rosca-reyes-2027",
-     "excerpt": "El Día de Reyes, que se le conoce en México a la fecha en que los Reyes Magos traen regalos a los niños a los hogares, da por finalizado el clásico Maratón Guadalupe-Reyes, que inicia el 12 de diciemb",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/partir-rosca-reyes-dia.webp",
-     "publishedAt": "2026-12-21T17:00:46Z"
     }
    ]
   },
@@ -184,8 +184,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-23T13:41:45Z",
+   "lastOkAt": "2026-12-23T19:56:43Z",
    "items": [
+    {
+     "id": "external-bb51ce4f005be91f",
+     "title": "Cantón Mexicali: la mesa que pide compañía",
+     "url": "https://www.saborearte.com.mx/canton-mexicali-la-mesa-que-pide-compania/",
+     "excerpt": "Por Ana del Castillo Cuando preguntas en Mexicali ¿cuál es su comida típica? Nadie menciona tacos ni mole; la respuesta natural es la comida china, asumida con la misma cotidianidad con la que se habla de lo que se cocina en casa. Cantón, con escala en México…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Canton-11-1024x769.jpg",
+     "publishedAt": "2026-12-23T17:59:00Z"
+    },
     {
      "id": "external-427e186930413982",
      "title": "Navidad bajo el sol",
@@ -225,14 +233,6 @@
      "excerpt": "Por Diego Martínez La Baha llega como una propuesta de gastronomía a la leña, ubicada en la terraza del hotel Amatte en San Miguel de Allende que nos transporta a la cultura norteña a través de sus platillos y bebidas. El proyecto está liderado por el chef…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/IMG_8157.jpg",
      "publishedAt": "2026-12-20T15:45:00Z"
-    },
-    {
-     "id": "external-e1bc9dfcd9ad50ab",
-     "title": "Cocina francesa contemporánea",
-     "url": "https://www.saborearte.com.mx/cocina-francesa-contemporanea/",
-     "excerpt": "Por Ayumi Blanco Entras a un restaurante francés, te sientas, te reciben, te traen la carta. Pides un plato que te llama la atención y minutos después, llega a la mesa. Todo parece sencillo, casi natural. Pero detrás de ese plato hay una cocina que lleva…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Tecnica-hojaldre.jpg",
-     "publishedAt": "2026-12-19T15:00:00Z"
     }
    ]
   },
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-23T13:41:45Z",
+   "lastOkAt": "2026-12-23T19:56:43Z",
    "items": [
     {
      "id": "external-5d5b4fd2a384fd5e",
@@ -276,9 +276,9 @@
      "publishedAt": "2026-12-22T20:06:03Z"
     },
     {
-     "id": "external-f7290cdd6af46893",
+     "id": "external-fc8f0477f85382cf",
      "title": "Tendencias de viaje 2027: nuevas razones para hacer las maletas",
-     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/tendencias-de-viaje-2027-nuevas-razones-para-hacer-las-maletas/",
+     "url": "https://foodandtravel.mx/viajes/tendencias-de-viaje-2027-nuevas-razones-para-hacer-las-maletas/",
      "excerpt": "Las tendencias de viaje 2027 muestran nuevas prioridades al planear vacaciones: desde elegir destinos según las emociones hasta buscar experiencias fuera de lo habitual.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/tendencias_viaje_2027_destacada.jpg",
      "publishedAt": "2026-12-22T19:14:12Z"
@@ -297,9 +297,17 @@
    "id": "vatel",
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
-   "status": "sin_respuesta",
-   "lastOkAt": "2026-12-23T03:59:42Z",
+   "status": "ok",
+   "lastOkAt": "2026-12-23T19:56:43Z",
    "items": [
+    {
+     "id": "external-b7c3bb7910d726b8",
+     "title": "El atole, una tradición mexicana que se disfruta mejor en los días fríos",
+     "url": "https://vatelmagazine.com/el-atole-una-tradicion-mexicana-que-se-disfruta-mejor-en-los-dias-frios/",
+     "excerpt": "Cuando bajan las temperaturas, pocas bebidas se antojan tanto como un atole caliente. Su aroma, consistencia y sabor son parte de los recuerdos de muchos de nosotros, los mexicanos, porque […] El cargo El atole, una tradición mexicana que se disfruta mejor en…",
+     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/maicena-1.jpg",
+     "publishedAt": "2026-12-23T17:17:17Z"
+    },
     {
      "id": "external-b1ca005a6975ad70",
      "title": "Atún a la vizcaína, una alternativa mexicana para la cena de Navidad",
@@ -339,14 +347,6 @@
      "excerpt": "¿Qué se puede cocinar con arroz? En la cuarta edición del Chef Summit, que USA Rice y el chef Aquiles Chávez realizaron en Pachuca, Hidalgo, la respuesta tomó seis formas […] El cargo Chef Summit 2026: seis recetas con arroz, del meloso de pato al tiramisú de…",
      "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/aquiles-3-1-1024x886.jpg",
      "publishedAt": "2026-12-09T19:28:16Z"
-    },
-    {
-     "id": "external-a13fe3304e1092dd",
-     "title": "El arroz y su versatilidad, protagonistas del Chef Summit 2026 en Pachuca, Hidalgo",
-     "url": "https://vatelmagazine.com/el-arroz-y-su-versatilidad-protagonistas-del-chef-summit-2026-en-pachuca-hidalgo/",
-     "excerpt": "Por cuarta ocasión, USA Rice y el chef Aquiles Chávez, junto con el equipo culinario del restaurante Sotero, organizaron esta jornada de intercambio gastronómico, en las instalaciones de Anfora, en […] El cargo El arroz y su versatilidad, protagonistas del…",
-     "image": "https://vatelmagazine.com/wp-content/uploads/2026/12/mikel-alonso.jpg",
-     "publishedAt": "2026-12-09T18:18:36Z"
     }
    ]
   }

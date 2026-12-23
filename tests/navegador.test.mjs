@@ -282,6 +282,26 @@ test('después de enviar un trabajo el formulario queda vacío aunque hubiera un
   await page.click('form .boton.dorado'); await toast(page, 'Recibimos tu trabajo'); await page.waitForTimeout(300); assert.equal(await page.inputValue('[name=title]'), ''); await close(page);
 });
 
+// ───── Textos legales ─────
+const setLegal = (page, legal, email) => page.evaluate(async ([values, contactEmail]) => { Object.assign((await import('/app/config.js')).config.legal, values); (await import('/app/store.js')).state.site.brand.contactEmail = contactEmail; }, [legal, email]);
+test('los textos legales avisan qué datos del responsable faltan y dejan de avisar al completarlos', async () => {
+  const page = await open(); await setLegal(page, { company: '', address: '', phone: '' }, '');
+  for (const route of ['#privacidad', '#terminos']) { await go(page, route); assert.match(await page.locator('.por-completar').innerText(), /razón social.*domicilio legal.*teléfono.*correo/s, route); }
+  await setLegal(page, { company: 'Empresa de Prueba, S.A. de C.V.', address: 'Calle de Prueba 1', phone: '55 0000 0000' }, 'prueba@ejemplo.com');
+  for (const route of ['#privacidad', '#terminos']) { await go(page, route); assert.equal(await page.locator('.por-completar').count(), 0, route); const text = await page.locator('.prosa').innerText(); for (const value of ['Empresa de Prueba, S.A. de C.V.', 'Calle de Prueba 1', '55 0000 0000', 'prueba@ejemplo.com']) assert.ok(text.includes(value), `${route}: ${value}`); }
+  await close(page);
+});
+test('cada formulario que pide datos lleva los textos legales a la vista', async () => {
+  const page = await open();
+  for (const route of ['#cuenta/crear', '#contacto', '#medio']) { await go(page, route); const notice = page.locator('form p.suave', { has: page.locator('a[href="#privacidad"]') }); await notice.waitFor(); assert.match(await notice.innerText(), /con domicilio en .*Para limitar su uso/s, route); }
+  await close(page);
+});
+test('los textos legales y los planes dicen cómo se cobra en la web', async () => {
+  const page = await open('cuenta'); await page.evaluate(async () => { const { service } = await import('/app/store.js'); service.data.products[0].price_cents = 99900; });
+  await go(page, '#planes'); await page.locator('.plan', { hasText: 'Se cobra hoy y cada año en esta fecha' }).waitFor(); await page.getByText('cinco días antes de cada renovación').waitFor();
+  await go(page, '#terminos'); await page.getByText('cinco días hábiles para arrepentirte').waitFor(); await close(page);
+});
+
 // ───── iPhone: compra de Apple simulada ─────
 const openIPhone = async (person, hash) => {
   const page = await open(person, '#inicio', PHONE);
@@ -291,6 +311,7 @@ const openIPhone = async (person, hash) => {
 test('la versión de iPhone no ofrece Stripe ni códigos QR', async () => {
   const page = await openIPhone('cuenta', '#inicio');
   for (const route of ['#inicio', '#planes', '#canjear', '#libro', '#cuenta', '#recetario']) { await go(page, route); assert.equal(await page.locator('[data-portal], a[href="#canjear"]:visible').count(), 0, route); assert.equal(await page.getByText(/Stripe|canjéalo/i).count(), 0, route); }
+  await go(page, '#terminos'); await page.getByText('el cobro se hace a tu cuenta de Apple').waitFor(); assert.equal(await page.locator('.prosa').getByText(/Stripe|código|regalo|arrepentirte/i).count(), 0, 'los términos del iPhone solo explican la compra de Apple');
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0); await close(page);
 });
 test('en el iPhone la suscripción se compra con Apple y queda en la cuenta', async () => {

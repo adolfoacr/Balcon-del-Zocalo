@@ -17,8 +17,10 @@ export const buy = async (productId) => {
   const { url } = await service.pay('checkout', productId);
   if (service.isDemo) { await loadAccount(); toast('Pago simulado: en la app real aquí se abre Stripe'); location.href = url; } else location.assign(url);
 };
+// La ley pide decir junto al botón cuánto, cada cuándo y en qué fecha se cobra (art. 76 Bis, fracción VIII).
+const RENEWAL = { year: 'Se cobra hoy y cada año en esta fecha, hasta que la canceles.', month: 'Se cobra hoy y cada mes en esta fecha, hasta que la canceles.' };
 const PERIOD = { year: 'al año', month: 'al mes', item: 'un solo pago' };
-const planCard = (product) => html`<article class="plan" data-tipo="${product.kind}"><h3>${product.name}</h3><p class="precio">${product.price_cents ? html`<strong>${money(product.price_cents, product.currency)}</strong> ${PERIOD[product.kind]}` : html`<strong>Muy pronto</strong>`}</p><p>${product.description}</p><button type="button" class="boton ${product.kind === 'year' ? 'dorado' : 'linea'}" data-buy="${product.id}" ${!product.price_cents && 'disabled'}>${product.price_cents ? (product.kind === 'item' ? 'Comprar' : 'Suscribirme') : 'Todavía sin precio'}</button></article>`;
+const planCard = (product) => html`<article class="plan" data-tipo="${product.kind}"><h3>${product.name}</h3><p class="precio">${product.price_cents ? html`<strong>${money(product.price_cents, product.currency)}</strong> ${PERIOD[product.kind]}` : html`<strong>Muy pronto</strong>`}</p><p>${product.description}</p>${product.price_cents && RENEWAL[product.kind] && html`<p>${RENEWAL[product.kind]}</p>`}<button type="button" class="boton ${product.kind === 'year' ? 'dorado' : 'linea'}" data-buy="${product.id}" ${!product.price_cents && 'disabled'}>${product.price_cents ? (product.kind === 'item' ? 'Comprar' : 'Suscribirme') : 'Todavía sin precio'}</button></article>`;
 
 // En el iPhone el precio lo dice la App Store, en la moneda de cada país. Sin él, el producto todavía no está a la venta.
 const APPLE_PERIOD = { year: 'cada año', month: 'cada mes', item: 'un solo pago' };
@@ -46,7 +48,7 @@ export const restorePurchases = async () => { if (!await requireAccount('Entra c
 const webPlansPage = {
   title: () => 'Suscripción',
   render: () => html`<div class="ancho pagina"><header class="titulo"><h1>Suscripción</h1><div class="bajada"><p>La mayor parte de la app es gratis. La suscripción abre las recetas reservadas y la descarga del libro.</p></div></header><div data-plans></div>
-    <p class="regalo-linea">${icon('regalo')}<span>¿Tienes un código de regalo?</span> <a href="#canjear">Canjéalo aquí</a></p><p class="suave">Puedes cancelar cuando quieras desde Mi cuenta y conservas el acceso hasta el final del periodo. Consulta los <a href="#terminos">términos</a>.</p></div>`,
+    <p class="regalo-linea">${icon('regalo')}<span>¿Tienes un código de regalo?</span> <a href="#canjear">Canjéalo aquí</a></p><p class="suave">Los precios son totales, con impuestos. Al tocar «Suscribirme» aceptas los cobros automáticos y los <a href="#terminos">términos</a>. Te avisamos por correo al menos cinco días antes de cada renovación. Puedes cancelar cuando quieras desde Mi cuenta, sin costo, y conservas el acceso hasta el final del periodo. Consulta también el <a href="#privacidad">aviso de privacidad</a>.</p></div>`,
   mount: (root) => {
     const box = $('[data-plans]', root);
     loadInto(box, () => service.rpc('list_products'), (products) => html`<div class="planes">${products.filter((product) => product.active).map(planCard)}</div>`);

@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-23T03:59:42Z",
+ "updatedAt": "2026-12-23T13:41:45Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-23T03:59:42Z",
+   "lastOkAt": "2026-12-23T13:41:45Z",
    "items": [
     {
      "id": "external-164c5d8661fe04cb",
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-23T03:59:42Z",
+   "lastOkAt": "2026-12-23T13:41:45Z",
    "items": [
     {
      "id": "external-427e186930413982",
@@ -241,8 +241,32 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-23T03:59:42Z",
+   "lastOkAt": "2026-12-23T13:41:45Z",
    "items": [
+    {
+     "id": "external-5d5b4fd2a384fd5e",
+     "title": "Heritage Bistro Bar: el rincón mediterráneo que debes conocer",
+     "url": "https://foodandtravel.mx/sabores/heritage-bistro-bar-el-rincon-mediterraneo-que-debes-conocer/",
+     "excerpt": "Sabores del Mediterráneo, ingredientes frescos y preparaciones al horno de brasa dan personalidad a este rincón gastronómico de Paseo de la Reforma, ideal para descubrir en cualquier momento del día.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Heritage_destacada.jpg",
+     "publishedAt": "2026-12-23T10:10:25Z"
+    },
+    {
+     "id": "external-52299b88e94c0fd7",
+     "title": "Flan parisino: ya puedes disfrutar este clásico de la repostería francesa en CDMX",
+     "url": "https://foodandtravel.mx/sabores/flan-parisino-ya-puedes-disfrutar-este-clasico-de-la-reposteria-francesa-en-cdmx/",
+     "excerpt": "Directo de Francia, este postre de textura cremosa y más parecido a una tarta, está ya disponible en CDMX para conquistarte con su sabor a vainilla. ¿Quieres saber dónde disfrutarlo?",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/flanes_Maison_Doucettys_destacada.jpg",
+     "publishedAt": "2026-12-23T06:26:59Z"
+    },
+    {
+     "id": "external-00dbd8c7c83abbeb",
+     "title": "El origen de Santa Claus: del primer regalo a su famoso trineo",
+     "url": "https://foodandtravel.mx/viajes/el-origen-de-santa-claus-del-primer-regalo-a-su-famoso-trineo/",
+     "excerpt": "Conoce el origen de Santa Claus: las leyendas de San Nicolás, la historia de su traje rojo y el rincón de Finlandia que hoy se considera su hogar.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/origen_Santa_destacada.jpg",
+     "publishedAt": "2026-12-23T06:17:30Z"
+    },
     {
      "id": "external-0baa1df42c7bba92",
      "title": "¿A dónde viajar en 2027 según tu signo zodiacal? Un experto nos responde",
@@ -266,30 +290,6 @@
      "excerpt": "¡Planifica tus vacaciones sin salirte del presupuesto! Cada mes hay distintos destinos baratos para viajar, te decimos cuáles son y por qué.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/destinos_baratos_por_mes_destacada_2.jpg",
      "publishedAt": "2026-12-22T19:08:36Z"
-    },
-    {
-     "id": "external-6e2452209e6034cd",
-     "title": "¿Qué tendencias gastronómicas marcarán el 2027? Descubre las principales",
-     "url": "https://foodandtravel.mx/sabores/que-tendencias-gastronomicas-marcaran-el-2027-descubre-las-principales/",
-     "excerpt": "Las tendencias gastronómicas de 2027 traerán nuevos sabores, ingredientes poco convencionales y experiencias que transformarán nuestra manera de disfrutar la comida.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Tendencias_gastronomicas_2027_destacada.jpg",
-     "publishedAt": "2026-12-22T19:01:09Z"
-    },
-    {
-     "id": "external-a8fa2bb3c2b40bf5",
-     "title": "Los mejores desayunos en Puebla: descubre los sabores del restaurante Intro",
-     "url": "https://foodandtravel.mx/sabores/los-mejores-desayunos-en-puebla-descubre-los-sabores-del-restaurante-intro/",
-     "excerpt": "El restaurante Intro cumple 23 años en Puebla. Su propuesta está consolidada, pero, ¿ya conoces sus desayunos? Descubre sus desayunos, con huevos árabes, preparaciones dulces y saladas e influencias de distintas cocinas del mundo.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Intro_desayunos_destacada.jpg",
-     "publishedAt": "2026-12-22T18:47:30Z"
-    },
-    {
-     "id": "external-94dace960faa783d",
-     "title": "De la cocina mexicana contemporánea al espíritu de las cantinas: un recorrido por Salamanca 85",
-     "url": "https://foodandtravel.mx/uncategorized/de-la-cocina-mexicana-contemporanea-al-espiritu-de-las-cantinas-un-recorrido-por-salamanca-85/",
-     "excerpt": "Una casona porfiriana, seis formas de disfrutar la gastronomía y una nueva cocina al fuego que trae los sabores del norte a la colonia Roma.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Salamanca_85_destacada.jpg",
-     "publishedAt": "2026-12-22T18:05:20Z"
     }
    ]
   },
@@ -297,7 +297,7 @@
    "id": "vatel",
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
-   "status": "ok",
+   "status": "sin_respuesta",
    "lastOkAt": "2026-12-23T03:59:42Z",
    "items": [
     {

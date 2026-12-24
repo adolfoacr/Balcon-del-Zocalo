@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-24T15:40:27Z",
+ "updatedAt": "2026-12-24T21:16:41Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T15:40:27Z",
+   "lastOkAt": "2026-12-24T21:16:41Z",
    "items": [
     {
      "id": "external-47addd813f5213c7",
@@ -127,8 +127,24 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-24T15:40:27Z",
+   "lastOkAt": "2026-12-24T21:16:41Z",
    "items": [
+    {
+     "id": "external-65f7f3da71129e80",
+     "title": "Cerdo en salsa de ciruela, ponche y pozole: este será el menú de Navidad en El Torito 2026",
+     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/cerdo-en-salsa-de-ciruela-ponche-y-pozole-este-sera-el-menu-de-navidad-en-el-torito-2026",
+     "excerpt": "La cena de Navidad es una de esas tradiciones que suelen reunir a las familias alrededor de la mesa, con platillos que aparecen cada diciembre y recetas que pasan de una generación a otra. Sin embargo",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/menu-torito-navidad.webp",
+     "publishedAt": "2026-12-24T11:30:23Z"
+    },
+    {
+     "id": "external-01102a41c3963768",
+     "title": "Expertos coinciden en que el vino en cartón no es malo y estas son sus razones",
+     "url": "https://grupoanimal.mx/gastronomia/tips/vino-carton-precio-malo",
+     "excerpt": "Se tiene la creencia de que el vino en cartón es de baja calidad por ello son más económicos, por ello es muy usado en la cocina, sin embargo, sommeliers y expertos en el vino rechazan esas teorías. E",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/vino-tinto-tetra-pack-calidad.webp",
+     "publishedAt": "2026-12-24T10:00:18Z"
+    },
     {
      "id": "external-22668a2ee78d8bfe",
      "title": "Olvida los cocteles de siempre: 10 recetas con destilados que salvarán tus fiestas, cenas y reuniones",
@@ -160,22 +176,6 @@
      "excerpt": "Hay ocasiones en la vida que ameritan un buen brindis y las fiestas de fin de año es una de ellas. La temporada navideña te invita a compartir, a detener el ritmo y a reconectar con lo esencial, que e",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/brindis-navidad-ano-nuevo.webp",
      "publishedAt": "2026-12-22T18:00:57Z"
-    },
-    {
-     "id": "external-19c6f89d8166a3a8",
-     "title": "Cocineras y Cocineros Tradicionales tendrán una Red Nacional para preservar su gastronomía",
-     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/red-nacional-cocineras-tradicionales-mexico-amores",
-     "excerpt": "La gastronomía de México vive un momento extraordinario. En 2010, la cocina tradicional mexicana fue reconocida por la UNESCO como Patrimonio Cultural Inmaterial de la Humanidad y, desde entonces, nue",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/red-nacional-cocineras-tradicionales.webp",
-     "publishedAt": "2026-12-22T17:00:42Z"
-    },
-    {
-     "id": "external-2071874a1da790f9",
-     "title": "Prepara este delicioso caldo de camarón, la sopa que acompaña las cenas de Año Nuevo",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/caldo-camaron-seco-ano-nuevo",
-     "excerpt": "El secreto de marisquería para preparar un caldo de camarón reconfortante y lleno de sabor/ Foto: Shutterstock Preparación En una sartén agrega los chiles y deja que se asen por unos minutos, cuando e",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/receta-caldo-camaron.webp",
-     "publishedAt": "2026-12-22T12:00:59Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T15:40:27Z",
+   "lastOkAt": "2026-12-24T21:16:41Z",
    "items": [
     {
      "id": "external-bb51ce4f005be91f",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T15:40:27Z",
+   "lastOkAt": "2026-12-24T21:16:41Z",
    "items": [
     {
      "id": "external-7c4cc1b61d6d3256",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T15:40:27Z",
+   "lastOkAt": "2026-12-24T21:16:41Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

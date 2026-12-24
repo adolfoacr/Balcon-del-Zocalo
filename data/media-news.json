@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-24T00:17:27Z",
+ "updatedAt": "2026-12-24T07:24:01Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T00:17:27Z",
+   "lastOkAt": "2026-12-24T07:24:01Z",
    "items": [
     {
      "id": "external-47addd813f5213c7",
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-24T00:17:27Z",
+   "lastOkAt": "2026-12-24T07:24:01Z",
    "items": [
     {
      "id": "external-22668a2ee78d8bfe",
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T00:17:27Z",
+   "lastOkAt": "2026-12-24T07:24:01Z",
    "items": [
     {
      "id": "external-bb51ce4f005be91f",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T00:17:27Z",
+   "lastOkAt": "2026-12-24T07:24:01Z",
    "items": [
     {
      "id": "external-d5cb63940238fd1c",
@@ -297,7 +297,7 @@
    "id": "vatel",
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
-   "status": "ok",
+   "status": "sin_respuesta",
    "lastOkAt": "2026-12-24T00:17:27Z",
    "items": [
     {

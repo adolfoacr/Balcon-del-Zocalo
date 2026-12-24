@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-23T19:56:43Z",
+ "updatedAt": "2026-12-24T00:17:27Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,16 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-23T19:56:43Z",
+   "lastOkAt": "2026-12-24T00:17:27Z",
    "items": [
+    {
+     "id": "external-47addd813f5213c7",
+     "title": "Moments, el confort de la alta cocina",
+     "url": "https://www.7canibales.com/restaurantes/moments-2/",
+     "excerpt": "No es cocina de asombros la de Raül Balam en Moments. Es, con elegancia, la del hedonismo vestido de gran producto, de temporada dinámica (de cuatro menús anuales ha pasado a dos: frío/calor, adecuándose al cambio climático y transitando en cada una el vaivén…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Raul-Balam.webp",
+     "publishedAt": "2026-12-23T23:01:48Z"
+    },
     {
      "id": "external-4520ac253f9e8491",
      "title": "Madrid Fusión celebra sus 25 años con una cumbre de la élite de la cocina mundial",
@@ -111,14 +119,6 @@
      "excerpt": "Grant Achatz (Alinea**, Chicago) y uno de los grandes nombres de la cocina creativa en el mundo, ha abierto las reservas de la temporada 2027 de su restaurante Next* (Chicago, EE UU, una estrella Michelin) anunciando que será la última. En la publicación que…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/GRAN-ACHATZ.webp",
      "publishedAt": "2026-12-22T11:52:38Z"
-    },
-    {
-     "id": "external-406b90442c09b0c5",
-     "title": "Patrón oro",
-     "url": "https://www.7canibales.com/opinion/patron-oro/",
-     "excerpt": "La resaca de las estrellas Michelin ha reabierto estos días el debate sobre la pérdida de peso específico de la gastronomía vasca, que durante décadas fue el gran bastión de la alta cocina en nuestro país. Este año ha habido motivos para la celebración, con…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Los-ganadores-de-la-primera-estrella-Michelin-sobre-el-escenario-de-la-gala..webp",
-     "publishedAt": "2026-12-21T23:01:57Z"
     }
    ]
   },
@@ -127,8 +127,24 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-23T19:56:43Z",
+   "lastOkAt": "2026-12-24T00:17:27Z",
    "items": [
+    {
+     "id": "external-22668a2ee78d8bfe",
+     "title": "Olvida los cocteles de siempre: 10 recetas con destilados que salvarán tus fiestas, cenas y reuniones",
+     "url": "https://grupoanimal.mx/gastronomia/recetas/cocteles-clasicos-originales-fiestas",
+     "excerpt": "El fin de año siempre cambia la rutina de todos. Entre posadas, cenas previas a Navidad y los encuentros de fin de año, existe una expectativa en la barra durante cada reunión, algo capaz de acompañar",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/recetas-cocteles.webp",
+     "publishedAt": "2026-12-23T18:00:36Z"
+    },
+    {
+     "id": "external-92217f27d7c7d0d4",
+     "title": "Ideas de regalos para quienes aman cocinar: una guía con más de 30 opciones para foodies",
+     "url": "https://grupoanimal.mx/gastronomia/tips/regalos-para-foodies-ideas-presupuesto",
+     "excerpt": "A todos nos ha pasado: ese intercambio donde te toca la persona más foodie de la oficina o tener que comprar un presente para ese amigo o familiar que AMA todo lo que tiene que ver con la cocina. Enco",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/guia-regalos.webp",
+     "publishedAt": "2026-12-23T17:00:37Z"
+    },
     {
      "id": "external-62a65fff3b951d27",
      "title": "Guía de la sidra 2026: qué es, cuánto cuesta y cómo conservarla",
@@ -160,22 +176,6 @@
      "excerpt": "El secreto de marisquería para preparar un caldo de camarón reconfortante y lleno de sabor/ Foto: Shutterstock Preparación En una sartén agrega los chiles y deja que se asen por unos minutos, cuando e",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/receta-caldo-camaron.webp",
      "publishedAt": "2026-12-22T12:00:59Z"
-    },
-    {
-     "id": "external-b21a28dc8d9387a9",
-     "title": "Los cocineros coinciden: una buena crema de cilantro lleva estos tres ingredientes para una textura más cremosa",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/crema-cilantro-receta-consejos-cocinero",
-     "excerpt": "Cuando bajan las temperaturas, pocas cosas resultan tan reconfortantes como sentarse a la mesa y disfrutar de un plato caliente de crema. Su textura suave y el vapor que desprende hacen toda la experi",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/crema-cilantro-receta.webp",
-     "publishedAt": "2026-12-22T10:00:20Z"
-    },
-    {
-     "id": "external-0ce74869e0bd56ec",
-     "title": "¿Qué comen 180 artistas del Cirque du Soleil al día? Entramos a Cubistro la cocina intinerante de ECHO en CDMX",
-     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/que-comen-artistas-cirque-du-soleil-echo-cocina-cdmx",
-     "excerpt": "Antes de que se levante el telón de ECHO en la Ciudad de México, un equipo encabezado por el chef Sebastián Leal monta en menos de 72 horas un restaurante móvil dentro de tres tráilers para servir 250",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/Cirque-du-solei-echo-mexico-scaled.jpg",
-     "publishedAt": "2026-12-21T18:00:52Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-23T19:56:43Z",
+   "lastOkAt": "2026-12-24T00:17:27Z",
    "items": [
     {
      "id": "external-bb51ce4f005be91f",
@@ -241,8 +241,24 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-23T19:56:43Z",
+   "lastOkAt": "2026-12-24T00:17:27Z",
    "items": [
+    {
+     "id": "external-d5cb63940238fd1c",
+     "title": "México de mis amores, la iniciativa a favor de la cocina tradicional",
+     "url": "https://foodandtravel.mx/noticias/mexico-de-mis-amores-la-iniciativa-a-favor-de-la-cocina-tradicional/",
+     "excerpt": "México de mis amores es una iniciativa para preservar la gastronomía nacional. Conoce cómo formar parte de esta red de cocineros tradicionales y cuándo sale la convocatoria.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/mexico-de-mis-amores-portada.jpg",
+     "publishedAt": "2026-12-23T21:17:43Z"
+    },
+    {
+     "id": "external-1733cee7c6fe53c6",
+     "title": "Rosca de Reyes 2027: dónde comprar las más deliciosas en CDMX",
+     "url": "https://foodandtravel.mx/sabores/rosca-de-reyes-2027-donde-comprar-las-mas-deliciosas-en-cdmx/",
+     "excerpt": "Comprar una rosca de Reyes también puede ser el pretexto perfecto para descubrir nuevas panaderías y recorrer la CDMX. Estas son las opciones que debes conocer este 2027.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Roscas_de_Reyes_27_destacada_1.jpg",
+     "publishedAt": "2026-12-23T20:20:47Z"
+    },
     {
      "id": "external-5d5b4fd2a384fd5e",
      "title": "Heritage Bistro Bar: el rincón mediterráneo que debes conocer",
@@ -274,22 +290,6 @@
      "excerpt": "¿Qué destino va con tu signo zodiacal en 2027? Descubre los viajes que recomienda el astrólogo José Carlos Barranco para cada signo y prepárate para explorar nuevos horizontes.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/viajes_2027_signos_zodiaco_destacada.jpg",
      "publishedAt": "2026-12-22T20:06:03Z"
-    },
-    {
-     "id": "external-fc8f0477f85382cf",
-     "title": "Tendencias de viaje 2027: nuevas razones para hacer las maletas",
-     "url": "https://foodandtravel.mx/viajes/tendencias-de-viaje-2027-nuevas-razones-para-hacer-las-maletas/",
-     "excerpt": "Las tendencias de viaje 2027 muestran nuevas prioridades al planear vacaciones: desde elegir destinos según las emociones hasta buscar experiencias fuera de lo habitual.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/tendencias_viaje_2027_destacada.jpg",
-     "publishedAt": "2026-12-22T19:14:12Z"
-    },
-    {
-     "id": "external-3ba442400a9322cb",
-     "title": "Estos son los destinos baratos para viajar según cada mes del año",
-     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/estos-son-los-destinos-baratos-para-viajar-segun-cada-mes-del-ano/",
-     "excerpt": "¡Planifica tus vacaciones sin salirte del presupuesto! Cada mes hay distintos destinos baratos para viajar, te decimos cuáles son y por qué.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/destinos_baratos_por_mes_destacada_2.jpg",
-     "publishedAt": "2026-12-22T19:08:36Z"
     }
    ]
   },
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-23T19:56:43Z",
+   "lastOkAt": "2026-12-24T00:17:27Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

@@ -23,6 +23,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 | `data/` | Recetas del libro y noticias de las revistas |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
 | `iphone/` | App de iPhone: lleva dentro esta misma app web y agrega la compra de Apple |
+| `.claude/skills/` | Skills de Claude para poner sonido a videos: `earshot`, `real-sfx` y `openverse-sfx`. No forman parte de la app |
 | `assets/marca/` | Logo e íconos. Para cambiar de logo se reemplazan estos archivos o se sube uno desde el panel |
 
 `assets/img` y `assets/projects` guardan fotos que usa el contenido publicado antes de esta versión.
@@ -55,3 +56,5 @@ node --test tests/navegador.test.mjs     # necesita Playwright con Chromium
 ## Componentes de terceros
 
 En el iPhone: Capacitor (MIT) y @capgo/native-purchases (MPL 2.0). En la web: PDF.js (Apache 2.0), qrcode-generator (MIT), jsQR (Apache 2.0), Raleway (SIL OFL 1.1, `vendor/fonts/LICENCIA-Raleway.txt`).
+
+En `.claude/skills/`, copiadas de sus repositorios: [earshot](https://github.com/Leonxlnx/earshot) (`613c867`, MIT), [Real SFX](https://github.com/Clipwing/skills) (`edbefcb`, MIT; sonidos uisfx, CC0) y [openverse-sfx](https://github.com/varnan-tech/opendirectory) (`caac7cd`, MIT). Cambios locales: earshot se instala desde la versión revisada y openverse-sfx indica el límite real de búsquedas sin registro.

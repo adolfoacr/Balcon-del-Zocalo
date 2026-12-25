@@ -8,3 +8,9 @@ iphone/ios/App/CapApp-SPM/symlinks/
 iphone/build/
 iphone/*.xcresult
 iphone/capturas/
+
+# Skills de sonido: los sonidos que trae Real SFX sí se guardan; lo que genera al usarse, no
+!.claude/skills/real-sfx/vendor/node_modules/
+.claude/skills/real-sfx/library_index.json
+.claude/skills/real-sfx/vendor/venv*/
+.claude/skills/real-sfx/vendor/models/

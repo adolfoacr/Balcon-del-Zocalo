@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-24T21:16:41Z",
+ "updatedAt": "2026-12-25T01:22:47Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,16 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T21:16:41Z",
+   "lastOkAt": "2026-12-25T01:22:47Z",
    "items": [
+    {
+     "id": "external-5acffc84e6a28a4c",
+     "title": "Empanada de cecina, queso de cabra y pimientos",
+     "url": "https://www.7canibales.com/recetas/empanada-cecina-queso-pimientos/",
+     "excerpt": "He aquí una receta sencilla, apetecible y perfecta para intercalar con los grandes banquetes de las fiestas navideñas. El contraste entre la cremosidad del queso de cabra, el toque ahumado de la cecina y el dulzor de los pimientos asados y su mermelada…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/EMPANADA.webp",
+     "publishedAt": "2026-12-24T23:01:38Z"
+    },
     {
      "id": "external-47addd813f5213c7",
      "title": "Moments, el confort de la alta cocina",
@@ -111,14 +119,6 @@
      "excerpt": "La gastronomía necesita nuevas revoluciones. Y Madrid Fusión quiere reunir a quienes están dispuestos a protagonizarlas. Con esta premisa arranca el vídeo promocional de Madrid Fusión 2027, que se celebrará del 1 al 3 de febrero en IFEMA, una pieza…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/auditorio-madrid-fusion.webp",
      "publishedAt": "2026-12-22T16:00:34Z"
-    },
-    {
-     "id": "external-0789904107608b46",
-     "title": "Grant Achatz cerrará su restaurante NEXT al final de 2027",
-     "url": "https://www.7canibales.com/noticias/grant-achatz-cierre-next/",
-     "excerpt": "Grant Achatz (Alinea**, Chicago) y uno de los grandes nombres de la cocina creativa en el mundo, ha abierto las reservas de la temporada 2027 de su restaurante Next* (Chicago, EE UU, una estrella Michelin) anunciando que será la última. En la publicación que…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/GRAN-ACHATZ.webp",
-     "publishedAt": "2026-12-22T11:52:38Z"
     }
    ]
   },
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-24T21:16:41Z",
+   "lastOkAt": "2026-12-25T01:22:47Z",
    "items": [
+    {
+     "id": "external-6854a535187da332",
+     "title": "“Cazadores de Icebergs”: el documental que expone una triste realidad sobre el cambio climático",
+     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/documental-cazadores-icebergs-cambio-climatico",
+     "excerpt": "Grabado en la costa oriental de Canadá, Icebergs Hunters (Chasseurs D’Icebergs) es un documental que aborda una de las problemáticas medioambientales más relevantes de nuestra época y cómo el hombre a",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/documental-cazadores-de-icebergs.webp",
+     "publishedAt": "2026-12-24T18:00:37Z"
+    },
     {
      "id": "external-65f7f3da71129e80",
      "title": "Cerdo en salsa de ciruela, ponche y pozole: este será el menú de Navidad en El Torito 2026",
@@ -168,14 +176,6 @@
      "excerpt": "La sidra es una de las bebidas que suelen acompañar los brindis de Navidad y Año Nuevo debido a que combina un sabor frutal y refrescante, además de que en supermercados y tiendas es posible encontrar",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/sidra-tipos.webp",
      "publishedAt": "2026-12-23T10:00:12Z"
-    },
-    {
-     "id": "external-164c5d8661fe04cb",
-     "title": "Porque brindar con agua es de mala suerte… acá te dejo 7 vinos para tu brindis de fiestas decembrinas",
-     "url": "https://grupoanimal.mx/gastronomia/tips/vinos-para-brindar-fiestas-decembrinas",
-     "excerpt": "Hay ocasiones en la vida que ameritan un buen brindis y las fiestas de fin de año es una de ellas. La temporada navideña te invita a compartir, a detener el ritmo y a reconectar con lo esencial, que e",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/brindis-navidad-ano-nuevo.webp",
-     "publishedAt": "2026-12-22T18:00:57Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T21:16:41Z",
+   "lastOkAt": "2026-12-25T01:22:47Z",
    "items": [
     {
      "id": "external-bb51ce4f005be91f",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T21:16:41Z",
+   "lastOkAt": "2026-12-25T01:22:47Z",
    "items": [
     {
      "id": "external-7c4cc1b61d6d3256",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-24T21:16:41Z",
+   "lastOkAt": "2026-12-25T01:22:47Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

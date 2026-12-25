@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-25T08:57:34Z",
+ "updatedAt": "2026-12-25T16:32:18Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-25T08:57:34Z",
+   "lastOkAt": "2026-12-25T16:32:18Z",
    "items": [
     {
      "id": "external-d7d37e86ccf53e5b",
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-25T08:57:34Z",
+   "lastOkAt": "2026-12-25T16:32:18Z",
    "items": [
+    {
+     "id": "external-017bf3b2fd024299",
+     "title": "Cristal vs plástico ¿Cuál es el mejor recipiente para conservar tus comidas?",
+     "url": "https://grupoanimal.mx/gastronomia/tips/platico-cristal-congelar-alimentos",
+     "excerpt": "Congelar alimentos es una gran forma de siempre tener qué comer en casa y además, evitar el desperdicio de alimentos. Preparas varios platillos en un solo día, porcionas y congelas, así de simple pued",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/congelar-alimentos-cistal-plastico.webp",
+     "publishedAt": "2026-12-25T10:00:39Z"
+    },
     {
      "id": "external-6854a535187da332",
      "title": "“Cazadores de Icebergs”: el documental que expone una triste realidad sobre el cambio climático",
@@ -168,14 +176,6 @@
      "excerpt": "A todos nos ha pasado: ese intercambio donde te toca la persona más foodie de la oficina o tener que comprar un presente para ese amigo o familiar que AMA todo lo que tiene que ver con la cocina. Enco",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/guia-regalos.webp",
      "publishedAt": "2026-12-23T17:00:37Z"
-    },
-    {
-     "id": "external-62a65fff3b951d27",
-     "title": "Guía de la sidra 2026: qué es, cuánto cuesta y cómo conservarla",
-     "url": "https://grupoanimal.mx/gastronomia/tips/sidra-tipos-mexico-que-es-precio-conservar",
-     "excerpt": "La sidra es una de las bebidas que suelen acompañar los brindis de Navidad y Año Nuevo debido a que combina un sabor frutal y refrescante, además de que en supermercados y tiendas es posible encontrar",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/sidra-tipos.webp",
-     "publishedAt": "2026-12-23T10:00:12Z"
     }
    ]
   },
@@ -184,8 +184,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-25T08:57:34Z",
+   "lastOkAt": "2026-12-25T16:32:18Z",
    "items": [
+    {
+     "id": "external-f63bd2018c5c73ae",
+     "title": "Salamanca, Guanajuato: historia, gastronomía y nieve de pasta",
+     "url": "https://www.saborearte.com.mx/salamanca-guanajuato-historia-gastronomia-y-nieve-de-pasta/",
+     "excerpt": "En el centro de Salamanca, Guanajuato, las tardes transcurren entre los portales, las bancas del jardín y los puestos de comida. Sus templos conservan parte de la historia de la ciudad, mientras que el pozole verde, las tortas panteoneras y la nieve de pasta…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Salamanca-Guanajuato-5-1024x576.jpg",
+     "publishedAt": "2026-12-25T15:00:00Z"
+    },
     {
      "id": "external-bb51ce4f005be91f",
      "title": "Cantón Mexicali: la mesa que pide compañía",
@@ -225,14 +233,6 @@
      "excerpt": "“Con poquita fruta, por favor”, piden algunos al acercar la taza para que les sirvan un poco más de ponche. Hay otros que, con el cucharón en la mano, se toman su tiempo para pescar del fondo de la olla un trozo de caña, una ciruela pasa y un par de…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/11/Ponche-navideno-de-tejocote-guayaba-y-jamaica-Grande-1024x682.jpeg",
      "publishedAt": "2026-12-20T18:04:50Z"
-    },
-    {
-     "id": "external-ce396e6d96ba2bb7",
-     "title": "La Baha, un pedazo del norte en San Miguel",
-     "url": "https://www.saborearte.com.mx/la-baha-un-pedazo-del-norte-en-san-miguel/",
-     "excerpt": "Por Diego Martínez La Baha llega como una propuesta de gastronomía a la leña, ubicada en la terraza del hotel Amatte en San Miguel de Allende que nos transporta a la cultura norteña a través de sus platillos y bebidas. El proyecto está liderado por el chef…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/IMG_8157.jpg",
-     "publishedAt": "2026-12-20T15:45:00Z"
     }
    ]
   },
@@ -241,8 +241,32 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-25T08:57:34Z",
+   "lastOkAt": "2026-12-25T16:32:18Z",
    "items": [
+    {
+     "id": "external-c2a741f48f1a18c4",
+     "title": "¿Qué hay detrás de los tradicionales romeritos navideños?",
+     "url": "https://foodandtravel.mx/sabores/que-hay-detras-de-los-tradicionales-romeritos-navidenos/",
+     "excerpt": "Los romeritos son mucho más que un clásico navideño: conoce su origen prehispánico, cómo se cultivan y la historia detrás de su tradicional preparación con mole y camarones.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/romeritos_destacada.jpg",
+     "publishedAt": "2026-12-25T12:26:58Z"
+    },
+    {
+     "id": "external-39e3c78c22baa968",
+     "title": "Recalentado navideño: ¿por qué sabe mejor al día siguiente?",
+     "url": "https://foodandtravel.mx/sabores/recalentado-navideno-por-que-sabe-mejor-al-dia-siguiente/",
+     "excerpt": "El recalentado navideño tiene sus secretos: descubre por qué algunos platillos saben mejor al día siguiente y cómo calentarlos para disfrutar cada bocado.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/recalentado_destacada.jpg",
+     "publishedAt": "2026-12-25T12:17:09Z"
+    },
+    {
+     "id": "external-3fc64e7038006a8d",
+     "title": "Peñafiel y Bekeb: 4 recetas de mocktails de Fabiola Padilla para preparar en casa",
+     "url": "https://foodandtravel.mx/recetas/penafiel-y-bekeb-4-recetas-de-mocktails-de-fabiola-padilla-para-preparar-en-casa/",
+     "excerpt": "¿Se te antoja algo rico, fresco y con burbujas? Peñafiel Agua Mineral es el ingrediente perfecto para preparar mocktails deliciosos gracias a su burbuja duradera. La mixóloga Fabiola Padilla, de Bekeb, en San Miguel de Allende, creó cuatro recetas fáciles…",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Penafiel_Bekeb_mocktails_destacada_1.jpg",
+     "publishedAt": "2026-12-25T12:06:14Z"
+    },
     {
      "id": "external-7c4cc1b61d6d3256",
      "title": "Qué hacer en Mallorca: dónde dormir, comer y navegar en la isla",
@@ -266,30 +290,6 @@
      "excerpt": "Desde las hallacas venezolanas hasta el pollo frito japonés, descubre qué platillos navideños se preparan en diferentes partes del mundo.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/platillos_Navidad_mundo_destacada_3.jpg",
      "publishedAt": "2026-12-24T11:02:08Z"
-    },
-    {
-     "id": "external-d5cb63940238fd1c",
-     "title": "México de mis amores, la iniciativa a favor de la cocina tradicional",
-     "url": "https://foodandtravel.mx/noticias/mexico-de-mis-amores-la-iniciativa-a-favor-de-la-cocina-tradicional/",
-     "excerpt": "México de mis amores es una iniciativa para preservar la gastronomía nacional. Conoce cómo formar parte de esta red de cocineros tradicionales y cuándo sale la convocatoria.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/mexico-de-mis-amores-portada.jpg",
-     "publishedAt": "2026-12-23T21:17:43Z"
-    },
-    {
-     "id": "external-1733cee7c6fe53c6",
-     "title": "Rosca de Reyes 2027: dónde comprar las más deliciosas en CDMX",
-     "url": "https://foodandtravel.mx/sabores/rosca-de-reyes-2027-donde-comprar-las-mas-deliciosas-en-cdmx/",
-     "excerpt": "Comprar una rosca de Reyes también puede ser el pretexto perfecto para descubrir nuevas panaderías y recorrer la CDMX. Estas son las opciones que debes conocer este 2027.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Roscas_de_Reyes_27_destacada_1.jpg",
-     "publishedAt": "2026-12-23T20:20:47Z"
-    },
-    {
-     "id": "external-5d5b4fd2a384fd5e",
-     "title": "Heritage Bistro Bar: el rincón mediterráneo que debes conocer",
-     "url": "https://foodandtravel.mx/sabores/heritage-bistro-bar-el-rincon-mediterraneo-que-debes-conocer/",
-     "excerpt": "Sabores del Mediterráneo, ingredientes frescos y preparaciones al horno de brasa dan personalidad a este rincón gastronómico de Paseo de la Reforma, ideal para descubrir en cualquier momento del día.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Heritage_destacada.jpg",
-     "publishedAt": "2026-12-23T10:10:25Z"
     }
    ]
   },
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-25T08:57:34Z",
+   "lastOkAt": "2026-12-25T16:32:18Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

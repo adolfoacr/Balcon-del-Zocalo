@@ -2,10 +2,12 @@
 import { html, $, render, debounce, formatDate, paragraphs, toast, linkAttributes, lines } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
-import { service, state, allRecipes, findRecipe, favorites, toggleFavorite, canOpen } from '../store.js';
+import { service, state, home, allRecipes, findRecipe, favorites, toggleFavorite, canOpen } from '../store.js';
 import { CATEGORIES, FORMER_CATEGORIES, GROUPS, KINDS } from '../model/site.js';
+import { localFirst, recipeCloseness } from '../model/places.js';
 import { config, appURL } from '../config.js';
 import { recipeCard, emptyState, loadInto } from './live.js';
+import { placeButton } from './place.js';
 
 const slug = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const FILTERS = ['Todos', ...CATEGORIES, 'Favoritos'];
@@ -17,17 +19,20 @@ const isIn = (recipe, saved) => (memory.filter === 'Todos' || (memory.filter ===
 const keepAddress = () => { if (!state.editing) history.replaceState(history.state, '', `#${['recetario', ...(memory.filter === 'Todos' ? [] : ['categoria', memory.filter, memory.kind])].filter(Boolean).map(slug).join('/')}`); };
 const kindChips = () => (GROUPS.includes(memory.filter) ? html`<div class="chips dentro" role="group" aria-label="Dentro de ${memory.filter}">${['', ...KINDS].map((kind) => html`<button type="button" class="chip" data-kind="${kind}" aria-pressed="${kind === memory.kind}">${kind || 'Todo'}</button>`)}</div>` : '');
 
+// Dice por qué el orden cambió, o invita a elegir localidad a quien todavía no lo hace.
+const placeLine = () => { const place = home(); if (place) return allRecipes().some((recipe) => recipeCloseness(place, recipe).score) && html`<p class="orden-local">${icon('lugar')}<span>Primero, lo relacionado con ${place.name}.</span>${placeButton()}</p>`; return !state.home && html`<p class="orden-local">${icon('lugar')}<span>¿Quieres ver primero lo de tu tierra?</span>${placeButton()}</p>`; };
+
 export const mountRecipeBook = (box, context) => {
   const [route, category, kind] = context.params; const former = named(Object.keys(FORMER_CATEGORIES), category);
   const requested = route === 'categoria' && category ? FORMER_CATEGORIES[former] ?? named(FILTERS, category) : null;
   if (requested) { memory.filter = requested; memory.kind = (GROUPS.includes(requested) && kind && named(KINDS, kind)) || ''; }
-  render(box, html`<div class="barra-filtros"><label class="buscador">${icon('buscar')}<span class="oculto-visual">Buscar receta o ingrediente</span><input type="search" value="${memory.query}" placeholder="Busca receta o ingrediente"></label><div class="chips categorias" role="group" aria-label="Categorías">${FILTERS.map((name) => html`<button type="button" class="chip" data-filter="${name}" aria-pressed="${name === memory.filter}">${name === 'Favoritos' ? html`${icon('corazon')}<span>${name}</span>` : name}</button>`)}</div><div class="filtro-dentro"></div></div><div class="rejilla-recetas" aria-live="polite"></div>`);
+  render(box, html`<div class="barra-filtros"><label class="buscador">${icon('buscar')}<span class="oculto-visual">Buscar receta o ingrediente</span><input type="search" value="${memory.query}" placeholder="Busca receta o ingrediente"></label><div class="chips categorias" role="group" aria-label="Categorías">${FILTERS.map((name) => html`<button type="button" class="chip" data-filter="${name}" aria-pressed="${name === memory.filter}">${name === 'Favoritos' ? html`${icon('corazon')}<span>${name}</span>` : name}</button>`)}</div><div class="filtro-dentro"></div></div>${placeLine()}<div class="rejilla-recetas" aria-live="polite"></div>`);
   const grid = $('.rejilla-recetas', box); const inside = $('.filtro-dentro', box);
   const drawKinds = () => render(inside, kindChips());
   const draw = () => {
     const words = slug(memory.query).split(/\s+/).filter(Boolean); const saved = favorites();
-    const found = allRecipes().filter((recipe) => isIn(recipe, saved)
-      && words.every((word) => slug([recipe.name, recipe.description, ...recipe.categories, ...(recipe.tags ?? []), ...recipe.ingredients].join(' ')).includes(word)));
+    const found = localFirst(allRecipes().filter((recipe) => isIn(recipe, saved)
+      && words.every((word) => slug([recipe.name, recipe.description, ...recipe.categories, ...(recipe.tags ?? []), ...recipe.ingredients].join(' ')).includes(word))), (recipe) => recipeCloseness(home(), recipe));
     render(grid, found.length ? found.map(recipeCard) : memory.filter === 'Favoritos' && !memory.query ? emptyState('Aún no guardas recetas', 'Toca el corazón de una receta para encontrarla aquí.') : emptyState('No encontramos recetas', 'Prueba con otro ingrediente o quita el filtro.', html`<button type="button" class="boton linea" data-clear>Quitar filtros</button>`));
   };
   box.addEventListener('click', (event) => {

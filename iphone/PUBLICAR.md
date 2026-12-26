@@ -68,6 +68,7 @@ En **Users and Access → Sandbox** crea un comprador de prueba. Instala la app 
 - En **App Privacy** declara lo mismo que el aviso de privacidad y `PrivacyInfo.xcprivacy`. Todo va ligado a la identidad y nada se usa para rastrear:
   - Correo electrónico: funcionamiento de la app y publicidad o marketing propio (el boletín).
   - Nombre, identificador de usuario, historial de compras, fotos o videos, atención al cliente y otro contenido del usuario: funcionamiento de la app.
+  - Ubicación: no se declara. La posición se usa solo dentro del teléfono para encontrar el municipio, y la localidad elegida tampoco sale de él.
 - Da a los revisores un correo y una contraseña de una cuenta de prueba ya confirmada.
 - En las notas explica por qué se pide cuenta antes de comprar. Texto sugerido:
 

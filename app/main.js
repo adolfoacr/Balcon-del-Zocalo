@@ -2,7 +2,8 @@
 import { html, $, $$, render, toast, isTyping } from './lib/dom.js';
 import { icon } from './lib/icons.js';
 import { config } from './config.js';
-import { service, state, loadContent, loadAccount } from './store.js';
+import { service, state, home, loadContent, loadAccount } from './store.js';
+import { placeLabel } from './model/places.js';
 import { MENU, SYSTEM_PAGES, pageSections, readSite } from './model/site.js';
 import { renderSection, mountSection } from './sections.js';
 import { mountRecipeBook, listenFavorites, recipePage, notePage } from './views/recipes.js';
@@ -10,6 +11,7 @@ import { mountBook, readerPage } from './views/book.js';
 import { mountCommunity } from './views/community.js';
 import { accountPage } from './views/account.js';
 import { plansPage, redeemPage } from './views/plans.js';
+import { listenPlace, placeButton } from './views/place.js';
 import { startAppStore } from './services/apple.js';
 import { contactPage } from './views/info.js';
 import { rulesPage, privacyPage, termsPage } from './views/legal.js';
@@ -75,7 +77,7 @@ export const drawFrame = () => {
     <nav class="menu" aria-label="Principal">${menu.map((item) => html`<a href="#${item.id}" data-nav="${item.id}">${item.label}</a>`)}</nav>
     <div class="menu-derecha">${config.features.plans && !state.account?.subscribed && html`<a class="suscribirme" href="#planes" data-nav="planes">Suscripción</a>`}${service.isAdmin && html`<a class="redondo" href="#admin" data-nav="admin" aria-label="Panel de administración">${icon('ajustes')}</a>`}<a class="redondo" href="#cuenta" data-nav="cuenta" aria-label="${service.user ? 'Mi cuenta' : 'Entrar'}">${icon('cuenta')}</a></div>`);
   drawPhoneBar(phoneItems(menu)); markCurrent(routeParts().page);
-  render($('#pie'), html`<div class="ancho"><div><img src="assets/marca/logo.svg" alt="${brand.name}" loading="lazy"><p>${brand.footer}</p><p class="suave">${config.address}</p><a href="#visitanos">Reservar y cómo llegar</a></div><nav aria-label="Secciones">${menu.map((item) => html`<a href="#${item.id}">${item.label}</a>`)}</nav><nav aria-label="Ayuda"><a href="#contacto">Contacto</a><a href="#normas">Normas de la comunidad</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a></nav></div>`);
+  render($('#pie'), html`<div class="ancho"><div><img src="assets/marca/logo.svg" alt="${brand.name}" loading="lazy"><p>${brand.footer}</p><p class="suave">${config.address}</p><a href="#visitanos">Reservar y cómo llegar</a><p class="tu-localidad">${home() && html`${icon('lugar')}<span>${placeLabel(home())}</span>`}${placeButton()}</p></div><nav aria-label="Secciones">${menu.map((item) => html`<a href="#${item.id}">${item.label}</a>`)}</nav><nav aria-label="Ayuda"><a href="#contacto">Contacto</a><a href="#normas">Normas de la comunidad</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a></nav></div>`);
 };
 const listenFrame = () => {
   let last = 0; addEventListener('scroll', () => { const header = $('#encabezado'); header.classList.toggle('despegado', scrollY > 24); header.classList.toggle('escondido', scrollY > last && scrollY > 400 && !state.editing); last = scrollY; }, { passive: true });
@@ -85,7 +87,7 @@ const drawDemoBar = () => {
   render($('#demo'), html`<p><b>Demostración</b> <span>Nada de lo que hagas aquí toca la app real.</span></p><label>Ver como <select>${Object.keys(PEOPLE).map((id) => html`<option value="${id}" ${id === service.data.person && 'selected'}>${names[id]}</option>`)}</select></label><button type="button" class="enlace">Empezar de cero</button>`);
   $('#demo').hidden = false; document.body.classList.add('con-demo');
   $('#demo select').addEventListener('change', (event) => { service.become(event.target.value); location.reload(); });
-  $('#demo button').addEventListener('click', () => { service.reset(); localStorage.removeItem('balcon-favoritos'); location.reload(); });
+  $('#demo button').addEventListener('click', () => { service.reset(); localStorage.removeItem('balcon-favoritos'); localStorage.removeItem('balcon-localidad'); location.reload(); });
 };
 
 // ───── Editor ─────
@@ -110,10 +112,10 @@ const start = async () => {
   const { fresh, hasCopy } = await content;
   // Sin copia guardada se espera a la versión publicada para no mostrar contenido que cambia enseguida.
   if (!hasCopy) await Promise.race([fresh, new Promise((resolve) => { setTimeout(resolve, 2500); })]);
-  drawFrame(); listenFrame(); listenFavorites(); drawPage(); document.body.classList.remove('cargando');
+  drawFrame(); listenFrame(); listenFavorites(); listenPlace(); drawPage(); document.body.classList.remove('cargando');
   const previewing = new URLSearchParams(location.search).has('borrador'); if (previewing) { document.body.classList.add('vista-previa'); await showDraft(); return; }
   addEventListener('editar', startEditor);
-  addEventListener('hashchange', () => { if (!state.editing) $$('dialog[open]').forEach((dialog) => dialog.close()); service.notice = ''; service.issue = ''; drawPage(); }); addEventListener('online', reconnect); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
+  addEventListener('hashchange', () => { if (!state.editing) $$('dialog[open]').forEach((dialog) => dialog.close()); service.notice = ''; service.issue = ''; drawPage(); }); addEventListener('online', reconnect); addEventListener('localidad', () => { drawFrame(); drawPage({ keepScroll: true }); }); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
   fresh.then((changed) => { if (changed && !state.editing) { drawFrame(); if (!isTyping()) drawPage({ keepScroll: true }); } if (state.offline) toast('Sin conexión con el servicio: ves la última copia guardada.', 'error'); });
   await session; await loadAccount(); if (config.features.apple) startAppStore();
   if (service.user || service.issue) showAccount();

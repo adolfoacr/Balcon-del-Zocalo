@@ -250,7 +250,7 @@ test('la historia del proyecto y los créditos del libro están a la vista, en s
   assert.deepEqual(await page.locator('.personas li div b').allInnerTexts(), ['Chef Pepe Salinas', 'Adolfo Mario Negrón Ojeda', 'Diana Cárdenas', 'Chef Checo']); assert.match(await page.locator('.personas li').first().innerText(), /Dirección general/); await close(page);
 });
 test('Inicio es corto: un solo bloque de Comunidad, accesos a lo demás y carruseles sin botones a la vista', async () => {
-  const page = await open('visitante', '#inicio', PHONE); assert.deepEqual(await order(page), ['inicio-nuevo', 'inicio-quienes', 'inicio-secciones', 'inicio-comunidad']);
+  const page = await open('visitante', '#inicio', PHONE); assert.deepEqual(await order(page), ['inicio-nuevo', 'inicio-localidad', 'inicio-quienes', 'inicio-secciones', 'inicio-comunidad']);
   assert.deepEqual(await page.locator('#inicio-secciones .tarjeta').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), ['#recetario', '#libro', '#medio', '#visitanos']);
   for (const [name, hash] of [['Pregunta en el foro', '#comunidad/foro'], ['Descubre trabajos', '#comunidad'], ['Comparte el tuyo', '#comunidad/comparte'], ['Califica con estrellas', '#comunidad/resenas']]) { await page.locator('#inicio-comunidad').getByRole('link', { name }).tap(); await page.waitForFunction((target) => location.hash === target, hash); await page.locator('.pestanas [aria-current]').waitFor(); await go(page, '#inicio'); }
   for (const route of ['#inicio', '#visitanos', '#medio']) { await go(page, route); await page.locator('.controles-teclado').first().waitFor({ state: 'attached' }); const sizes = await page.locator('.controles-teclado button').evaluateAll((buttons) => buttons.map((button) => button.offsetWidth)); assert.ok(sizes.every((width) => width <= 1), route); }
@@ -353,6 +353,32 @@ test('Mi cuenta dice el día en que se cobra la renovación, y el regalo conserv
   });
   await page.reload(); await ready(page); await go(page, '#cuenta'); await page.getByText(`Pago en línea · Se renueva el ${dates.month}`).waitFor(); await page.getByText(`Cortesía del equipo · Hasta el ${dates.gift}`).waitFor();
   await become(page, 'admin'); await go(page, '#admin/personas'); await page.getByText(`(pago) hasta ${dates.month}`).waitFor(); await page.getByText(`(cortesía) hasta ${dates.gift}`).waitFor(); await close(page);
+});
+
+// ───── Localidad ─────
+const ENSENADA = { latitude: 31.86, longitude: -116.6 };
+test('quien da su ubicación elige su localidad, ve primero lo de ahí y la posición no sale del teléfono', async () => {
+  const page = await open('visitante', '#inicio', PHONE); const context = page.context(); await context.grantPermissions(['geolocation']); await context.setGeolocation(ENSENADA);
+  const sent = []; page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`));
+  await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.locator('[data-locate]').tap(); await page.locator('.lugares button', { hasText: 'Ensenada, Baja California' }).tap();
+  await page.locator('#inicio-localidad').getByText('Ensenada, Baja California').waitFor(); assert.match(await page.locator('#inicio-localidad .cerca [data-live] a').first().innerText(), /Garum de atún[^]*Con atún, producto de Baja California/);
+  assert.deepEqual((await page.evaluate(titleProblems)).problems, []);
+  // Las revistas cambian cada hora: aquí se usa una inventada.
+  await page.evaluate(async () => { const item = (id, title) => ({ id, title, url: `https://revista.example/${id}`, excerpt: '', image: '', publishedAt: new Date().toISOString() }); (await import('/app/store.js')).state.media = { sources: [{ id: 'x', name: 'Revista', home: 'https://revista.example/', status: 'ok', lastOkAt: new Date().toISOString(), items: [item('a', 'Pan de Madrid'), item('b', 'Ostiones de Ensenada')] }] }; });
+  await go(page, '#medio'); await page.locator('.revista .lamina').first().getByText('Ostiones de Ensenada').waitFor(); await go(page, '#recetario'); await page.getByText('Primero, lo relacionado con Ensenada.').waitFor(); assert.equal(await page.locator('[data-recipe] h3').first().innerText(), 'Garum de atún'); assert.equal(await page.locator('[data-recipe]').count(), await page.evaluate(async () => (await import('/app/store.js')).allRecipes().length), 'lo demás sigue ahí');
+  assert.ok(sent.every((entry) => !/31\.86|116\.6/.test(entry)), 'nadie recibe la posición'); assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('balcon-localidad'))), { id: '02001', name: 'Ensenada' });
+  await page.reload(); await ready(page); await go(page, '#cuenta'); await page.locator('#pie').getByText('Ensenada, Baja California').waitFor(); await page.locator('#pie [data-choose-place]').tap(); await page.locator('[data-forget]').tap(); await go(page, '#inicio'); await page.locator('#inicio-localidad').getByText('¿De dónde eres?').waitFor(); await close(page);
+});
+test('sin permiso de ubicación la localidad se escribe, y quien no quiere elegirla no la vuelve a ver', async () => {
+  const page = await open('visitante', '#inicio', PHONE); await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.locator('[data-locate]').tap(); await page.getByText('No tenemos permiso para ver tu ubicación').waitFor();
+  await page.fill('dialog input', 'cancun'); await page.locator('.lugares button', { hasText: 'Cancún, Quintana Roo' }).tap(); await page.locator('#inicio-localidad').getByText('Cancún, Quintana Roo').waitFor(); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.fill('dialog input', 'ciudad de mexico'); await page.locator('.lugares button').first().tap(); await page.locator('#inicio-localidad').getByRole('link', { name: /Visítanos/ }).waitFor();
+  await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.locator('[data-outside]').tap(); await page.locator('#inicio-localidad').waitFor({ state: 'detached' }); await page.reload(); await ready(page); assert.equal(await page.locator('#inicio-localidad').count(), 0); await close(page);
+});
+test('el equipo marca de qué localidad es una receta y quien vive ahí la ve primero', async () => {
+  const page = await open('admin', '#admin/recetas/libro-kombucha'); await page.click('.de-donde [data-add]'); await page.fill('dialog input', 'ensenada'); await page.locator('.lugares button').first().click(); await page.locator('.de-donde').getByText('Ensenada, Baja California').waitFor(); await page.click('form .boton.dorado'); await toast(page, 'Receta publicada');
+  await become(page, 'visitante'); await page.evaluate(async () => { (await import('/app/store.js')).setHome({ id: '02001', name: 'Ensenada' }); }); await go(page, '#recetario'); const first = page.locator('[data-recipe]').first(); assert.match(await first.innerText(), /Kombucha[^]*De Ensenada/);
+  await become(page, 'admin'); await go(page, '#admin/recetas/libro-kombucha'); await page.click('.de-donde [data-remove]'); await page.click('form .boton.dorado'); await toast(page, 'Receta publicada'); assert.deepEqual((await site(page)).bookRecipes['libro-kombucha'].places, []); await close(page);
 });
 
 // ───── iPhone: compra de Apple simulada ─────

@@ -2,7 +2,8 @@
 import { html, $, $$, render, timeAgo, paragraphs, openDialog, confirmDialog, withBusy, toast, formValues } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
-import { service, state, allRecipes, favorites, canOpen } from '../store.js';
+import { service, state, home, allRecipes, favorites, canOpen } from '../store.js';
+import { localFirst, noteCloseness, recipeCloseness } from '../model/places.js';
 import { PENDING_ACTIVATION } from '../services/errors.js';
 import { forbiddenWord } from '../services/filter.js';
 import { shortNotice } from './legal.js';
@@ -59,18 +60,22 @@ const reportContent = async (kind, item) => {
     { className: 'chica', onOpen: (dialog, close) => $('form', dialog).addEventListener('submit', (event) => { event.preventDefault(); const values = formValues(event.target); withBusy($('.boton', event.target), async () => { await service.rpc('report_content', { p_kind: kind, p_id: item.id, p_reason: values.reason, p_detail: values.detail }); close(); toast('Gracias. El equipo revisará esta publicación.'); }); }) });
 };
 
+// Por qué algo va primero para quien eligió su localidad: «De Ensenada», «Con atún, producto de Baja California».
+export const nearNote = ({ note }) => note && html`<p class="cercania">${icon('lugar')}${note}</p>`;
+
 // ───── Recetas ─────
 export const recipeCard = (recipe) => html`<article class="receta ${recipe.cutout && 'recortada'}" data-recipe="${recipe.id}"><a href="#recetario/${recipe.id}">
-  ${photo(recipe.image, { fallbackLabel: recipe.name, attributes: '' })}<h3 class="cartel">${recipe.name}</h3><p>${recipe.categories.join(' · ')}</p></a>
+  ${photo(recipe.image, { fallbackLabel: recipe.name, attributes: '' })}<h3 class="cartel">${recipe.name}</h3><p>${recipe.categories.join(' · ')}</p>${nearNote(recipeCloseness(home(), recipe))}</a>
   ${recipe.access === 'suscripcion' && html`<span class="sello">${icon(canOpen(recipe) ? 'listo' : 'candado')}Suscripción</span>`}
   <button type="button" class="redondo favorito" data-favorite="${recipe.id}" aria-pressed="${favorites().has(recipe.id)}" aria-label="Guardar ${recipe.name} en favoritos">${icon('corazon')}</button></article>`;
-export const recipeRow = ({ category, amount }) => { const list = allRecipes().filter((recipe) => category === 'Todos' || recipe.categories.includes(category)).slice(0, amount); return list.length ? html`<div class="fila-recetas">${list.map(recipeCard)}</div>` : emptyState('Todavía no hay recetas aquí', 'Elige otra categoría o agrega una receta desde el panel.'); };
+export const recipeRow = ({ category, amount }) => { const list = localFirst(allRecipes().filter((recipe) => category === 'Todos' || recipe.categories.includes(category)), (recipe) => recipeCloseness(home(), recipe)).slice(0, amount); return list.length ? html`<div class="fila-recetas">${list.map(recipeCard)}</div>` : emptyState('Todavía no hay recetas aquí', 'Elige otra categoría o agrega una receta desde el panel.'); };
 
 // ───── Nuestra selección ─────
+export const noteCard = (note) => html`<a class="nota" href="#nota/${note.id}">${photo(note.image, { fallbackLabel: note.kind || 'Nota' })}<h3 class="cartel">${note.title}</h3>${note.kind && html`<p class="tipo">${note.kind}</p>`}${nearNote(noteCloseness(home(), note))}<p>${note.excerpt}</p></a>`;
 export const notesGrid = (context) => {
-  const notes = state.site.notes.filter((note) => !note.hidden);
+  const notes = localFirst(state.site.notes.filter((note) => !note.hidden), (note) => noteCloseness(home(), note));
   if (!notes.length) return context.editing || service.isAdmin ? emptyState('Todavía no hay notas', 'Lo que publiques en «Notas» aparece aquí.', html`<a class="boton linea" href="#admin/notas">Escribir una nota</a>`) : emptyState('Pronto habrá notas', 'Aquí publicaremos lo que el laboratorio va encontrando.');
-  return html`<div class="fila-notas">${notes.map((note) => html`<a class="nota" href="#nota/${note.id}">${photo(note.image, { fallbackLabel: note.kind || 'Nota' })}<h3 class="cartel">${note.title}</h3>${note.kind && html`<p class="tipo">${note.kind}</p>`}<p>${note.excerpt}</p></a>`)}</div>`;
+  return html`<div class="fila-notas">${notes.map(noteCard)}</div>`;
 };
 
 // ───── Reseñas: solo estrellas ─────

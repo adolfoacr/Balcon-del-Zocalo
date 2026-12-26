@@ -13,6 +13,7 @@ export const FORMER_CATEGORIES = { Fermentos: 'Conservas', Aplicaciones: 'Aprove
 export const recipeCategories = (names) => { const has = new Set(names.map((name) => (name === 'Fermentos' ? 'Conservas' : name))); return CATEGORIES.filter((name) => (name === 'Alimentos' ? !has.has('Bebidas') : has.has(name))); };
 export const BOOK_TITLE = 'Del descarte al descubrimiento I+D Balcón';
 export const NEWS_ID = 'inicio-nuevo'; // el carrusel de hasta arriba de Inicio
+export const LOCAL_ID = 'inicio-localidad'; // «Cerca de ti»: lo de la localidad de cada persona
 const photoOf = (name, x = 50, y = 50, alt = '') => ({ src: `assets/fotos/${name}.webp`, x, y, zoom: 1, fit: 'cover', alt });
 const section = (type, id, props = {}) => ({ id, type, hidden: false, tone: 'oscuro', ...props });
 
@@ -29,6 +30,7 @@ const VENUES = [
   { id: 'taco-tasting-room', title: 'Taco Tasting Room', subtitle: 'Barra de tacos', text: 'Un menú de degustación de tacos en el Centro Histórico.', link: 'https://www.opentable.com/r/taco-tasting-room-ciudad-de-mexico', images: [{}] },
 ];
 
+const localSection = () => section('localidad', LOCAL_ID, { tone: 'elevado', title: '¿De dónde eres?', subtitle: '', text: 'Te mostramos primero lo de tu tierra.', near: 'Cerca de ti', amount: 8 });
 const defaultPages = () => ({
   inicio: [
     section('banner', NEWS_ID, { tag: 'Lo nuevo', height: 'alta', layout: 'encima', align: 'izquierda', veil: 45, autoplay: 6, slides: [
@@ -36,6 +38,7 @@ const defaultPages = () => ({
       { id: 'nuevo-2', title: 'El libro ya está en la app', text: '41 recetas del laboratorio para leer en línea.', linkLabel: 'Ver el libro', link: '#libro', image: photoOf('cuaderno', 50, 50, 'Cuaderno de notas del laboratorio') },
       { id: 'nuevo-3', title: 'Abrimos el foro', text: 'Pregunta, responde y cuenta qué te salió.', linkLabel: 'Entrar al foro', link: '#comunidad/foro', image: photoOf('equipo', 50, 40, 'El equipo de cocina de Balcón del Zócalo') },
     ] }),
+    localSection(),
     section('fotoTexto', 'inicio-quienes', { tone: 'papel', side: 'derecha', title: 'Quiénes somos', subtitle: 'La cocina de Balcón del Zócalo que investiga antes de servir', text: 'Desde 2018 fermentamos, conservamos y aprovechamos cada ingrediente completo para que en la cocina se tire menos.', linkLabel: 'Conocer más', link: '#conocer', image: photoOf('checo-laboratorio', 62, 35, 'El chef Checo frente a los frascos del laboratorio'), facts: [] }),
     section('tarjetas', 'inicio-secciones', { title: 'Explora', columns: 4, items: [
       { id: 'c-recetario', title: 'Recetario', text: 'Recetas y fermentos paso a paso.', link: '#recetario', image: photoOf('fermentos', 50, 60) },
@@ -108,7 +111,7 @@ export const defaultSite = () => ({
   version: MODEL_VERSION,
   brand: { name: 'I+D Balcón', logo: '', footer: 'Investigar. Aprovechar. Crear.', contactEmail: '' },
   menu: MENU.map(({ id, label }) => ({ id, label, hidden: false })),
-  pages: defaultPages(), customPages: [], recipes: [], bookRecipes: {}, notes: [], hiddenSources: [],
+  pages: defaultPages(), introduced: [LOCAL_ID], customPages: [], recipes: [], bookRecipes: {}, notes: [], hiddenSources: [],
   book: { title: BOOK_TITLE, text: '41 recetas de fermentación, conservación y aprovechamiento, con ingredientes, preparación y cuidados.', cover: photoOf('portada-libro', 50, 50, 'Portada del libro'), pdf: 'assets/books/libro-bz-20261110.pdf', readOnline: true },
 });
 
@@ -235,6 +238,9 @@ export const readSite = (document) => {
   const base = defaultSite();
   const site = { ...base, ...structuredClone(stored), brand: { ...base.brand, ...stored.brand }, book: { ...base.book, ...stored.book } };
   site.pages = { ...base.pages, ...site.pages }; site.book.pdf = ownBook(site.book.pdf);
+  // Una sección que nació después de lo publicado entra una sola vez: si el equipo la borra, no regresa.
+  site.introduced = stored.introduced ?? [];
+  if (!site.introduced.includes(LOCAL_ID)) { const { inicio } = site.pages; if (!inicio.some((item) => item.id === LOCAL_ID)) inicio.splice(inicio.findIndex((item) => item.id === NEWS_ID) + 1, 0, localSection()); site.introduced = [...site.introduced, LOCAL_ID]; }
   for (const recipe of [...site.recipes, ...Object.values(site.bookRecipes)]) if (recipe.categories) recipe.categories = recipeCategories(recipe.categories);
   for (const item of [...Object.values(site.pages), ...site.customPages.map((page) => page.sections)].flat()) if (item?.type === 'recetas') item.category = FORMER_CATEGORIES[item.category] ?? item.category;
   for (const item of MENU) if (!site.menu.some((entry) => entry.id === item.id)) site.menu.push({ id: item.id, label: item.label, hidden: true });

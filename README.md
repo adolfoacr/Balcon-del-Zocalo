@@ -20,7 +20,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 | `app/editor/` | Editor sobre la página: borrador, fotos, secciones y páginas |
 | `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, suscripciones, ofertas, precios, moderación, personas |
 | `app/services/` | Conexión con Supabase y su doble para la demostración, con los mismos métodos |
-| `data/` | Recetas del libro y noticias de las revistas |
+| `data/` | Recetas del libro, noticias de las revistas y municipios de México |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
 | `iphone/` | App de iPhone: lleva dentro esta misma app web y agrega la compra de Apple |
 | `.claude/skills/` | Skills de Claude para poner sonido a videos: `earshot`, `real-sfx` y `openverse-sfx`. No forman parte de la app |
@@ -38,6 +38,14 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 - La dirección del sitio no está fija en el código. Al mudar de alojamiento se cambia `APP_URL` en Supabase y `SITIO` en `service-health.yml`.
 
 - Los archivos de `supabase/` no abren ni cierran transacciones: `activar.html` los junta en una sola, con `turno.sql` al principio, para que un error no deje la base a medias ni choque con quien usa la app.
+
+## Localidad
+
+Cada persona puede elegir su municipio o estado, a mano o con su ubicación, y ve primero lo de ahí. La elección vive solo en su dispositivo (`balcon-localidad`) y la posición no sale de él.
+
+`app/model/places.js` decide qué es de casa, en este orden: el lugar que marcó el equipo en la receta o la nota, el lugar que nombra el texto (así entran solas las notas de las revistas) y el ingrediente principal que se da en ese estado. Los lugares usan las claves de INEGI: dos cifras el estado, cinco el municipio.
+
+`data/municipios.json` sale del Censo 2020 de INEGI, tomado del paquete `catalogmx` 0.10.0 (BSD-2). Se descarga solo al buscar un lugar.
 
 ## Revistas
 

@@ -35,7 +35,7 @@ test('un me gusta que no se pudo guardar vuelve a como estaba', async () => {
 });
 test('«Ver más» se quita cuando ya no hay más, y no repite temas', async () => {
   const page = await open('visitante', '#inicio');
-  await data(page, (store) => { while (store.topics.length < 40) store.topics.push({ id: `t-${store.topics.length}`, author_id: 'u-beto', category: 'general', title: `Tema número ${store.topics.length}`, body: 'Texto del tema.', pinned: false, locked: false, hidden: false, created_at: new Date().toISOString() }); });
+  await data(page, (store) => { while (store.topics.length < 40) store.topics.push({ id: `t-lista-${store.topics.length}`, author_id: 'u-beto', category: 'general', title: `Tema número ${store.topics.length}`, body: 'Texto del tema.', pinned: false, locked: false, hidden: false, created_at: new Date().toISOString() }); });
   await go(page, '#comunidad/foro'); await page.locator('.tema').nth(19).waitFor(); await page.click('[data-more]'); await page.locator('.tema').nth(39).waitFor(); assert.equal(await page.locator('.tema').count(), 40); assert.equal(await page.locator('[data-more]').count(), 0); await close(page);
 });
 test('un tema con más de cien respuestas las muestra todas, también la que se acaba de escribir', async () => {

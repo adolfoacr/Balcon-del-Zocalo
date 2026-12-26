@@ -2,7 +2,7 @@
 alter table public.work_submissions add column if not exists visibility text not null default 'private' check(visibility in ('private','public'));
 alter table public.work_submissions add column if not exists author_name text not null default '';
 create index if not exists public_work_date on public.work_submissions(created_at desc) where visibility='public';
--- This wrapper keeps the original private submission validation and rate limit.
+-- This wrapper keeps the original submission validation. Limits and approval: trigger guard_work in plataforma.sql.
 create or replace function public.submit_work_with_visibility(work_title text,work_kind text,work_summary text,
  work_body text,work_reference text default '',work_attachments text[] default '{}',work_visibility text default 'private')
 returns uuid language plpgsql security definer set search_path='' as $$
@@ -10,7 +10,7 @@ declare result_id uuid; display_name text;
 begin
  if work_visibility is null or work_visibility not in ('private','public') then raise exception 'invalid_visibility' using errcode='22023'; end if;
  result_id := public.submit_work(work_title,work_kind,work_summary,work_body,work_reference,work_attachments);
- select left(coalesce(raw_user_meta_data->>'full_name','Participante'),100) into display_name from auth.users where id=auth.uid();
+ display_name := public.member_name(auth.uid());
  update public.work_submissions set visibility=work_visibility,author_name=display_name where id=result_id;
  return result_id;
 end $$;

@@ -271,17 +271,92 @@ begin
   on conflict(author_id) do update set rating=excluded.rating,body='',updated_at=now();
 end $$;
 
+-- ───────────── Trabajos: límites y aprobación ─────────────
+-- Un trabajo solo se ve en Comunidad si su autor lo hizo público Y un administrador lo aprobó. Los que ya existían también esperan aprobación.
+-- Nada de esto depende de la pantalla: lo exigen un disparador en la tabla y las reglas de los archivos.
+alter table public.work_submissions add column if not exists approval text not null default 'pending' check(approval in('pending','approved','rejected')),
+  add column if not exists approval_note text not null default '' check(length(approval_note)<=500),
+  add column if not exists approved_by uuid references auth.users(id) on delete set null, add column if not exists approved_at timestamptz;
+create index if not exists work_waiting on public.work_submissions(created_at) where approval='pending' and visibility='public';
+-- Cuenta los envíos aparte: borrar un trabajo no devuelve el lugar.
+create table if not exists public.work_submission_log(
+  id bigint generated always as identity primary key,
+  author_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists work_submission_log_author on public.work_submission_log(author_id,created_at desc);
+insert into public.work_submission_log(author_id,created_at) select author_id,created_at from public.work_submissions where not exists(select 1 from public.work_submission_log);
+
+-- Límites por cuenta: 3 trabajos al día, 10 cada 30 días y 3 esperando aprobación. El equipo no tiene límite.
+-- Si cambian estos números, cambia también los textos de app/services/errors.js y app/views/community.js.
+create or replace function public.work_limit(p_author uuid,p_new boolean,p_public boolean) returns text
+language sql stable security definer set search_path='' as $$
+  select case
+    when exists(select 1 from public.cms_admins where user_id=p_author) then null
+    when p_new and (select count(*) from public.work_submission_log where author_id=p_author and created_at>now()-interval '1 day')>=3 then 'daily_submission_limit'
+    when p_new and (select count(*) from public.work_submission_log where author_id=p_author and created_at>now()-interval '30 days')>=10 then 'monthly_submission_limit'
+    when p_public and (select count(*) from public.work_submissions where author_id=p_author and visibility='public' and approval='pending')>=3 then 'pending_submission_limit' end;
+$$;
+-- La app pregunta antes de subir los archivos. Devuelve el motivo por el que no se puede enviar, o null.
+create or replace function public.work_quota(p_public boolean default true) returns text
+language plpgsql stable security definer set search_path='' as $$ begin return public.work_limit(public.require_member(),true,coalesce(p_public,true)); end $$;
+create or replace function public.guard_work() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare reason text; asks_public boolean := new.visibility='public' and new.approval='pending';
+begin
+  if tg_op='UPDATE' and (new.visibility<>'public' or old.visibility='public') then return new; end if;
+  if exists(select 1 from public.member_profiles where user_id=new.author_id and banned) then raise exception 'account_suspended' using errcode='42501'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('trabajo:'||new.author_id::text,0));
+  if tg_op='INSERT' then
+    new.approval := 'pending'; new.approval_note := ''; new.approved_by := null; new.approved_at := null; asks_public := new.visibility='public';
+    perform public.require_clean(new.title||' . '||new.summary||' . '||new.body);
+    if exists(select 1 from public.work_submissions where author_id=new.author_id and body=new.body) then raise exception 'duplicate_submission' using errcode='22023'; end if;
+  end if;
+  reason := public.work_limit(new.author_id,tg_op='INSERT',asks_public);
+  if reason is not null then raise exception '%',reason using errcode='22023'; end if;
+  if tg_op='INSERT' then insert into public.work_submission_log(author_id) values(new.author_id); end if;
+  return new;
+end $$;
+drop trigger if exists balcon_guard_work on public.work_submissions;
+create trigger balcon_guard_work before insert or update of visibility on public.work_submissions for each row execute function public.guard_work();
+-- Aprueba o rechaza. Rechazar uno ya publicado lo retira.
+create or replace function public.admin_review_work(p_id uuid,p_decision text,p_note text default '') returns void
+language plpgsql security definer set search_path='' as $$
+declare me uuid := public.require_admin(); w public.work_submissions; note text := trim(coalesce(p_note,''));
+begin
+  if p_decision is null or p_decision not in('approved','rejected') or length(note)>500 then raise exception 'invalid_review' using errcode='22023'; end if;
+  update public.work_submissions set approval=p_decision,approval_note=case when p_decision='rejected' then note else '' end,approved_by=me,approved_at=now() where id=p_id returning * into w;
+  if w.id is null then raise exception 'content_not_found' using errcode='22023'; end if;
+  if w.visibility='public' then
+    perform public.notify_safe('user',w.author_id,'work_approval',case p_decision when 'approved' then 'Publicamos «' else 'No publicamos «' end||left(w.title,140)||'»',
+      case when p_decision='approved' then 'Ya se ve en Comunidad.' when note<>'' then note else 'No cumple las normas de la comunidad.' end,'#comparte',me,'approval:'||w.id||':'||extract(epoch from w.approved_at));
+  end if;
+end $$;
+-- Archivos: solo en la carpeta propia, hasta 12 al día y 100 MB por cuenta. Un archivo que ya pertenece a un trabajo no se puede
+-- reemplazar: si no, alguien cambiaría la foto después de la aprobación.
+create or replace function public.can_add_work_file(p_name text) returns boolean
+language sql stable security definer set search_path='' as $$
+  select exists(select 1 from auth.users where id=auth.uid() and email_confirmed_at is not null)
+    and not exists(select 1 from public.member_profiles where user_id=auth.uid() and banned)
+    and p_name ~ ('^'||auth.uid()::text||'/[a-z0-9-]+\.(pdf|docx|jpg|png|webp)$')
+    and not exists(select 1 from public.work_submissions where p_name=any(attachment_paths))
+    and (public.is_site_admin() or (select count(*) filter(where created_at>now()-interval '1 day')<12 and coalesce(sum((metadata->>'size')::bigint),0)<104857600
+      from storage.objects where bucket_id='work-files' and name like auth.uid()::text||'/%'));
+$$;
+drop policy if exists work_files_upload_guard on storage.objects;
+create policy work_files_upload_guard on storage.objects as restrictive for insert to authenticated with check(bucket_id<>'work-files' or public.can_add_work_file(name));
+
 -- ───────────── Trabajos: me gusta, guardados y filtros ─────────────
 create or replace function public.public_works(take integer default 20,skip integer default 0)
 returns table(id uuid,title text,kind text,summary text,body text,reference_url text,attachment_paths text[],author_name text,created_at timestamptz)
 language sql stable security definer set search_path='' as $$
  select w.id,w.title,w.kind,w.summary,w.body,w.reference_url,w.attachment_paths,w.author_name,w.created_at
- from public.work_submissions w where w.visibility='public' and not w.hidden order by w.created_at desc,w.id
+ from public.work_submissions w where w.visibility='public' and w.approval='approved' and not w.hidden order by w.created_at desc,w.id
  limit greatest(1,least(coalesce(take,20),50)) offset greatest(0,least(coalesce(skip,0),50000));
 $$;
 create or replace function public.is_public_work_file(file_path text) returns boolean
 language sql stable security definer set search_path='' as $$
- select exists(select 1 from public.work_submissions where visibility='public' and not hidden and file_path=any(attachment_paths));
+ select exists(select 1 from public.work_submissions where visibility='public' and approval='approved' and not hidden and file_path=any(attachment_paths));
 $$;
 create or replace function public.community_works(p_filter text default 'recent',p_kind text default null,p_take integer default 20,p_skip integer default 0)
 returns table(id uuid,title text,kind text,summary text,body text,reference_url text,attachment_paths text[],author_name text,created_at timestamptz,likes bigint,liked boolean,saved boolean,mine boolean,selected boolean)
@@ -292,7 +367,7 @@ language sql stable security definer set search_path='' as $$
     exists(select 1 from public.member_marks m where m.user_id=auth.uid() and m.target_kind='work' and m.target_id=w.id::text and m.mark='save'),
     w.author_id is not distinct from auth.uid(),w.status='selected'
   from public.work_submissions w
-  where w.visibility='public' and not w.hidden and not public.i_blocked(w.author_id) and (p_kind is null or w.kind=p_kind)
+  where w.visibility='public' and w.approval='approved' and not w.hidden and not public.i_blocked(w.author_id) and (p_kind is null or w.kind=p_kind)
     and (p_filter not in('liked','saved') or exists(select 1 from public.member_marks m where m.user_id=auth.uid() and m.target_kind='work' and m.target_id=w.id::text and m.mark=case p_filter when 'liked' then 'like' else 'save' end))
   order by case when p_filter='popular' then (select count(*) from public.member_marks m where m.target_kind='work' and m.target_id=w.id::text and m.mark='like') else 0 end desc,w.created_at desc,w.id
   limit greatest(1,least(coalesce(p_take,20),50)) offset greatest(0,least(coalesce(p_skip,0),50000));
@@ -393,7 +468,7 @@ create policy premium_files_write on storage.objects for insert to authenticated
 drop policy if exists premium_files_update on storage.objects;
 create policy premium_files_update on storage.objects for update to authenticated using(bucket_id='premium-files' and public.is_site_admin()) with check(bucket_id='premium-files' and public.is_site_admin());
 drop policy if exists work_files_delete_own on storage.objects;
-create policy work_files_delete_own on storage.objects for delete to authenticated using(bucket_id='work-files' and split_part(name,'/',1)=auth.uid()::text);
+create policy work_files_delete_own on storage.objects for delete to authenticated using(bucket_id='work-files' and (split_part(name,'/',1)=auth.uid()::text or public.is_site_admin()));
 
 -- ───────────── Ofertas con QR de un solo uso ─────────────
 create table if not exists public.offers(
@@ -776,12 +851,12 @@ end $$;
 do $$
 declare t text; f record;
   open_to_all text[] := array['forum_list','forum_thread','reviews_overview','public_works','community_works','is_public_work_file','list_products','join_newsletter','send_contact','has_access'];
-  signed_in text[] := array['forum_post_topic','forum_post_reply','delete_content','report_content','block_author','my_blocks','unblock_author','save_review','set_mark','get_premium','redeem_offer','my_account','set_member_name','delete_my_account',
-    'admin_save_product','admin_save_premium','admin_create_offer','admin_list_offers','admin_offer_codes','admin_set_offer','admin_revoke_code','admin_reissue_code','admin_moderation','admin_moderate','admin_unsuspend','admin_set_word','admin_members','admin_subscriptions','admin_grant_access','admin_revoke_access','admin_inbox','admin_attend_message'];
-  internal text[] := array['member_name','require_member','require_admin','notify_safe','plain_text','forbidden_word','require_clean','content_author','i_blocked','email_identity','code_fingerprint','new_offer_code','valid_email'];
+  signed_in text[] := array['forum_post_topic','forum_post_reply','delete_content','report_content','block_author','my_blocks','unblock_author','save_review','set_mark','get_premium','redeem_offer','my_account','set_member_name','delete_my_account','work_quota','can_add_work_file',
+    'admin_save_product','admin_save_premium','admin_create_offer','admin_list_offers','admin_offer_codes','admin_set_offer','admin_revoke_code','admin_reissue_code','admin_moderation','admin_moderate','admin_unsuspend','admin_set_word','admin_members','admin_subscriptions','admin_grant_access','admin_revoke_access','admin_inbox','admin_attend_message','admin_review_work'];
+  internal text[] := array['member_name','require_member','require_admin','notify_safe','plain_text','forbidden_word','require_clean','content_author','i_blocked','email_identity','code_fingerprint','new_offer_code','valid_email','work_limit','guard_work'];
   server_only text[] := array['stripe_checkout_context','stripe_link_customer','stripe_customer_of','stripe_apply','stripe_revoke','apple_apply'];
 begin
-  foreach t in array array['member_profiles','member_marks','banned_words','forum_topics','forum_replies','site_reviews','content_reports','member_blocks','products','entitlements','premium_content','offers','offer_codes','offer_attempts','disposable_domains','newsletter_subscribers','contact_messages','stripe_customers','stripe_events'] loop
+  foreach t in array array['member_profiles','member_marks','banned_words','forum_topics','forum_replies','site_reviews','content_reports','member_blocks','products','entitlements','premium_content','offers','offer_codes','offer_attempts','disposable_domains','newsletter_subscribers','contact_messages','stripe_customers','stripe_events','work_submission_log'] loop
     execute format('alter table public.%I enable row level security',t);
     execute format('revoke all on public.%I from anon,authenticated',t);
   end loop;

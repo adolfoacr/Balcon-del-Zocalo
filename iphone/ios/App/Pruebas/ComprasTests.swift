@@ -1,5 +1,5 @@
 // Compra de verdad dentro de la app, con la tienda simulada de Xcode: pantalla web → Capacitor → StoreKit → pantalla web.
-// La app se prepara en modo demostración (preparar.mjs --demo), así que no toca la base ni cobra. Los precios son inventados.
+// La app se prepara en modo demostración (preparar-app.mjs --demo), así que no toca la base ni cobra. Los precios son inventados.
 import StoreKit
 import StoreKitTest
 import WebKit

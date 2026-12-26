@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo único que la app presta a otras: lo que se comparte y la foto recién tomada, desde su carpeta temporal. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="temporal" path="." />
+    <external-files-path name="fotos" path="Pictures" />
+</paths>

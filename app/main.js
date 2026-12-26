@@ -17,6 +17,7 @@ import { emptyState } from './views/live.js';
 import { PEOPLE } from './services/demo.js';
 import { drawPhoneBar, markCurrent } from './phone-bar.js';
 import { keepUpdated } from './updates.js';
+import { startAndroid } from './services/android.js';
 
 // Lo que se ve en estas páginas no depende de quién entró.
 const SAME_FOR_ALL = ['medio', 'visitanos', 'conocer', 'nota', 'canjear', 'normas', 'privacidad', 'terminos'];
@@ -118,4 +119,4 @@ const start = async () => {
   await session; await loadAccount(); if (config.features.apple) startAppStore();
   if (service.user || service.issue) showAccount();
 };
-start(); keepUpdated();
+start(); startAndroid(); keepUpdated();

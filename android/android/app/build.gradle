@@ -1,0 +1,46 @@
+apply plugin: 'com.android.application'
+
+// La llave que firma lo que se sube a Play Store. La pone publicar-android.yml; sin ella la versión sale sin firmar.
+def keyFile = System.getenv('ANDROID_LLAVE_ARCHIVO')
+
+android {
+    namespace = "com.balcondelzocalo.idbalcon"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.balcondelzocalo.idbalcon"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())
+        versionName(System.getenv('VERSION') ?: '1.0')
+        androidResources {
+            // Igual que la plantilla de Capacitor: sin esto Android deja fuera archivos que empiezan con guion bajo.
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (keyFile) {
+            tienda {
+                storeFile = file(keyFile)
+                storePassword = System.getenv('ANDROID_LLAVE_CLAVE')
+                keyAlias = 'idbalcon'
+                keyPassword = System.getenv('ANDROID_LLAVE_CLAVE')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (keyFile) signingConfig = signingConfigs.tienda
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.activity:activity:$rootProject.ext.androidxActivityVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

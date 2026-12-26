@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Instala la app en el Android que esté encendido y la prueba. Uso: tests/android.sh <nivel de API>   (ver .github/workflows/android.yml)
+set -euo pipefail
+api=$1
+app=com.balcondelzocalo.idbalcon
+capturas=android/capturas
+mkdir -p "$capturas"
+
+foto() { adb exec-out screencap -p > "$capturas/$1.png"; }
+abrir() { adb shell am force-stop $app; adb logcat -c; adb shell am start -W -n $app/.MainActivity > /dev/null; sleep "$1"; }
+sigue_abierta() {
+  if adb logcat -d -b crash | grep -q "$app"; then adb logcat -d -b crash | tail -60; echo 'La app se cerró sola'; exit 1; fi
+  adb shell pidof $app > /dev/null || { echo 'La app no está abierta'; exit 1; }
+}
+
+echo "Navegador interno: $(adb shell dumpsys webviewupdate | grep -m1 'Current WebView')"
+
+# 1. La versión real, como la de Play Store: abre, no se cierra y muestra lo publicado.
+adb install -r "$(find apps -name app-release.apk)"
+abrir 25; foto 0-version-real; sigue_abierta
+adb shell uiautomator dump /sdcard/ventana.xml > /dev/null
+pantalla=$(adb shell cat /sdcard/ventana.xml)
+adb uninstall $app > /dev/null
+
+# Este Android trae un navegador interno de 2020: debe explicar qué hacer en vez de quedarse en blanco.
+if [ "$api" -le 30 ]; then
+  grep -q 'Falta actualizar tu teléfono' <<< "$pantalla" || { echo "$pantalla" | head -c 3000; exit 1; }
+  echo 'Con un navegador interno viejo, la app pide actualizarlo'; exit 0
+fi
+grep -q 'Recetario' <<< "$pantalla" || { echo "$pantalla" | head -c 3000; echo 'No se ve la barra de secciones'; exit 1; }
+
+# 2. La demostración: recorridos completos sin tocar la base.
+adb install -r "$(find apps -name app-debug.apk)"
+adb logcat -c
+node --test tests/android.test.mjs || { adb logcat -d | grep -iE 'Capacitor|AndroidRuntime|chromium' | tail -80; exit 1; }
+sigue_abierta

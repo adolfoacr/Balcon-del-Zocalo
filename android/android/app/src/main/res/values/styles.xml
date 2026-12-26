@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pantalla de inicio: el logo sobre el mismo carbón de la app, para que no se vea un destello al abrir. -->
+    <style name="Inicio" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/carbon</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+
+    <!-- Capacitor busca este tema por su nombre. -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/carbon</item>
+    </style>
+</resources>

@@ -56,7 +56,7 @@ export const openEditor = async (app) => {
   };
   const redraw = (section, focusItem) => {
     const root = app.redrawSection(section, page); if (!root) return; decorate(root, section);
-    if (focusItem) { root.showSlide?.(focusItem); $(`.globo[data-item="${focusItem}"]`, root)?.click(); }
+    if (focusItem) { root.showSlide?.(focusItem); $(`.pregunta[data-item="${focusItem}"] button[aria-expanded]`, root)?.click(); }
   };
   let pending = 0;
   const redrawSoon = (section, focusItem) => { cancelAnimationFrame(pending); pending = requestAnimationFrame(() => redraw(section, focusItem)); };

@@ -7,8 +7,8 @@
   --carbon:#1c1b1a;--elevado:#262523;--panel:#2f2d2a;--borde:#45413b;--papel:#e9e2cc;--tinta:#26241f;
   --texto:#f4eedf;--suave:#bdb5a4;--dorado:#d3b273;--dorado-fuerte:#e2c486;--sobre-dorado:#231d10;--cinta:#f0a63a;--sobre-cinta:#2b1a04;--error:#f0a08c;--listo:#a8cf9b;
   --radio:22px;--radio-chico:14px;--margen:clamp(18px,4vw,48px);--alto-barra:72px;--salida:cubic-bezier(.22,.8,.28,1);
-  --t-seccion:clamp(1.7rem,8.5vw,max(2.15rem,min(4.8vw,3.4rem)));--t-tarjeta:clamp(1.16rem,1.9vw,1.55rem);--t-titulo:var(--t-seccion);
-  --t-subtitulo:clamp(1.22rem,1.9vw,1.5rem);--t-subtitulo-chico:1.06rem;--t-cifra:clamp(1.7rem,3.4vw,2.4rem);--t-nota:.92rem;
+  --t-seccion:clamp(1.5rem,7.2vw,max(1.8rem,min(4vw,2.75rem)));--t-tarjeta:clamp(1.1rem,1.65vw,1.36rem);--t-titulo:var(--t-seccion);
+  --t-subtitulo:clamp(1.22rem,1.9vw,1.5rem);--t-subtitulo-chico:1.06rem;--t-cifra:clamp(1.4rem,3vw,2.1rem);--t-nota:.92rem;
   color-scheme:dark;--letra:Raleway,system-ui,sans-serif;--titulos:var(--letra);--titulos-grueso:700;font-family:var(--letra);font-variant-numeric:lining-nums;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:calc(var(--alto-barra) + 12px)}
@@ -17,7 +17,7 @@ main{flex:1;outline:none;min-width:0}
 :where(h1,h2,h3,p,dl,dd,ul,ol,figure,blockquote,fieldset){margin:0;padding:0}ul,ol{list-style:none}fieldset{border:0;min-width:0}
 /* El cartel se ajusta a su texto y va derecho. Dentro de una tarjeta o una ventana usa el tamaño chico. */
 :where(h1,h2,.cartel){width:fit-content;max-width:100%;padding:.2em .38em .27em;border-radius:3px;background:var(--cinta);color:var(--sobre-cinta);font-family:var(--titulos);font-weight:var(--titulos-grueso);font-size:var(--t-titulo);letter-spacing:-.018em;line-height:1.12;overflow-wrap:break-word}
-.tarjeta-suelta,.ventana,.vacio,.muro,.exito,.tarjeta,.nota,.revista,.receta,.trabajo,.tema,.mensaje,.plan,.globo-detalle,.dos-columnas{--t-titulo:var(--t-tarjeta);--t-subtitulo:var(--t-subtitulo-chico)}
+.tarjeta-suelta,.ventana,.vacio,.muro,.exito,.tarjeta,.nota,.revista,.receta,.trabajo,.tema,.mensaje,.plan,.dos-columnas{--t-titulo:var(--t-tarjeta);--t-subtitulo:var(--t-subtitulo-chico)}
 .subtitulo,h3:not(.cartel),:where(.prosa,.panel-tarea) h2{width:auto;padding:0;background:none;color:inherit;font-family:var(--letra);font-weight:700;font-size:var(--t-subtitulo);letter-spacing:-.01em;line-height:1.25;text-wrap:balance}h3:not(.cartel){font-size:var(--t-subtitulo-chico)}
 :is(h1,h2,.cartel)+.subtitulo{margin-top:.7em}.tipo{font-size:var(--t-nota);font-weight:700;color:var(--dorado);margin-top:10px}
 p{text-wrap:pretty}img,canvas,video{display:block;max-width:100%}

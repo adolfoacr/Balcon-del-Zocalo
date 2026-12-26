@@ -60,7 +60,7 @@ test('el encabezado cabe completo y todo usa las letras de la casa', async () =>
 });
 // Regla de Adolfo: todos los títulos llevan el mismo cartel, derecho, y son lo más grande de su sección o tarjeta.
 const titleProblems = () => {
-  const problems = []; const styles = new Set(); const box = 'article, .seccion, .pagina, .tarjeta, .nota, .tema, .plan, .tarjeta-suelta, .globo-detalle, .revista'; const size = (node) => parseFloat(getComputedStyle(node).fontSize);
+  const problems = []; const styles = new Set(); const box = 'article, .seccion, .pagina, .tarjeta, .nota, .tema, .plan, .tarjeta-suelta, .revista'; const size = (node) => parseFloat(getComputedStyle(node).fontSize);
   const titles = [...document.querySelectorAll('#contenido :is(h1, h2, .cartel):not(.subtitulo, .prosa h2, .panel-tarea h2)')].filter((node) => node.getClientRects().length);
   for (const title of titles) {
     const look = getComputedStyle(title); styles.add([look.backgroundColor, look.color, look.fontFamily, look.fontWeight, look.borderRadius, look.transform, look.rotate].join('|'));
@@ -248,6 +248,17 @@ test('la historia del proyecto y los créditos del libro están a la vista, en s
   await page.getByRole('button', { name: '¿Desde cuándo?' }).click(); await page.getByText('Desde 2018. En 2026').waitFor();
   await page.goto(page.url().replace('#conocer', '#libro')); await page.locator('.personas li').first().waitFor();
   assert.deepEqual(await page.locator('.personas li div b').allInnerTexts(), ['Chef Pepe Salinas', 'Adolfo Mario Negrón Ojeda', 'Diana Cárdenas', 'Chef Checo']); assert.match(await page.locator('.personas li').first().innerText(), /Dirección general/); await close(page);
+});
+for (const [name, viewport] of [['teléfono', PHONE], ['computadora', DESK]]) test(`en Conocer más se abre una pregunta a la vez, con su foto y su respuesta, en ${name}`, async () => {
+  const page = await open('visitante', '#conocer', viewport); const buttons = page.locator('.pregunta button'); assert.equal(await buttons.count(), 7);
+  for (let index = 6; index >= 0; index -= 1) {
+    const button = buttons.nth(index); await button.scrollIntoViewIfNeeded(); const before = (await button.boundingBox()).y; await button.click(); await page.waitForTimeout(80);
+    const moved = Math.abs((await button.boundingBox()).y - before); const atTop = await page.evaluate(() => scrollY === 0); // arriba del todo ya no hay a dónde subir
+    if (viewport === PHONE && !atTop) assert.ok(moved < 2, `la pregunta ${index} se movió ${moved} px al tocarla`);
+    assert.equal(await page.locator('.pregunta button[aria-expanded=true]').count(), 1); assert.equal(await button.getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('.respuesta .bajada:visible').count(), 1); const photo = await page.locator('.abierta .foto').boundingBox(); assert.ok(photo.width > 300 && photo.height > 200, 'se ve la foto');
+  }
+  await close(page);
 });
 test('Inicio es corto: un solo bloque de Comunidad, accesos a lo demás y carruseles sin botones a la vista', async () => {
   const page = await open('visitante', '#inicio', PHONE); assert.deepEqual(await order(page), ['inicio-nuevo', 'inicio-quienes', 'inicio-secciones', 'inicio-comunidad']);

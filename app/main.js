@@ -102,6 +102,8 @@ const showAccount = () => {
   if (document.body.classList.contains('leyendo') || (isTyping() && !(service.user && ['cuenta', 'admin'].includes(page)))) return;
   if (service.notice || service.issue || service.isAdmin || state.account?.subscribed || !SAME_FOR_ALL.includes(page)) drawPage({ keepScroll: true });
 };
+// Al cambiar de localidad se reordena la página, salvo que eso borre algo a medio escribir o recargue el libro.
+const showPlace = () => { drawFrame(); if (!document.body.classList.contains('leyendo') && !isTyping()) drawPage({ keepScroll: true }); };
 // Quien abrió la app sin internet vuelve a su cuenta en cuanto regresa la conexión.
 const reconnect = async () => { if (!service.session || service.user) return; await service.restore().catch(console.error); await loadAccount(); if (service.user) showAccount(); };
 
@@ -115,7 +117,7 @@ const start = async () => {
   drawFrame(); listenFrame(); listenFavorites(); listenPlace(); drawPage(); document.body.classList.remove('cargando');
   const previewing = new URLSearchParams(location.search).has('borrador'); if (previewing) { document.body.classList.add('vista-previa'); await showDraft(); return; }
   addEventListener('editar', startEditor);
-  addEventListener('hashchange', () => { if (!state.editing) $$('dialog[open]').forEach((dialog) => dialog.close()); service.notice = ''; service.issue = ''; drawPage(); }); addEventListener('online', reconnect); addEventListener('localidad', () => { drawFrame(); drawPage({ keepScroll: true }); }); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
+  addEventListener('hashchange', () => { if (!state.editing) $$('dialog[open]').forEach((dialog) => dialog.close()); service.notice = ''; service.issue = ''; drawPage(); }); addEventListener('online', reconnect); addEventListener('localidad', showPlace); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
   fresh.then((changed) => { if (changed && !state.editing) { drawFrame(); if (!isTyping()) drawPage({ keepScroll: true }); } if (state.offline) toast('Sin conexión con el servicio: ves la última copia guardada.', 'error'); });
   await session; await loadAccount(); if (config.features.apple) startAppStore();
   if (service.user || service.issue) showAccount();

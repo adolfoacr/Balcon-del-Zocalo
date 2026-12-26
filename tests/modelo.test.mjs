@@ -103,7 +103,7 @@ test('lo de casa va primero: municipio, estado, ingrediente y luego lo demás en
 test('un texto cuenta como de la localidad solo si de verdad la nombra', () => {
   const note = (home, title) => noteCloseness(home, { title }).note; const state = (id) => ({ id, name: STATES[id] });
   assert.equal(note(HOME, 'Vinos de Ensenada'), 'De Ensenada'); assert.equal(note(HOME, 'La mesa en Mexicali'), 'De Baja California'); assert.equal(note(HOME, 'Un viaje por Baja California Sur'), '');
-  assert.equal(note(state('27'), 'Salsa Tabasco para todo'), ''); assert.equal(note(state('12'), 'La chef Ana Guerrero'), ''); assert.equal(note(state('13'), 'Barbacoa en Actopan, Hidalgo'), 'De Hidalgo'); assert.equal(note(state('15'), 'El mole en México'), ''); assert.equal(note(state('31'), 'Tapas en Mérida, España'), '');
+  assert.equal(note(state('27'), 'Salsa Tabasco para todo'), ''); assert.equal(note(state('12'), 'La chef Ana Guerrero'), ''); assert.equal(note(state('13'), 'Barbacoa en Actopan, Hidalgo'), 'De Hidalgo'); assert.equal(note(state('13'), 'Pan de Tula, Hidalgo'), 'De Hidalgo'); assert.equal(note(state('12'), 'Cocina del estado de Guerrero'), 'De Guerrero'); assert.equal(note(state('20'), 'Oaxaca'), 'De Oaxaca'); assert.equal(note(state('15'), 'El mole en México'), ''); assert.equal(note(state('31'), 'Tapas en Mérida, España'), '');
   assert.equal(note({ id: '11027', name: 'Salamanca' }, 'Bares de Salamanca, España'), ''); assert.equal(note({ id: '11027', name: 'Salamanca' }, 'Salamanca, Guanajuato: nieve de pasta'), 'De Salamanca');
 });
 test('los municipios se encuentran por nombre, por ciudad conocida y por cercanía', async () => {

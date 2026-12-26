@@ -375,6 +375,15 @@ test('sin permiso de ubicación la localidad se escribe, y quien no quiere elegi
   await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.fill('dialog input', 'ciudad de mexico'); await page.locator('.lugares button').first().tap(); await page.locator('#inicio-localidad').getByRole('link', { name: /Visítanos/ }).waitFor();
   await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.locator('[data-outside]').tap(); await page.locator('#inicio-localidad').waitFor({ state: 'detached' }); await page.reload(); await ready(page); assert.equal(await page.locator('#inicio-localidad').count(), 0); await close(page);
 });
+test('cambiar de localidad no borra lo que alguien está escribiendo', async () => {
+  const page = await open('cuenta', '#inicio', PHONE); await page.setViewportSize({ width: 320, height: 640 }); let turn = 0;
+  const move = async () => { const [query, label] = [['ensenada', 'Ensenada, Baja California'], ['cancun', 'Cancún, Quintana Roo']][turn++ % 2]; await page.locator('#pie [data-choose-place]').tap(); await page.fill('dialog input', query); await page.locator('.lugares button').first().tap(); await page.locator('#pie').getByText(label).waitFor(); return label; };
+  for (const [route, field] of [['#comunidad/foro/nuevo', 'textarea'], ['#contacto', 'textarea'], ['#cuenta', 'form [name=name]']]) {
+    await go(page, route); const box = page.locator(`#contenido ${field}`).first(); await box.fill('Algo a medio escribir'); const label = await move(); assert.equal(await box.inputValue(), 'Algo a medio escribir', route);
+    if (route === '#cuenta') await page.locator('.mi-localidad').getByText(label).waitFor();
+  }
+  await go(page, '#recetario'); const near = page.locator('.orden-local'); await near.waitFor(); const [icon, text] = await near.evaluate((node) => ['.icono', 'span'].map((part) => node.querySelector(part).getBoundingClientRect().toJSON())); assert.ok(icon.top < text.bottom && icon.bottom > text.top && icon.right <= text.left, 'el ícono va junto al texto'); await close(page);
+});
 test('el equipo marca de qué localidad es una receta y quien vive ahí la ve primero', async () => {
   const page = await open('admin', '#admin/recetas/libro-kombucha'); await page.click('.de-donde [data-add]'); await page.fill('dialog input', 'ensenada'); await page.locator('.lugares button').first().click(); await page.locator('.de-donde').getByText('Ensenada, Baja California').waitFor(); await page.click('form .boton.dorado'); await toast(page, 'Receta publicada');
   await become(page, 'visitante'); await page.evaluate(async () => { (await import('/app/store.js')).setHome({ id: '02001', name: 'Ensenada' }); }); await go(page, '#recetario'); const first = page.locator('[data-recipe]').first(); assert.match(await first.innerText(), /Kombucha[^]*De Ensenada/);

@@ -66,10 +66,11 @@ const KNOWN = {
   29: ['Tlaxcala', 'Huamantla'], 30: ['Veracruz', 'Xalapa', 'Papantla', 'Coatepec', 'Boca del Río'], 31: ['Yucatán', 'Izamal'], 32: ['Zacatecas', 'Fresnillo', 'Jerez de García Salinas'],
 };
 const AMBIGUOUS = ['10', '12', '13', '17', '27'];
-const wholeWord = (pattern) => new RegExp(`(?<![\\p{L}\\d])(?:${pattern})(?![\\p{L}\\d])`, 'u');
+// Sin mirar hacia atrás con `(?<!`: Safari no lo entiende antes de iOS 16.4 y la app acepta desde 16.0.
+const wholeWord = (pattern, before = '(?:^|[^\\p{L}\\d])') => new RegExp(`${before}(?:${pattern})(?![\\p{L}\\d])`, 'u');
 const escaped = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const patterns = {};
-const stateIn = (text, state) => { patterns[state] ??= wholeWord([...KNOWN[state], ...(AMBIGUOUS.includes(state) ? [`(?:, |[Ee]stado de )${STATES[state]}`] : [])].join('|')); return patterns[state].test(text); };
+const stateIn = (text, state) => { patterns[state] ??= [wholeWord(KNOWN[state].join('|')), ...(AMBIGUOUS.includes(state) ? [wholeWord(STATES[state], '(?:, |[Ee]stado de )')] : [])]; return patterns[state].some((pattern) => pattern.test(text)); };
 // Hay municipios que se llaman igual en varios estados: el nombre solo cuenta si el texto también habla del estado.
 const mentioned = (text, home) => (!stateIn(text, stateOf(home)) ? 0 : home.id.length === 5 && wholeWord(escaped(home.name)).test(text) ? MUNICIPALITY : STATE);
 

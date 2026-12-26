@@ -49,12 +49,17 @@ const chooseHome = async () => {
   const chosen = await pickPlace({ personal: true, title: '¿De dónde eres?', text: 'Te mostramos primero las recetas y notas de tu localidad. Lo demás sigue ahí.' }); if (chosen === undefined) return;
   setHome(chosen); toast(isPlace(chosen) ? `Listo. Primero verás lo de ${chosen.name}` : chosen === OUTSIDE ? 'Listo. Verás todo en el orden de siempre' : 'Quitamos tu localidad');
 };
+// En Mi cuenta. Se actualiza aparte porque la página no se redibuja si alguien está escribiendo.
+export const homeBlock = () => html`<h3>Mi localidad</h3><p class="suave">${home() ? `${placeLabel(home())}.` : 'Elígela para ver primero lo de tu tierra.'} Se guarda solo en este dispositivo.</p>${placeButton()}`;
 // Un solo punto escucha todos los botones para elegir localidad.
-export const listenPlace = () => document.addEventListener('click', (event) => {
-  if (state.editing) return;
-  if (event.target.closest('[data-choose-place]')) chooseHome();
-  if (event.target.closest('[data-skip-place]')) { setHome('luego'); toast('Puedes elegirla después, al final de la página'); }
-});
+export const listenPlace = () => {
+  addEventListener('localidad', () => { const box = $('.mi-localidad'); if (box) render(box, homeBlock()); });
+  document.addEventListener('click', (event) => {
+    if (state.editing) return;
+    if (event.target.closest('[data-choose-place]')) chooseHome();
+    if (event.target.closest('[data-skip-place]')) { setHome('luego'); toast('Puedes elegirla después, al final de la página'); }
+  });
+};
 export const placeButton = (className = 'enlace') => html`<button type="button" class="${className}" data-choose-place>${home() ? 'Cambiar localidad' : 'Elegir mi localidad'}</button>`;
 
 // ───── Marcar de dónde es algo, en el panel ─────

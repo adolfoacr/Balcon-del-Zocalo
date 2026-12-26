@@ -167,4 +167,4 @@ export const deletionPage = legalPage('Borrar tu cuenta', () => html`
   </ol>
   <p>Si ya no puedes entrar, pídelo desde <a href="#contacto/cuenta">Contacto</a> con el correo de tu cuenta y la borramos por ti.</p>
   <h2>Qué se borra y qué queda</h2>
-  <p>Se borran tu perfil, tus publicaciones, tus archivos y el registro de tus compras en la app. En el <a href="#privacidad">aviso de privacidad</a>, en «Cuánto tiempo los guardamos», está lo poco que puede quedar y por cuánto tiempo.</p>`, { dated: false });
+  <p>Se borran tu perfil, tus publicaciones y tus archivos. En el <a href="#privacidad">aviso de privacidad</a>, en «Cuánto tiempo los guardamos», está lo poco que puede quedar y por cuánto tiempo.</p>`, { dated: false });

@@ -70,7 +70,8 @@ public class DescargasPlugin extends Plugin {
     }
 
     private void write(PluginCall call, Uri place) {
-        try (OutputStream file = getContext().getContentResolver().openOutputStream(place)) {
+        // «wt» vacía el archivo si la persona eligió reemplazar uno: sin la «t», quedarían restos del anterior al final.
+        try (OutputStream file = getContext().getContentResolver().openOutputStream(place, "wt")) {
             if (file == null) throw new IOException("The chosen place cannot be written");
             Files.copy(pending(), file);
             call.resolve(new JSObject().put("saved", true));

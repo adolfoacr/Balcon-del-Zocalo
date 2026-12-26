@@ -58,7 +58,7 @@ jobs:
             android/android/app/build/outputs/apk/release/app-release.apk
 
   probar:
-    name: Recorrerla en Android ${{ matrix.version }}
+    name: Recorrerla en Android ${{ matrix.version }}${{ matrix.vuelta && format(' ({0})', matrix.vuelta) }}
     needs: armar
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -69,6 +69,11 @@ jobs:
         include:
           - { version: 16, api: 36 }
           - { version: 14, api: 34 }
+          - { version: 14, api: 34, vuelta: 2 }
+          - { version: 14, api: 34, vuelta: 3 }
+          - { version: 14, api: 34, vuelta: 4 }
+          - { version: 14, api: 34, vuelta: 5 }
+          - { version: 14, api: 34, vuelta: 6 }
           - { version: 11, api: 30 }
     steps:
       - uses: actions/checkout@v4
@@ -108,6 +113,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capturas-android-${{ matrix.version }}
+          name: capturas-android-${{ matrix.version }}${{ matrix.vuelta && format('-{0}', matrix.vuelta) }}
           path: android/capturas
           if-no-files-found: ignore

@@ -318,7 +318,6 @@ create table if not exists public.products(
   apple_product_id text not null default '',
   active boolean not null default true, position integer not null default 0, updated_at timestamptz not null default now()
 );
--- Sin precio no se puede comprar: el precio se define en el panel, en «Suscripción y productos».
 insert into public.products(id,kind,name,description,position) values
  ('suscripcion-anual','year','Suscripción anual','Todas las recetas para suscriptores y el libro completo durante un año.',1),
  ('suscripcion-mensual','month','Suscripción mensual','Todas las recetas para suscriptores y el libro completo, mes a mes.',2),
@@ -330,6 +329,8 @@ update public.products p set apple_product_id=a.apple from (values
  ('suscripcion-anual','com.balcondelzocalo.idbalcon.anual'),('suscripcion-mensual','com.balcondelzocalo.idbalcon.mensual'),('libro-pdf','com.balcondelzocalo.idbalcon.libro')) a(id,apple)
 where p.id=a.id and p.apple_product_id='';
 create unique index if not exists products_apple on public.products(apple_product_id) where apple_product_id<>'';
+-- Desde el 2026-12-26 todo el contenido es gratis: estos productos ya no se venden. Se conservan sus registros y los de quien los tuvo.
+update public.products set active=false,updated_at=now() where id in('suscripcion-anual','suscripcion-mensual','libro-pdf') and active;
 create table if not exists public.entitlements(
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -364,7 +365,7 @@ begin
   on conflict(id) do update set name=excluded.name,description=excluded.description,price_cents=excluded.price_cents,active=excluded.active,updated_at=now();
 end $$;
 
--- El contenido de pago vive aquí, nunca en el documento público del sitio.
+-- Contenido reservado. Hoy no hay ninguno: la app muestra todas las recetas sin preguntar por accesos.
 create table if not exists public.premium_content(
   id text primary key check(length(id) between 1 and 120),
   content jsonb not null check(octet_length(content::text)<=200000),

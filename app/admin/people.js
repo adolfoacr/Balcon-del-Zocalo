@@ -3,7 +3,6 @@ import { html, $, render, withBusy, toast, lines, timeAgo, formatDate, confirmDi
 import { icon } from '../lib/icons.js';
 import { service, state } from '../store.js';
 import { readSite } from '../model/site.js';
-import { accessEnd } from '../model/access.js';
 import { saveContent } from '../editor/draft.js';
 import { loadInto, emptyState } from '../views/live.js';
 import { KIND_LABEL, listenFiles } from '../views/community.js';
@@ -35,19 +34,14 @@ export const mountModeration = (box) => {
   load();
 };
 
-const SOURCE = { stripe: 'pago', apple: 'App Store', regalo: 'regalo', admin: 'cortesía' };
 export const mountMembers = (box) => {
   render(box, html`<label class="buscador">${icon('buscar')}<span class="oculto-visual">Buscar por nombre o correo</span><input type="search" placeholder="Buscar por nombre o correo"></label><div data-list></div>`); const list = $('[data-list]', box); let query = '';
-  const load = () => loadInto(list, () => service.rpc('admin_members', { p_search: query }), ({ total, subscribed, items }) => html`<p class="suave">${total} cuentas, ${subscribed} con suscripción activa.</p><ul class="filas">${items.map((person) => html`<li data-id="${person.id}"><div class="crece"><b>${person.name}</b><span>${person.email} · desde ${formatDate(person.created_at)}${!person.confirmed && ' · correo sin confirmar'}</span>${person.access?.map((item) => html`<span>${item.product_id === 'suscripcion' ? 'Suscripción' : item.product_id} (${SOURCE[item.source]})${item.expires_at && ` hasta ${formatDate(accessEnd(item))}`}${['regalo', 'admin'].includes(item.source) && html` <button type="button" class="enlace peligro" data-revoke="${item.id}">Quitar</button>`}</span>`)}</div><button type="button" class="boton linea" data-grant>Regalar acceso</button></li>`)}</ul>`);
+  const load = () => loadInto(list, () => service.rpc('admin_members', { p_search: query }), ({ total, items }) => html`<p class="suave">${total} cuentas.</p><ul class="filas">${items.map((person) => html`<li><div class="crece"><b>${person.name}</b><span>${person.email} · desde ${formatDate(person.created_at)}${!person.confirmed && ' · correo sin confirmar'}</span></div></li>`)}</ul>`);
   $('input', box).addEventListener('input', debounce((event) => { query = event.target.value; load(); }, 350));
-  list.addEventListener('click', async (event) => {
-    const revoke = event.target.closest('[data-revoke]'); if (revoke && await confirmDialog('¿Quitar este acceso?', 'La persona deja de ver el contenido para suscriptores.', 'Quitar')) withBusy(null, async () => { await service.rpc('admin_revoke_access', { p_entitlement: revoke.dataset.revoke }); load(); });
-    if (event.target.closest('[data-grant]')) { const user = event.target.closest('[data-id]').dataset.id; openDialog(html`<h2>Regalar suscripción</h2><form class="formulario"><label>Duración<select name="months"><option value="1">1 mes</option><option value="3">3 meses</option><option value="12" selected>1 año</option></select></label><div class="acciones"><button class="boton dorado">Dar acceso</button></div></form>`, { className: 'chica', onOpen: (dialog, close) => $('form', dialog).addEventListener('submit', (submit) => { submit.preventDefault(); withBusy($('.boton', dialog), async () => { await service.rpc('admin_grant_access', { p_user: user, p_months: Number(formValues(submit.target).months) }); close(); toast('Acceso activado'); load(); }); }) }); }
-  });
   load();
 };
 
-const TOPIC = { publicar: 'Quiere publicar su investigación', comunidad: 'Comunidad', cuenta: 'Cuenta o pago', otro: 'Otro asunto' };
+const TOPIC = { publicar: 'Quiere publicar su investigación', comunidad: 'Comunidad', cuenta: 'Cuenta', otro: 'Otro asunto' };
 export const mountInbox = (box) => {
   let data; const load = () => loadInto(box, async () => { data = await service.rpc('admin_inbox'); return data; }, ({ messages, newsletter }) => html`<div class="acciones"><button type="button" class="boton linea" data-export ${!newsletter.length && 'disabled'}>${icon('descargar')}Lista del boletín (${newsletter.length})</button></div>${messages.length ? messages.map((message) => html`<article class="tarjeta-suelta reporte" data-id="${message.id}"><p class="suave"><b>${TOPIC[message.topic]}</b> · ${message.name} · ${timeAgo(message.created_at)}${message.attended && ' · Atendido'}</p><p>${lines(message.message)}</p><div class="acciones"><a class="boton linea" href="mailto:${message.email}">Responder a ${message.email}</a><button type="button" class="enlace" data-attend>${message.attended ? 'Marcar pendiente' : 'Marcar atendido'}</button></div></article>`) : emptyState('No hay mensajes', 'Lo que envíen desde Contacto llega aquí.')}`);
   box.addEventListener('click', (event) => { if (event.target.closest('[data-export]')) downloadFile('boletin.csv', `\ufeffCorreo,Fecha\r\n${data.newsletter.map((item) => `${item.email},${formatDate(item.created_at)}`).join('\r\n')}`, 'text/csv'); const attend = event.target.closest('[data-attend]'); if (attend) { const message = data.messages.find((item) => String(item.id) === attend.closest('[data-id]').dataset.id); withBusy(attend, async () => { await service.rpc('admin_attend_message', { p_id: message.id, p_attended: !message.attended }); load(); }); } });

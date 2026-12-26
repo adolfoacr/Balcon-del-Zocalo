@@ -46,7 +46,7 @@ const swipe = async (page, selector, distance, { hold = false } = {}) => {
 };
 const site = (page) => page.evaluate(async () => structuredClone((await import('/app/store.js')).state.site));
 
-const ROUTES = ['#inicio', '#conocer', '#recetario', '#recetario/libro-kombucha', '#libro', '#comunidad', '#comunidad/foro', '#comunidad/foro/t-1', '#comunidad/comparte', '#medio', '#visitanos', '#planes', '#canjear', '#cuenta', '#cuenta/crear', '#contacto', '#normas', '#privacidad', '#terminos'];
+const ROUTES = ['#inicio', '#conocer', '#recetario', '#recetario/libro-kombucha', '#libro', '#comunidad', '#comunidad/foro', '#comunidad/foro/t-1', '#comunidad/comparte', '#medio', '#visitanos', '#canjear', '#cuenta', '#cuenta/crear', '#contacto', '#normas', '#privacidad', '#terminos'];
 for (const [name, viewport] of [['teléfono', PHONE], ['teléfono chico', { width: 340, height: 640 }], ['tableta', { width: 820, height: 1100 }], ['computadora', DESK]]) test(`ninguna pantalla se desborda en ${name}`, async () => {
   const page = await open('visitante', '#inicio', viewport);
   for (const route of ROUTES) { await go(page, route); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${route} se pasa ${extra} px`); }
@@ -60,7 +60,7 @@ test('el encabezado cabe completo y todo usa las letras de la casa', async () =>
 });
 // Regla de Adolfo: todos los títulos llevan el mismo cartel, derecho, y son lo más grande de su sección o tarjeta.
 const titleProblems = () => {
-  const problems = []; const styles = new Set(); const box = 'article, .seccion, .pagina, .tarjeta, .nota, .tema, .plan, .tarjeta-suelta, .globo-detalle, .revista'; const size = (node) => parseFloat(getComputedStyle(node).fontSize);
+  const problems = []; const styles = new Set(); const box = 'article, .seccion, .pagina, .tarjeta, .nota, .tema, .tarjeta-suelta, .globo-detalle, .revista'; const size = (node) => parseFloat(getComputedStyle(node).fontSize);
   const titles = [...document.querySelectorAll('#contenido :is(h1, h2, .cartel):not(.subtitulo, .prosa h2, .panel-tarea h2)')].filter((node) => node.getClientRects().length);
   for (const title of titles) {
     const look = getComputedStyle(title); styles.add([look.backgroundColor, look.color, look.fontFamily, look.fontWeight, look.borderRadius, look.transform, look.rotate].join('|'));
@@ -74,12 +74,12 @@ for (const [name, viewport] of [['teléfono', PHONE], ['computadora', DESK]]) te
   const page = await open('visitante', '#inicio', viewport); const looks = new Set();
   for (const route of ROUTES) { await go(page, route); const { count, styles, problems } = await page.evaluate(titleProblems); assert.ok(count > 0, `${route} no tiene título`); assert.deepEqual(problems, [], route); styles.forEach((style) => looks.add(style)); }
   await become(page, 'admin');
-  for (const route of ['#admin', '#admin/suscripciones', '#admin/recetas', '#admin/ofertas', '#cuenta']) { await go(page, route); const { styles, problems } = await page.evaluate(titleProblems); assert.deepEqual(problems, [], route); styles.forEach((style) => looks.add(style)); }
+  for (const route of ['#admin', '#admin/recetas', '#admin/libro', '#cuenta']) { await go(page, route); const { styles, problems } = await page.evaluate(titleProblems); assert.deepEqual(problems, [], route); styles.forEach((style) => looks.add(style)); }
   assert.equal(looks.size, 1, [...looks].join('\n')); await close(page);
 });
 for (const viewport of [PHONE, DESK]) test(`el panel no se desborda a ${viewport.width} px`, async () => {
   const page = await open('admin', '#admin', viewport);
-  for (const task of ['', '/nuevo', '/recetas', '/recetas/nueva', '/recetas/libro-kombucha', '/notas', '/notas/nueva', '/libro', '/revistas', '/suscripciones', '/ofertas', '/productos', '/trabajos', '/moderacion', '/personas', '/mensajes', '/equipo', '/historial']) { await go(page, `#admin${task}`); await page.waitForSelector('.panel h1'); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${task} se pasa ${extra} px`); }
+  for (const task of ['', '/nuevo', '/recetas', '/recetas/nueva', '/recetas/libro-kombucha', '/notas', '/notas/nueva', '/libro', '/revistas', '/trabajos', '/moderacion', '/personas', '/mensajes', '/equipo', '/historial']) { await go(page, `#admin${task}`); await page.waitForSelector('.panel h1'); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${task} se pasa ${extra} px`); }
   await close(page);
 });
 
@@ -149,32 +149,26 @@ test('el editor también funciona en el teléfono', async () => {
 });
 
 // ───── Panel ─────
-test('un QR de regalo se crea, se canjea una sola vez y nadie más puede usarlo', async () => {
-  const page = await open('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.fill('dialog [name=name]', 'Regalo de prueba'); await page.click('dialog .boton.dorado'); await page.waitForSelector('.hoja-qr svg'); const code = await page.locator('.hoja-qr [data-code]').getAttribute('data-code'); assert.match(code, /^([0-9A-Z]{5}-){3}[0-9A-Z]{5}$/);
+// Los QR de descuento están escondidos hasta que haya una Tienda: aquí se encienden para que sigan probados.
+const openWithOffers = async (person, hash) => {
+  const page = await open(); await page.context().route('**/app/config.js', async (route) => { const response = await route.fetch(); await route.fulfill({ response, body: (await response.text()).replace('offers: false', 'offers: true') }); });
+  await become(page, person); await go(page, hash); return page;
+};
+test('un QR de descuento se crea, se canjea una sola vez y nadie más puede usarlo', async () => {
+  const page = await openWithOffers('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.fill('dialog [name=name]', 'Regalo de prueba'); await page.click('dialog .boton.dorado'); await page.waitForSelector('.hoja-qr svg'); const code = await page.locator('.hoja-qr [data-code]').getAttribute('data-code'); assert.match(code, /^([0-9A-Z]{5}-){3}[0-9A-Z]{5}$/);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-image]')]); assert.match(download.suggestedFilename(), /\.png$/);
   // El QR dibujado se lee de verdad y lleva al canje.
   await page.addScriptTag({ url: 'vendor/jsqr.js' }); const read = await page.evaluate(async () => { const svg = document.querySelector('.hoja-qr svg').cloneNode(true); svg.setAttribute('width', 400); svg.setAttribute('height', 400); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); const image = new Image(); image.src = `data:image/svg+xml,${encodeURIComponent(svg.outerHTML)}`; await image.decode(); const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 400 }); const pen = canvas.getContext('2d'); pen.drawImage(image, 0, 0); return globalThis.jsQR(pen.getImageData(0, 0, 400, 400).data, 400, 400)?.data; }); assert.ok(read.endsWith(`#canjear/${code}`), read);
-  await become(page, 'cuenta'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.getByText('Tienes suscripción gratis hasta').waitFor();
-  await become(page, 'otra'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.locator('[data-result] .error').waitFor(); assert.equal(await page.evaluate(async () => (await import('/app/store.js')).state.account.subscribed), false);
+  await become(page, 'cuenta'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.getByText('Tienes 20 % de descuento').waitFor(); await go(page, '#cuenta'); await page.getByText('Mis descuentos').waitFor();
+  await become(page, 'otra'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.locator('[data-result] .error').waitFor(); assert.equal(await page.evaluate(async () => (await import('/app/store.js')).state.account.discounts.length), 0);
   await become(page, 'admin'); await go(page, '#admin/ofertas'); await page.getByText('1 de 1 usados').waitFor(); await page.click('[data-codes]'); await page.locator('dialog').getByText('Usado', { exact: true }).waitFor(); await close(page);
 });
-test('el panel cuenta las suscripciones y separa las pagadas de las regaladas con QR', async () => {
-  const page = await open('admin', '#admin'); await page.getByText('0 suscripciones activas').waitFor(); await go(page, '#admin/suscripciones'); await page.getByText('Todavía no hay suscripciones').waitFor();
-  const add = (list) => page.evaluate(async (items) => { const { data } = (await import('/app/store.js')).service; const end = new Date(Date.now() + 9e9).toISOString(); data.entitlements.push(...items.map(([user, source, renews, expires = end], index) => ({ id: `s-${source}-${index}`, user_id: user, product_id: 'suscripcion', source, renews, expires_at: expires }))); }, list);
-  await add([['u-ana', 'regalo', false], ['u-ana', 'stripe', true], ['u-beto', 'regalo', false], ['u-admin', 'stripe', true, '2020-01-01T00:00:00Z']]);
-  const [charge, end] = await page.evaluate(async () => { const { formatDate } = await import('/app/lib/dom.js'); return [Date.now() + 9e9 - 864e5, Date.now() + 9e9].map(formatDate); });
-  await go(page, '#admin'); await page.getByText('2 suscripciones activas').waitFor(); await page.getByText('1 pagada y 1 regalada.').click(); await page.waitForSelector('.conteo');
-  assert.deepEqual(await page.locator('.conteo strong').allInnerTexts(), ['2', '1', '1']); assert.equal(await page.locator('.filas li').count(), 2); await page.locator('.filas li', { hasText: 'Ana' }).getByText('Pagada en la web').waitFor();
-  await page.getByText(`Se renueva el ${charge}`).waitFor(); await page.getByText(`Termina el ${end}`).waitFor(); // lo pagado lleva un día de margen en la base; lo regalado no
-  await become(page, 'cuenta'); await go(page, '#admin/suscripciones'); await page.getByText('Esta sección es para administradores').waitFor();
-  assert.equal(await page.evaluate(async () => (await import('/app/store.js')).service.rpc('admin_subscriptions').then(() => 'abierto', () => 'cerrado')), 'cerrado'); await close(page);
-});
-for (const benefit of ['porcentaje', 'monto', 'articulo']) test(`una oferta de ${benefit} se crea y se canjea`, async () => {
-  const page = await open('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.locator(`dialog [value=${benefit}]`).check(); await page.fill('dialog [name=name]', `Oferta ${benefit}`); await page.fill('dialog [name=quantity]', '3'); await page.click('dialog .boton.dorado'); await page.waitForSelector('.hoja-qr svg'); const codes = await page.$$eval('.hoja-qr [data-code]', (nodes) => nodes.map((node) => node.dataset.code)); assert.equal(new Set(codes).size, 3);
+for (const benefit of ['porcentaje', 'monto']) test(`una oferta de ${benefit} se crea y se canjea`, async () => {
+  const page = await openWithOffers('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.locator(`dialog [value=${benefit}]`).check(); await page.fill('dialog [name=name]', `Oferta ${benefit}`); await page.fill('dialog [name=quantity]', '3'); await page.click('dialog .boton.dorado'); await page.waitForSelector('.hoja-qr svg'); const codes = await page.$$eval('.hoja-qr [data-code]', (nodes) => nodes.map((node) => node.dataset.code)); assert.equal(new Set(codes).size, 3);
   await become(page, 'cuenta'); await go(page, `#canjear/${codes[0]}`); await page.click('form .boton.dorado'); await page.locator('.exito').waitFor(); await close(page);
 });
 test('anular o pausar un QR lo deja sin efecto', async () => {
-  const page = await open('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.fill('dialog [name=name]', 'Para anular'); await page.click('dialog .boton.dorado'); const code = await page.locator('.hoja-qr [data-code]').getAttribute('data-code'); await page.keyboard.press('Escape');
+  const page = await openWithOffers('admin', '#admin/ofertas'); await page.click('[data-new]'); await page.fill('dialog [name=name]', 'Para anular'); await page.click('dialog .boton.dorado'); const code = await page.locator('.hoja-qr [data-code]').getAttribute('data-code'); await page.keyboard.press('Escape');
   await page.click('[data-codes]'); await page.click('[data-revoke]'); await page.locator('dialog').last().getByRole('button', { name: 'Anular' }).click(); await toast(page, 'QR anulado'); await become(page, 'cuenta'); await go(page, `#canjear/${code}`); await page.click('form .boton.dorado'); await page.locator('[data-result] .error').waitFor(); await close(page);
 });
 test('el recetario separa bebidas y alimentos, también dentro de aprovechamientos y conservas', async () => {
@@ -190,18 +184,18 @@ test('el recetario separa bebidas y alimentos, también dentro de aprovechamient
   await page.locator('[data-kind=Bebidas]').click(); const before = await shown(); await page.locator('[data-recipe] a').first().click(); await page.waitForSelector('.ficha'); await page.goBack(); await page.waitForSelector('.barra-filtros'); assert.deepEqual(await shown(), before, 'al volver sigue el mismo filtro');
   await go(page, '#recetario/categoria/fermentos'); assert.equal(await chip('Conservas').getAttribute('aria-pressed'), 'true', 'los enlaces de antes siguen abriendo'); await close(page);
 });
-test('una receta reservada no deja su contenido en el sitio público', async () => {
-  const page = await open('admin', '#admin/recetas/nueva'); await page.fill('[name=name]', 'Garum secreto'); await page.locator('[name=kind][value=Alimentos]').check(); await page.locator('[name=groups][value=Conservas]').check(); await page.fill('[name=ingredients]', 'Ingrediente reservado'); await page.fill('[name=steps]', 'Mezcla: Paso reservado'); await page.locator('[name=access][value=suscripcion]').check(); await page.click('form .boton.dorado'); await toast(page, 'Receta publicada');
-  const published = await page.evaluate(async () => JSON.stringify((await import('/app/store.js')).state.document)); assert.match(published, /Garum secreto/); assert.doesNotMatch(published, /reservado/); const id = (await site(page)).recipes[0].id;
-  await go(page, `#admin/recetas/${id}`); await page.waitForTimeout(200); assert.equal(await page.inputValue('[name=steps]'), 'Mezcla: Paso reservado');
-  await become(page, 'cuenta'); await go(page, `#recetario/${id}`); await page.getByText('Receta para suscriptores').waitFor(); await close(page);
+test('las recetas que antes eran para suscriptores están abiertas para todos', async () => {
+  const page = await open(); await page.evaluate(async () => { (await import('/app/store.js')).findRecipe('libro-kombucha').access = 'suscripcion'; });
+  await go(page, '#recetario/libro-kombucha'); await page.waitForSelector('.ficha'); await page.getByRole('heading', { name: 'Ingredientes' }).waitFor(); await close(page);
 });
-test('las notas, la moderación, los precios y el historial funcionan', async () => {
+test('un administrador cambia el PDF del libro desde el panel', async () => {
+  const page = await open('admin', '#admin/libro'); await page.setInputFiles('[name=pdf]', { name: 'libro.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }); await page.locator('.panel form .boton.dorado').last().click(); await page.waitForTimeout(400);
+  assert.match((await site(page)).book.pdf, /\.pdf$/); await go(page, '#libro'); await page.locator('[data-download]').waitFor(); await close(page);
+});
+test('las notas, la moderación y el historial funcionan', async () => {
   const page = await open('admin', '#admin/notas/nueva'); await page.fill('[name=title]', 'Hallazgo del mes'); await page.fill('[name=excerpt]', 'Un resumen'); await page.fill('[name=body]', 'Texto completo'); await page.click('form .boton.dorado'); await toast(page, 'Nota publicada'); await go(page, '#medio'); await page.getByText('Hallazgo del mes').first().waitFor();
   await go(page, '#admin/moderacion'); await page.fill('[name=word]', 'zanahoria'); await page.click('[data-word] .boton'); await toast(page, 'Palabra agregada');
-  await go(page, '#admin/productos'); const annual = page.locator('[data-id=suscripcion-anual]'); await annual.locator('[name=price]').fill('499'); await annual.locator('.boton').click(); await toast(page, 'Guardado');
-  await go(page, '#admin/historial'); await page.getByText('Publicada', { exact: true }).waitFor();
-  await become(page, 'cuenta'); await go(page, '#planes'); await page.getByText('$499').first().waitFor(); await page.locator('[data-buy=suscripcion-anual]').click(); await page.waitForTimeout(400); assert.equal(await page.evaluate(async () => (await import('/app/store.js')).state.account.subscribed), true); await close(page);
+  await go(page, '#admin/historial'); await page.getByText('Publicada', { exact: true }).waitFor(); await close(page);
 });
 
 // ───── Comunidad ─────
@@ -298,7 +292,7 @@ const openReal = async (hash) => {
     const url = route.request().url(); const answer = (json, status = 200) => route.fulfill({ status, json, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization', 'access-control-allow-methods': '*' } }); if (route.request().method() === 'OPTIONS') return answer({});
     if (url.includes('grant_type=refresh_token')) { if (route.request().postDataJSON().refresh_token !== auth.key) return answer({ error_code: 'refresh_token_already_used' }, 400); auth.renewals += 1; auth.key = `llave-${auth.renewals + 1}`; return answer({ access_token: 'acceso', refresh_token: auth.key, expires_in: 3600, user }); }
     if (url.includes('/auth/v1/user')) return answer(user);
-    if (url.includes('/rpc/my_account')) return answer({ name: 'Ana', email: user.email, confirmed: true, subscribed: false, access: [], discounts: [], favorites: [] });
+    if (url.includes('/rpc/my_account')) return answer({ name: 'Ana', email: user.email, confirmed: true, discounts: [], favorites: [] });
     return url.includes('/rest/v1/') ? answer([]) : route.abort();
   });
   const visit = async (next) => { const page = await context.newPage(); page.setDefaultTimeout(6000); await page.goto(base.replace('?demo=1', next)); await page.waitForSelector('body:not(.cargando)'); return page; };
@@ -314,7 +308,7 @@ test('Mi cuenta sigue abierta en dos pestañas cuando la sesión se renueva', as
   assert.equal(auth.renewals, 1); await context.close();
 });
 test('un código QR escrito sin cuenta sigue ahí al volver, y uno mal escrito no rompe la página', async () => {
-  const page = await open('visitante', '#canjear'); await page.fill('[name=code]', 'AAAAA-BBBBB-CCCCC-DDDDD'); await page.click('form .boton.dorado'); await page.getByText('Entra con tu cuenta').waitFor(); assert.match(page.url(), /#canjear\/AAAAA-BBBBB-CCCCC-DDDDD$/);
+  const page = await openWithOffers('visitante', '#canjear'); await page.fill('[name=code]', 'AAAAA-BBBBB-CCCCC-DDDDD'); await page.click('form .boton.dorado'); await page.getByText('Entra con tu cuenta').waitFor(); assert.match(page.url(), /#canjear\/AAAAA-BBBBB-CCCCC-DDDDD$/);
   await page.reload(); await ready(page); assert.equal(await page.inputValue('[name=code]'), 'AAAAA-BBBBB-CCCCC-DDDDD'); await go(page, '#canjear/%'); await page.locator('[name=code]').waitFor(); await close(page);
 });
 test('volver atrás con la ventana de la reseña abierta la cierra', async () => {
@@ -339,51 +333,25 @@ test('cada formulario que pide datos lleva los textos legales a la vista', async
   for (const route of ['#cuenta/crear', '#contacto', '#medio']) { await go(page, route); const notice = page.locator('form p.suave', { has: page.locator('a[href="#privacidad"]') }); await notice.waitFor(); assert.match(await notice.innerText(), /con domicilio en .*Para limitar su uso/s, route); }
   await close(page);
 });
-test('los textos legales y los planes dicen cómo se cobra en la web', async () => {
-  const page = await open('cuenta'); await page.evaluate(async () => { const { service } = await import('/app/store.js'); service.data.products[0].price_cents = 99900; });
-  await go(page, '#planes'); await page.locator('.plan', { hasText: 'Se cobra hoy y cada año en esta fecha' }).waitFor(); await page.getByText('cinco días antes de cada renovación').waitFor();
-  await go(page, '#terminos'); await page.getByText('cinco días hábiles para arrepentirte').waitFor(); await close(page);
-});
-test('Mi cuenta dice el día en que se cobra la renovación, y el regalo conserva su fecha', async () => {
-  const page = await open('cuenta');
-  const dates = await page.evaluate(async () => {
-    const { service } = await import('/app/store.js'); const { formatDate } = await import('/app/lib/dom.js'); service.data.products[1].price_cents = 12000; await service.pay('checkout', 'suscripcion-mensual');
-    const month = new Date(); month.setMonth(month.getMonth() + 1); const gift = new Date(); gift.setMonth(gift.getMonth() + 3);
-    const member = service.user.id; service.become('admin'); await service.rpc('admin_grant_access', { p_user: member, p_months: 3 }); service.become('cuenta'); return { month: formatDate(month), gift: formatDate(gift) };
-  });
-  await page.reload(); await ready(page); await go(page, '#cuenta'); await page.getByText(`Pago en línea · Se renueva el ${dates.month}`).waitFor(); await page.getByText(`Cortesía del equipo · Hasta el ${dates.gift}`).waitFor();
-  await become(page, 'admin'); await go(page, '#admin/personas'); await page.getByText(`(pago) hasta ${dates.month}`).waitFor(); await page.getByText(`(cortesía) hasta ${dates.gift}`).waitFor(); await close(page);
-});
 
-// ───── iPhone: compra de Apple simulada ─────
-const openIPhone = async (person, hash) => {
-  const page = await open(person, '#inicio', PHONE);
-  await page.evaluate(async () => { const { service } = await import('/app/store.js'); const { data } = service; data.products[0].price_cents = 99900; data.products[2].price_cents = 29900; service.become(data.person); });
-  await page.goto(`${base}&canal=ios${hash}`); await ready(page); await page.waitForTimeout(200); return page;
-};
-test('la versión de iPhone no ofrece Stripe ni códigos QR', async () => {
-  const page = await openIPhone('cuenta', '#inicio');
-  for (const route of ['#inicio', '#planes', '#canjear', '#libro', '#cuenta', '#recetario']) { await go(page, route); assert.equal(await page.locator('[data-portal], a[href="#canjear"]:visible').count(), 0, route); assert.equal(await page.getByText(/Stripe|canjéalo/i).count(), 0, route); }
-  await go(page, '#terminos'); await page.getByText('el cobro se hace a tu cuenta de Apple').waitFor(); assert.equal(await page.locator('.prosa').getByText(/Stripe|código|regalo|arrepentirte/i).count(), 0, 'los términos del iPhone solo explican la compra de Apple');
-  const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0); await close(page);
+// ───── Todo gratis ─────
+for (const [name, extra] of [['la web', ''], ['el iPhone', '&canal=ios']]) test(`en ${name} nada se cobra: el libro se descarga sin cuenta y ninguna pantalla habla de suscripciones`, async () => {
+  const page = await open('visitante', '#inicio', PHONE); await page.goto(`${base}${extra}#libro`); await ready(page);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-download]')]); assert.equal(download.suggestedFilename(), 'Del descarte al descubrimiento.pdf'); await toast(page, 'Descarga lista');
+  for (const person of ['visitante', 'cuenta', 'admin']) {
+    await become(page, person);
+    for (const route of [...ROUTES, ...(person === 'admin' ? ['#admin', '#admin/libro', '#admin/personas', '#admin/recetas/nueva'] : [])]) { await go(page, route); const text = (await page.locator('body').innerText()).replace('No hay suscripciones ni cobros por ver contenido.', ''); assert.doesNotMatch(text, /suscri[pb]ci|suscriptor|stripe|mensualidad|premium/i, `${person} ${route}`); }
+  }
+  await close(page);
 });
-test('en el iPhone la suscripción se compra con Apple y queda en la cuenta', async () => {
-  const page = await openIPhone('cuenta', '#planes');
-  await page.getByText('$999.00').waitFor(); assert.ok(await page.locator('[data-buy=suscripcion-mensual]').isDisabled(), 'sin precio de Apple no se vende'); assert.equal(await page.locator('a[href*="stdeula"], .pagina a[href="#privacidad"], .pagina a[href="#terminos"]').count(), 3);
-  await page.click('[data-buy=suscripcion-anual]'); await toast(page, 'Listo. Tu compra ya está en tu cuenta.'); await toast(page, 'Tu suscripción está activa');
-  assert.ok(await page.locator('[data-buy=suscripcion-anual]').isDisabled(), 'no se paga dos veces');
-  await go(page, '#cuenta'); await page.getByText(/App Store · Se renueva/).waitFor(); assert.ok(await page.locator('[data-apple-manage]').isVisible());
-  await page.click('[data-delete-account]'); await page.getByText(/no se cancela al borrar la cuenta/).waitFor(); await page.keyboard.press('Escape');
-  await page.goto(base); await ready(page); await go(page, '#cuenta'); await page.getByText('Contrataste tu suscripción en el iPhone').waitFor(); await close(page);
-});
-test('en el iPhone el libro se compra aparte y sin cuenta se pide entrar', async () => {
-  const page = await openIPhone('visitante', '#planes'); await page.click('[data-buy=libro-pdf]'); await page.getByText('Entra con tu cuenta').waitFor(); await page.keyboard.press('Escape');
-  await page.evaluate(async () => { (await import('/app/store.js')).service.become('cuenta'); }); await page.reload(); await ready(page); await page.click('[data-buy=libro-pdf]'); await toast(page, 'Listo. Tu compra');
-  await go(page, '#libro'); await page.getByText('Ya tienes acceso a la descarga.').waitFor(); await close(page);
+test('los enlaces de antes a los planes y a los códigos de regalo llevan a lo que ahora es gratis', async () => {
+  const page = await open('visitante', '#planes'); assert.match(page.url(), /#recetario$/);
+  await go(page, '#canjear/AAAAA-BBBBB-CCCCC-DDDDD'); await page.getByText('Las recetas y el libro ya son gratis para todos.').waitFor(); assert.equal(await page.locator('#contenido form').count(), 0);
+  await page.getByRole('link', { name: 'Ver el libro' }).click(); await page.locator('[data-download]').waitFor(); await close(page);
 });
 test('la barra del teléfono se desliza y deja a la vista la sección abierta', async () => {
   const page = await open('visitante', '#inicio', PHONE); const strip = page.locator('#barra-telefono > div');
-  assert.deepEqual(await strip.locator('a').evaluateAll((links) => links.map((link) => link.dataset.nav)), ['inicio', 'recetario', 'libro', 'comunidad', 'medio', 'visitanos', 'conocer', 'planes', 'cuenta']);
+  assert.deepEqual(await strip.locator('a').evaluateAll((links) => links.map((link) => link.dataset.nav)), ['inicio', 'recetario', 'libro', 'comunidad', 'medio', 'visitanos', 'conocer', 'cuenta']);
   assert.equal(await strip.getAttribute('class'), 'sigue-derecha');
   for (const id of ['visitanos', 'cuenta', 'conocer', 'inicio']) {
     await strip.locator(`[data-nav=${id}]`).click(); await page.waitForTimeout(250);

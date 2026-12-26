@@ -69,6 +69,9 @@ select set_config('test.uid','00000000-0000-0000-0000-00000000000a',false);
 select t.ok(jsonb_array_length(public.admin_moderation()->'reports')=1,'el reporte llega a moderación');
 select public.admin_moderate('topic',(j#>>'{}')::uuid,'show') from t.v where k='tema'; select public.admin_moderate('topic',(j#>>'{}')::uuid,'lock') from t.v where k='tema';
 select t.ok(jsonb_array_length(public.admin_moderation()->'reports')=0,'mostrar resuelve el reporte');
+select t.ok((select count(*)=3 and bool_and(not active) from public.list_products()),'la suscripción y el libro ya no están a la venta');
+-- Las reglas de cobro se siguen probando con productos a la venta.
+select public.admin_save_product('suscripcion-mensual','month','Suscripción mensual','',null,true); select public.admin_save_product('libro-pdf','item','Libro en PDF','',null,true);
 select public.admin_save_product('suscripcion-anual','year','Suscripción anual','',99900,true);
 select public.admin_save_premium('receta-x','{"steps":["secreto"]}');
 insert into t.v values('regalo',public.admin_create_offer('Regalo anual','suscripcion',12,'','Bienvenida',now()+interval '30 days',3)),

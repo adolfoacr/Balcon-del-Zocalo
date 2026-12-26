@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/modelo.test.mjs
-      - run: node --experimental-strip-types --test tests/pagos.test.mjs tests/apple.test.mjs
+      - run: node --experimental-strip-types --test tests/pagos.test.mjs
       - run: python3 -m unittest discover -s tests -p 'test_media_feed.py'
 
   base:
@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: ['desborda|encabezado cabe|mismo cartel', 'editor|secciones|sección|fotos|banner|página nueva', 'QR|oferta|receta|notas|foro|reseña|trabajo|revista|iPhone|Visítanos|demostración|ejemplo|Mi cuenta|barra del teléfono|versión recién publicada|historia del proyecto|Lo nuevo|Inicio es corto|textos legales']
+        parte: ['desborda|encabezado cabe|mismo cartel', 'editor|secciones|sección|fotos|banner|página nueva', 'QR|oferta|receta|libro|gratis|notas|foro|reseña|trabajo|revista|iPhone|Visítanos|demostración|ejemplo|Mi cuenta|barra del teléfono|versión recién publicada|historia del proyecto|Lo nuevo|Inicio es corto|textos legales']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

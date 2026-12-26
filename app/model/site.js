@@ -187,7 +187,7 @@ const migrateLegacy = (legacy) => {
   const site = defaultSite();
   site.recipes = (legacy.recipes ?? []).filter((recipe) => recipe.name && !isTest(recipe.name) && !/prueba.*ignorar/i.test(recipe.name)).map((recipe) => ({
     id: recipe.id, name: recipe.name, categories: legacyCategories(recipe), description: recipe.description ?? '', ingredients: recipe.ingredients ?? [],
-    steps: (recipe.steps ?? []).map((step) => (typeof step === 'string' ? { title: '', text: step } : step)), time: recipe.time ?? '', safety: '', image: legacyImage(recipe), access: 'libre', hidden: recipe.visible === false,
+    steps: (recipe.steps ?? []).map((step) => (typeof step === 'string' ? { title: '', text: step } : step)), time: recipe.time ?? '', safety: '', image: legacyImage(recipe), hidden: recipe.visible === false,
   }));
   site.notes = (legacy.news ?? []).filter((note) => note.title && note.verification !== 'demo' && note.channel !== 'medio' && !isTest(note.title)).map((note) => ({ id: note.id, title: note.title, kind: note.kind ?? '', excerpt: note.excerpt ?? '', body: note.body ?? '', image: legacyImage(note), link: legacyLink(note.sourceURL ?? ''), date: note.date ?? '', hidden: false }));
   const banner = legacy.home?.bookBanner;

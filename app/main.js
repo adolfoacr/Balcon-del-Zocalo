@@ -8,6 +8,7 @@ import { renderSection, mountSection } from './sections.js';
 import { mountRecipeBook, listenFavorites, recipePage, notePage } from './views/recipes.js';
 import { mountBook, readerPage } from './views/book.js';
 import { mountCommunity } from './views/community.js';
+import { mountShop, shopPage } from './views/tienda.js';
 import { accountPage } from './views/account.js';
 import { plansPage, redeemPage } from './views/plans.js';
 import { startAppStore } from './services/apple.js';
@@ -21,7 +22,7 @@ import { keepUpdated } from './updates.js';
 // Lo que se ve en estas páginas no depende de quién entró.
 const SAME_FOR_ALL = ['medio', 'visitanos', 'conocer', 'nota', 'canjear', 'normas', 'privacidad', 'terminos'];
 const LEGACY_ROUTES = { noticias: 'inicio', novedades: 'medio', comparte: 'comunidad', 'section-fbc97490-7ba': 'visitanos', recuperar: 'cuenta/recuperar', 'nueva-clave': 'cuenta/nueva-clave' };
-const modules = { recetario: mountRecipeBook, libro: mountBook, comunidad: mountCommunity };
+const modules = { recetario: mountRecipeBook, libro: mountBook, comunidad: mountCommunity, tienda: mountShop };
 const adminPage = { title: () => 'Panel', render: () => html`<div class="ancho pagina" data-admin></div>`, mount: async (root, params) => (await import('./admin/panel.js')).mountPanel($('[data-admin]', root), params) };
 const PAGES = { cuenta: accountPage, contacto: contactPage, normas: rulesPage, privacidad: privacyPage, terminos: termsPage, admin: adminPage, nota: notePage };
 if (config.features.plans) PAGES.planes = plansPage;
@@ -51,7 +52,7 @@ export const drawPage = ({ keepScroll = false } = {}) => {
   if (LEGACY_ROUTES[requested]) { location.replace(`#${[LEGACY_ROUTES[requested], ...params].join('/')}`); return; }
   stopPage(); if (!keepScroll) scrollTo(0, 0);
   let title = '';
-  if (requested === 'recetario' && params[0] && params[0] !== 'categoria') { title = recipePage.title(params); drawView(recipePage, params); } else if (requested === 'libro' && params[0] === 'leer') { title = readerPage.title(); drawView(readerPage, params); } else if (PAGES[requested]) { title = PAGES[requested].title(params); drawView(PAGES[requested], params); } else {
+  if (requested === 'recetario' && params[0] && params[0] !== 'categoria') { title = recipePage.title(params); drawView(recipePage, params); } else if (requested === 'libro' && params[0] === 'leer') { title = readerPage.title(); drawView(readerPage, params); } else if (requested === 'tienda' && params[0] && params[0] !== 'categoria') { title = shopPage.title(params); drawView(shopPage, params); } else if (PAGES[requested]) { title = PAGES[requested].title(params); drawView(PAGES[requested], params); } else {
     const sections = pageSections(state.site, requested);
     if (sections) { title = SYSTEM_PAGES[requested] ?? state.site.customPages.find((item) => item.id === requested)?.title; drawSections(requested, sections, params); } else { title = 'Página no encontrada'; render(main, html`<div class="ancho pagina">${emptyState('Esta página no existe', 'Puede que el enlace sea antiguo.', html`<a class="boton dorado" href="#inicio">Ir al inicio</a>`)}</div>`); }
   }
@@ -85,7 +86,7 @@ const drawDemoBar = () => {
   render($('#demo'), html`<p><b>Demostración</b> <span>Nada de lo que hagas aquí toca la app real.</span></p><label>Ver como <select>${Object.keys(PEOPLE).map((id) => html`<option value="${id}" ${id === service.data.person && 'selected'}>${names[id]}</option>`)}</select></label><button type="button" class="enlace">Empezar de cero</button>`);
   $('#demo').hidden = false; document.body.classList.add('con-demo');
   $('#demo select').addEventListener('change', (event) => { service.become(event.target.value); location.reload(); });
-  $('#demo button').addEventListener('click', () => { service.reset(); localStorage.removeItem('balcon-favoritos'); location.reload(); });
+  $('#demo button').addEventListener('click', () => { service.reset(); localStorage.removeItem('balcon-favoritos'); localStorage.removeItem('balcon-carrito-demo'); location.reload(); });
 };
 
 // ───── Editor ─────

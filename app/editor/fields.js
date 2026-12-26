@@ -7,7 +7,7 @@ import { allRecipes } from '../store.js';
 import { editPhoto } from './photo.js';
 import { sortable } from './sortable.js';
 
-const EXTRA_LINKS = [['#comunidad/foro', 'Foro'], ['#comunidad/comparte', 'Comparte tu trabajo'], ['#comunidad/resenas', 'Reseñas'], ['#libro/leer', 'Leer el libro'], ['#planes', 'Suscripción'], ['#canjear', 'Canjear un regalo'], ['#contacto', 'Contacto'], ['#contacto/publicar', 'Contacto para publicar']];
+const EXTRA_LINKS = [['#comunidad/foro', 'Foro'], ['#comunidad/comparte', 'Comparte tu trabajo'], ['#comunidad/resenas', 'Reseñas'], ['#libro/leer', 'Leer el libro'], ['#tienda/carrito', 'Carrito de la Tienda'], ['#planes', 'Suscripción'], ['#canjear', 'Canjear un regalo'], ['#contacto', 'Contacto'], ['#contacto/publicar', 'Contacto para publicar']];
 const linkOptions = (site) => [...Object.entries(SYSTEM_PAGES).map(([id, label]) => [`#${id}`, label]), ...site.customPages.map((page) => [`#${page.id}`, page.title]), ...EXTRA_LINKS];
 const label = (field, control) => html`<label class="ed-campo">${field.label}${control}${field.hint && html`<small>${field.hint}</small>`}</label>`;
 

@@ -18,9 +18,10 @@ const section = (type, id, props = {}) => ({ id, type, hidden: false, tone: 'osc
 
 export const MENU = [
   { id: 'inicio', label: 'Inicio', icon: 'inicio' }, { id: 'recetario', label: 'Recetario', icon: 'recetario' }, { id: 'libro', label: 'Libro', icon: 'libro' },
+  { id: 'tienda', label: 'Tienda', icon: 'tienda' },
   { id: 'comunidad', label: 'Comunidad', icon: 'comunidad' }, { id: 'medio', label: 'En el medio', icon: 'medio' }, { id: 'visitanos', label: 'Visítanos', icon: 'lugar' },
 ];
-export const SYSTEM_PAGES = { inicio: 'Inicio', conocer: 'Conocer más', recetario: 'Recetario', libro: 'Libro', comunidad: 'Comunidad', medio: 'En el medio', visitanos: 'Visítanos' };
+export const SYSTEM_PAGES = { inicio: 'Inicio', conocer: 'Conocer más', recetario: 'Recetario', libro: 'Libro', tienda: 'Tienda', comunidad: 'Comunidad', medio: 'En el medio', visitanos: 'Visítanos' };
 
 // Los restaurantes de la casa y su página de reservas en OpenTable.
 const VENUES = [
@@ -85,6 +86,10 @@ const defaultPages = () => ({
       { id: 'cr-checo', name: 'Chef Checo', role: 'Investigación y desarrollo', image: photoOf('checo-laboratorio', 78, 25) },
     ] }),
     section('galeria', 'libro-galeria', { title: 'Así se hizo', images: [photoOf('pizarron'), photoOf('pruebas'), photoOf('repisa'), photoOf('deshidratado')].map((image, index) => ({ id: `lg-${index}`, image, caption: '' })) }),
+  ],
+  tienda: [
+    section('encabezado', 'tienda-titulo', { title: 'Tienda', text: 'Piezas de colección de Balcón del Zócalo.' }),
+    section('modulo', 'tienda-lista', { module: 'tienda' }),
   ],
   comunidad: [
     section('encabezado', 'comunidad-titulo', { title: 'Comunidad', text: 'Del descarte al descubrimiento: trabajos compartidos y conversación entre cocinas.' }),
@@ -237,7 +242,8 @@ export const readSite = (document) => {
   site.pages = { ...base.pages, ...site.pages }; site.book.pdf = ownBook(site.book.pdf);
   for (const recipe of [...site.recipes, ...Object.values(site.bookRecipes)]) if (recipe.categories) recipe.categories = recipeCategories(recipe.categories);
   for (const item of [...Object.values(site.pages), ...site.customPages.map((page) => page.sections)].flat()) if (item?.type === 'recetas') item.category = FORMER_CATEGORIES[item.category] ?? item.category;
-  for (const item of MENU) if (!site.menu.some((entry) => entry.id === item.id)) site.menu.push({ id: item.id, label: item.label, hidden: true });
+  // La Tienda llegó después: quien publicó antes de que existiera también la ve en su menú, y puede ocultarla.
+  for (const item of MENU) if (!site.menu.some((entry) => entry.id === item.id)) site.menu.push({ id: item.id, label: item.label, hidden: item.id !== 'tienda' });
   return withTitles(site);
 };
 

@@ -1,7 +1,7 @@
 // Textos legales: normas de la comunidad, aviso de privacidad, términos de uso y avisos cortos de los formularios.
 // Describen lo que la app hace de verdad: si cambia qué se guarda, quién lo recibe o cómo se cobra, cambian aquí también.
 // Bases: Ley Federal de Protección de Datos Personales en Posesión de los Particulares (2025), arts. 14 a 16 y 21 a 34;
-// Ley Federal de Protección al Consumidor, arts. 7 Bis, 56 y 76 Bis; reglas 1.2, 3.1.2 y 5.1.1 de la App Store.
+// Ley Federal de Protección al Consumidor, arts. 7 Bis, 53, 56 y 76 Bis; reglas 1.2, 3.1.2 y 5.1.1 de la App Store.
 import { html } from '../lib/dom.js';
 import { state } from '../store.js';
 import { config } from '../config.js';
@@ -53,6 +53,7 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
     <li><b>Tu cuenta:</b> correo, contraseña (guardada de forma que nadie puede leerla) y el nombre que elijas. No tiene que ser tu nombre real.</li>
     <li><b>Lo que haces en la comunidad:</b> tus temas, respuestas, estrellas, trabajos y archivos, lo que guardas o te gusta, tus reportes y las personas que bloqueas.</li>
     <li><b>Tus compras y regalos:</b> qué compraste, cuándo vence, si se renueva y los códigos que canjeaste. No vemos ni guardamos tu tarjeta.</li>
+    <li><b>Tus pedidos de la Tienda:</b> qué piezas compraste, cuánto pagaste, tu nombre, tu correo, tu teléfono y, si pediste envío, tu dirección. Los escribes en la página de Stripe y nos llegan con el pago.</li>
     <li><b>Contacto y boletín:</b> tu nombre, tu correo y tu mensaje si nos escribes; solo tu correo si te suscribes al boletín.</li>
     <li><b>Datos técnicos:</b> los servidores registran la dirección IP, el tipo de navegador y la hora de cada visita para funcionar y protegerse.</li>
   </ul>
@@ -65,6 +66,7 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
     <li>Crear tu cuenta, confirmar tu correo y ayudarte a recuperar tu contraseña.</li>
     <li>Mostrar lo que publicas y avisarte dentro de la app cuando te responden.</li>
     <li>Activar tus compras y regalos, y evitar que un regalo se use dos veces.</li>
+    <li>Preparar, enviar o entregar tus pedidos de la Tienda, avisarte cómo van y atender devoluciones.</li>
     <li>Revisar los trabajos que envías y contestar tus mensajes.</li>
     <li>Cuidar la seguridad, atender reportes y cumplir la ley.</li>
   </ul>
@@ -77,7 +79,8 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
   <ul>
     <li><b>Supabase</b> guarda las cuentas, el contenido y los archivos, y <b>GitHub</b> aloja la página web.</li>
     <li><b>Un servicio de correo</b> envía los mensajes de confirmación y de recuperación de contraseña.</li>
-    <li><b>Stripe</b> cobra en la web. Recibe tu correo, el número de tu cuenta y los datos de pago que escribes en su página.</li>
+    <li><b>Stripe</b> cobra en la web y, en todas las versiones de la app, lo que compras en la Tienda. Recibe tu correo, el número de tu cuenta y los datos de pago y de entrega que escribes en su página.</li>
+    <li><b>La paquetería</b> que lleva tu pedido recibe tu nombre, tu dirección y tu teléfono.</li>
     <li><b>Apple</b> cobra en el iPhone. Recibe el número de tu cuenta, sin tu nombre ni tu correo, y nos manda el recibo.</li>
     <li><b>Autoridades</b>, solo cuando la ley nos obligue.</li>
   </ul>
@@ -85,13 +88,14 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
   <p>Las fotos de «En el medio» se cargan desde cada revista y el mapa, si lo abres, desde Google. Esos sitios reciben tu dirección IP, igual que cuando los visitas. Los enlaces a otros sitios, como las reservas en OpenTable, siguen las reglas de cada uno.</p>
 
   <h2>Lo que se guarda en tu teléfono o computadora</h2>
-  <p>La app guarda en tu dispositivo tu sesión, tus favoritos, el borrador del trabajo que estés escribiendo y una copia del contenido para abrir más rápido. No usamos cookies de publicidad ni de seguimiento. Puedes borrarlo desde los ajustes de tu navegador o quitando la app. La cámara solo se usa si escaneas un QR; la imagen no sale de tu dispositivo.</p>
+  <p>La app guarda en tu dispositivo tu sesión, tus favoritos, tu carrito de la Tienda, el borrador del trabajo que estés escribiendo y una copia del contenido para abrir más rápido. No usamos cookies de publicidad ni de seguimiento. Puedes borrarlo desde los ajustes de tu navegador o quitando la app. La cámara solo se usa si escaneas un QR; la imagen no sale de tu dispositivo.</p>
 
   <h2>Cuánto tiempo los guardamos</h2>
   <p>Mientras tengas cuenta. Puedes borrarla cuando quieras desde <a href="#cuenta">Mi cuenta</a>: se eliminan tu perfil, tus publicaciones, tus archivos y el registro de tus compras en la app. Después de borrarla puede quedar esto:</p>
   <ul>
     <li>Si canjeaste un regalo, una clave calculada a partir de tu correo. No es tu correo; sirve para reconocer si se intenta usar la misma oferta otra vez. Si el regalo se creó a tu nombre, también queda el correo al que se asignó.</li>
     <li>Los avisos que otras personas ya recibieron, con tu nombre y una parte de tu respuesta. Se eliminan por antigüedad a partir de los seis meses.</li>
+    <li>Tus pedidos de la Tienda, con sus datos de entrega y ya sin ligarlos a una cuenta, para poder entregarlos, atender devoluciones y cumplir las leyes fiscales.</li>
     <li>Los mensajes que mandaste desde Contacto y tu correo en el boletín, porque no dependen de la cuenta. Pídenos borrarlos y lo hacemos.</li>
     <li>Los comprobantes de pago que tienen Stripe, Apple o nosotros, durante el tiempo que pidan las leyes fiscales.</li>
   </ul>
@@ -130,6 +134,13 @@ const applePurchases = () => html`
   <h2>Compras y suscripción</h2>
   <p>El precio aparece antes de comprar y el cobro se hace a tu cuenta de Apple. La suscripción se renueva sola, cada mes o cada año, al mismo precio, salvo que la canceles al menos 24 horas antes de que termine el periodo. Se cancela en Ajustes, tu nombre, Suscripciones, y conservas el acceso hasta el final del periodo pagado. El libro en PDF es un solo pago.</p>
   <p>Las devoluciones las hace Apple, desde <a href="${APPLE_REFUNDS}" target="_blank" rel="noopener">su página de reembolsos</a>. En el iPhone también aplica el <a href="${APPLE_LICENSE}" target="_blank" rel="noopener">contrato de licencia de Apple</a>.</p>`;
+// La Tienda vende piezas físicas y se cobra igual en todas las versiones.
+const shopTerms = () => html`
+  <h2>Tienda</h2>
+  <p>En la Tienda vendemos piezas físicas. El precio que ves es el de cada pieza, en pesos mexicanos y con impuestos. Si pides envío, su costo aparece en el carrito antes de pagar. Se paga con tarjeta en la página de Stripe y tu pedido queda hecho cuando se confirma el pago.</p>
+  <p>Enviamos solo dentro de México. Cada pieza dice si se puede enviar, recoger o las dos cosas, y en el carrito ves el tiempo estimado o el lugar. Si vas a recoger, espera el aviso de que tu pedido está listo. Si una pieza se agota mientras pagas, te avisamos y te devolvemos lo que pagaste por ella.</p>
+  <p>Tienes cinco días hábiles desde que recibes tu pedido para arrepentirte. Escríbenos desde <a href="#contacto/cuenta">Contacto</a> con tu número de pedido y devuélvelo sin usar y bien empacado. El envío de regreso corre por tu cuenta y te devolvemos el precio de las piezas a la misma tarjeta.</p>
+  <p>Si algo llega roto, defectuoso o no es lo que pediste, escríbenos. En ese caso nosotros pagamos los envíos y tú eliges si lo cambiamos o te devolvemos todo lo que pagaste.</p>`;
 export const termsPage = legalPage('Términos de uso', () => html`
   <p>Estos términos son el acuerdo entre tú y ${companyName()}, con domicilio en ${companyAddress()}, para usar ${config.appName}. Al crear una cuenta o comprar, los aceptas. Si tienes una duda o una queja, escríbenos desde ${contactWays()}.</p>
 
@@ -142,6 +153,7 @@ export const termsPage = legalPage('Términos de uso', () => html`
   <p>Confirmas que es tuyo o que tienes permiso para compartirlo, y que cumple las <a href="#normas">normas de la comunidad</a>. Podemos borrar lo que no las cumpla y suspender la cuenta. Suspenderla te impide publicar, no usar lo que pagaste.</p>
 
   ${config.features.apple ? applePurchases() : webPurchases()}
+  ${shopTerms()}
 
   <h2>Nuestro contenido</h2>
   <p>Las recetas, los textos, las fotos, el libro y la marca son de ${companyName()} o de sus autores. Puedes cocinar con las recetas, también en tu negocio, y guardar el libro para ti. No puedes revenderlo, publicarlo ni repartir copias. Las notas de «En el medio» son de cada revista.</p>

@@ -6,12 +6,13 @@ import { emptyState } from '../views/live.js';
 import { mountRecipes, mountNotes, mountBookSettings, mountMediaSources } from './content.js';
 import { mountNews } from './news.js';
 import { mountOffers, mountProducts } from './offers.js';
+import { mountShopProducts, mountShopOrders, fillOrdersShortcut } from './tienda.js';
 import { mountSubscriptions, subscriptionsShortcut, fillSubscriptionsShortcut } from './subscriptions.js';
 import { mountModeration, mountWorksReview, mountMembers, mountInbox, mountTeam, mountHistory } from './people.js';
 
 const TASKS = [
   ['Contenido', [['nuevo', 'Lo nuevo', 'foto', mountNews], ['diseno', 'Diseño de la app', 'lapiz'], ['recetas', 'Recetas', 'recetario', mountRecipes], ['notas', 'Notas', 'medio', mountNotes], ['libro', 'Libro y marca', 'libro', mountBookSettings], ['revistas', 'Revistas', 'externo', mountMediaSources]]],
-  ['Ventas', [['suscripciones', 'Suscripciones', 'listo', mountSubscriptions], ['ofertas', 'Ofertas y descuentos', 'qr', mountOffers], ['productos', 'Suscripción y precios', 'regalo', mountProducts]]],
+  ['Ventas', [['pedidos', 'Pedidos', 'carrito', mountShopOrders], ['tienda', 'Productos de la Tienda', 'tienda', mountShopProducts], ['suscripciones', 'Suscripciones', 'listo', mountSubscriptions], ['ofertas', 'Ofertas y descuentos', 'qr', mountOffers], ['productos', 'Suscripción y precios', 'regalo', mountProducts]]],
   ['Comunidad', [['trabajos', 'Trabajos recibidos', 'enviar', mountWorksReview], ['moderacion', 'Moderación', 'alerta', mountModeration], ['personas', 'Personas', 'comunidad', mountMembers], ['mensajes', 'Mensajes y boletín', 'campana', mountInbox]]],
   ['Sistema', [['equipo', 'Administradores', 'cuenta', mountTeam], ['historial', 'Historial', 'reloj', mountHistory]]],
 ];
@@ -26,8 +27,8 @@ export const mountPanel = (box, [taskId, ...params]) => {
   const area = $('[data-task]', box);
   if (taskId === 'diseno') { openDesign(); return undefined; }
   if (task) { render(area, html`<a class="volver panel-volver" href="#admin">${icon('atras')}Panel</a><h1>${task[1]}</h1><div data-area></div>`); return task[3]($('[data-area]', area), params); }
-  render(area, html`<h1>Hola, ${service.user.name || 'equipo'}</h1><p class="bajada">¿Qué quieres hacer?</p><div class="panel-atajos"><a href="#admin/nuevo"><b>Subir fotos a «Lo nuevo»</b><span>El carrusel de hasta arriba de Inicio.</span></a>${subscriptionsShortcut()}<button type="button" data-design><b>Cambiar el diseño</b><span>Mueve secciones, cambia fotos y textos sobre la misma página.</span></button><a href="#admin/recetas/nueva"><b>Agregar una receta</b><span>Con foto, ingredientes y pasos.</span></a><a href="#admin/ofertas"><b>Crear un QR de regalo</b><span>Un solo uso, con la vigencia que elijas.</span></a><a href="#admin/notas/nueva"><b>Publicar una nota</b><span>Aparece en «Nuestra selección».</span></a></div>`);
-  $('[data-design]', area).addEventListener('click', openDesign); fillSubscriptionsShortcut(area);
+  render(area, html`<h1>Hola, ${service.user.name || 'equipo'}</h1><p class="bajada">¿Qué quieres hacer?</p><div class="panel-atajos"><a href="#admin/nuevo"><b>Subir fotos a «Lo nuevo»</b><span>El carrusel de hasta arriba de Inicio.</span></a><a href="#admin/pedidos" data-orders-shortcut><b>Pedidos de la Tienda</b><span>Lo que falta preparar, enviar o entregar.</span></a>${subscriptionsShortcut()}<button type="button" data-design><b>Cambiar el diseño</b><span>Mueve secciones, cambia fotos y textos sobre la misma página.</span></button><a href="#admin/recetas/nueva"><b>Agregar una receta</b><span>Con foto, ingredientes y pasos.</span></a><a href="#admin/ofertas"><b>Crear un QR de regalo</b><span>Un solo uso, con la vigencia que elijas.</span></a><a href="#admin/notas/nueva"><b>Publicar una nota</b><span>Aparece en «Nuestra selección».</span></a></div>`);
+  $('[data-design]', area).addEventListener('click', openDesign); fillSubscriptionsShortcut(area); fillOrdersShortcut(area);
   return undefined;
 };
 const openDesign = () => { addEventListener('pagina', () => dispatchEvent(new Event('editar')), { once: true }); location.hash = '#inicio'; };

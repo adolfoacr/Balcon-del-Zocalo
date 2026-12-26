@@ -75,3 +75,47 @@ test('si la base falla, Stripe recibe un error y reintenta', async () => {
   start({ 'checkout/sessions/cs_1': { id: 'cs_1', mode: 'payment', payment_status: 'paid', payment_intent: 'pi_1', metadata: {} }, stripe_apply: { __status: 500 } });
   assert.equal((await signed({ id: 'evt', type: 'checkout.session.completed', data: { object: { id: 'cs_1' } } })).status, 500);
 });
+
+const order = { order_id: 'o1', number: 1001, currency: 'mxn', shipping_cents: 15000, customer_id: 'cus_1', discount: null, items: [{ name: 'Plato', unit_cents: 48000, quantity: 2 }] };
+const cart = { action: 'tienda', items: [{ id: 'p1', quantity: 2, price_cents: 1 }], delivery: 'envio' };
+const newSession = () => decodeURIComponent(calls.find((call) => call.url.endsWith('checkout/sessions'))?.body ?? '');
+test('la Tienda cobra lo que dice la base, solo con tarjeta, y pide la dirección al enviar', async () => {
+  start({ ...user, shop_open_sessions: [], shop_create_order: order, shop_attach_session: null, 'checkout/sessions': { id: 'cs_t', url: 'https://checkout.stripe.com/t' } });
+  assert.deepEqual(await (await post(cart)).json(), { url: 'https://checkout.stripe.com/t', order: 'o1' });
+  const session = newSession();
+  for (const part of ['mode=payment', 'payment_method_types[0]=card', '[unit_amount]=48000', '[quantity]=2', 'allowed_countries][0]=MX', '[fixed_amount][amount]=15000', 'metadata[order_id]=o1', 'phone_number_collection[enabled]=true', 'success_url=https://app.ejemplo.com/#tienda/gracias/o1', 'cancel_url=https://app.ejemplo.com/#tienda/carrito']) assert.ok(session.includes(part), part);
+  const minutes = (Number(session.match(/expires_at=(\d+)/)[1]) - Date.now() / 1000) / 60;
+  assert.ok(minutes >= 30 && minutes < 45, 'la página caduca antes de que se liberen las piezas');
+  assert.deepEqual(applied('shop_attach_session'), [{ p_order: 'o1', p_session: 'cs_t' }]);
+});
+test('al recoger no se pide dirección, y desde el iPhone se regresa a la web', async () => {
+  start({ ...user, shop_open_sessions: [], shop_create_order: { ...order, shipping_cents: 0, discount: { code_id: 'c1', benefit: 'monto', amount: 5000 } }, '/coupons': {}, 'checkout/sessions': { id: 'cs_t', url: 'u' } });
+  await post({ ...cart, delivery: 'recoger' }, 'capacitor://localhost');
+  const session = newSession();
+  assert.ok(!session.includes('shipping_')); assert.match(session, /\[coupon\]=bz-c1/); assert.match(session, /cancel_url=https:\/\/app\.ejemplo\.com\/#tienda(&|$)/);
+});
+test('sin piezas no se llega a Stripe, y si Stripe falla el pedido se cancela', async () => {
+  start({ ...user, shop_open_sessions: [], shop_create_order: { error: 'out_of_stock' } });
+  assert.equal((await (await post(cart)).json()).error, 'out_of_stock'); assert.equal(newSession(), '');
+  start({ ...user, shop_open_sessions: [], shop_create_order: order, 'checkout/sessions': { __status: 500 } });
+  assert.equal((await post(cart)).status, 502); assert.deepEqual(applied('shop_cancel_order'), [{ p_order: 'o1' }]);
+});
+test('abrir otro pago cierra el anterior, salvo que ya esté pagado', async () => {
+  start({ ...user, shop_open_sessions: [{ order_id: 'v1', session_id: 'cs_v1' }, { order_id: 'v2', session_id: 'cs_v2' }, { order_id: 'v3', session_id: null }], shop_create_order: order,
+    'cs_v1/expire': { status: 'expired' }, 'cs_v2/expire': { __status: 400 }, 'sessions/cs_v2': { status: 'complete' }, 'checkout/sessions': { id: 'cs_t', url: 'u' } });
+  await post(cart);
+  assert.deepEqual(applied('shop_cancel_order').map((call) => call.p_order), ['v1', 'v3']);
+});
+test('un pedido pagado se anota con su dirección y no da accesos', async () => {
+  const address = { line1: 'Calle 1', postal_code: '06000' };
+  start({ 'checkout/sessions/cs_t': { id: 'cs_t', mode: 'payment', payment_status: 'paid', payment_intent: 'pi_t', amount_total: 111000, livemode: false, metadata: { order_id: 'o1', user_id: 'u1', discount_id: '' }, customer_details: { email: 'a@b.mx', phone: '55', name: 'Ana' }, shipping_details: { name: 'Ana L.', address } } });
+  assert.equal((await signed({ id: 'evt', type: 'checkout.session.completed', data: { object: { id: 'cs_t' } } })).status, 200);
+  assert.deepEqual(applied('shop_mark_paid'), [{ p_event: 'evt', p_type: 'checkout.session.completed', p_order: 'o1', p_payment: 'pi_t', p_total: 111000, p_email: 'a@b.mx', p_recipient: 'Ana L.', p_phone: '55', p_address: address, p_test: true, p_discount: null }]);
+  assert.equal(applied('stripe_apply').length, 0);
+});
+test('reembolso y aclaración llegan a la Tienda; un reembolso parcial no', async () => {
+  start({});
+  await signed({ id: 'e1', type: 'charge.refunded', data: { object: { refunded: false, payment_intent: 'pi_t' } } }); assert.equal(calls.length, 0);
+  await signed({ id: 'e2', type: 'charge.refunded', data: { object: { refunded: true, payment_intent: 'pi_t' } } }); assert.equal(applied('shop_mark_refunded')[0].p_payment, 'pi_t');
+  await signed({ id: 'e3', type: 'charge.dispute.created', data: { object: { payment_intent: 'pi_t' } } }); assert.equal(applied('shop_mark_disputed')[0].p_payment, 'pi_t');
+});

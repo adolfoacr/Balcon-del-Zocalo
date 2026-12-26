@@ -128,8 +128,10 @@ export class SupabaseService {
   workFile(path) { return this.#sign('work-files', path, 300); }
   bookFile() { return this.#sign('premium-files', 'libro.pdf', 300); }
 
-  async pay(action, product) {
-    const data = await this.request('/functions/v1/pagos', { method: 'POST', json: { action, product } }).catch((error) => { throw error.status === 404 || error.status === 503 ? toServiceError(503, { message: 'not_configured' }) : error; });
+  pay(action, product) { return this.#payments({ action, product }); }
+  payCart(items, delivery) { return this.#payments({ action: 'tienda', items, delivery }); }
+  async #payments(json) {
+    const data = await this.request('/functions/v1/pagos', { method: 'POST', json }).catch((error) => { throw error.status === 404 || error.status === 503 ? toServiceError(503, { message: 'not_configured' }) : error; });
     if (data?.error) throw toServiceError(400, { message: data.error });
     return data;
   }

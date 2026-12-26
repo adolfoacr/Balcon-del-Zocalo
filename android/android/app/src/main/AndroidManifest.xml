@@ -3,7 +3,14 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Sin copia de seguridad: incluiría la sesión abierta de la cuenta. Lo comprado vuelve al entrar con la cuenta. -->
+    <!-- «Usar mi ubicación» se conforma con la zona aproximada. Hasta Android 11, Capacitor solo la entrega si se piden las dos. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+
+    <!-- Sin copia de seguridad: incluiría la sesión abierta de la cuenta. -->
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

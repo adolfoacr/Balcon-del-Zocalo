@@ -47,7 +47,7 @@ jobs:
           echo "$datos" | grep -q "name='com.balcondelzocalo.idbalcon'"
           echo "$datos" | grep -q "^application-label:'I+D Balcón'"
           test "$(echo "$datos" | sed -n "s/^targetSdkVersion:'\([0-9]*\)'/\1/p")" -ge 36
-          ! echo "$datos" | grep -E "uses-permission: name='android.permission" | grep -v "permission.INTERNET'"
+          ! echo "$datos" | grep -E "uses-permission: name='android.permission" | grep -vE "permission.(INTERNET|ACCESS_COARSE_LOCATION)'|permission.ACCESS_FINE_LOCATION' maxSdkVersion='30'"
           ! unzip -p "$apk" assets/public/index.html | grep -q '"demo":true'
           ls -lh "$apk" android/app/build/outputs/bundle/release/
       - uses: actions/upload-artifact@v4

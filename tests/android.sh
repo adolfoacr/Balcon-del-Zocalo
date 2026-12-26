@@ -13,21 +13,27 @@ sigue_abierta() {
   adb shell pidof $app > /dev/null || { echo 'La app no está abierta'; exit 1; }
 }
 
-echo "Navegador interno: $(adb shell dumpsys webviewupdate | grep -m1 'Current WebView')"
+echo "Navegador interno: $(adb shell dumpsys webviewupdate | grep -m1 'Current WebView package')"
 
 # 1. La versión real, como la de Play Store: abre, no se cierra y muestra lo publicado.
 adb install -r "$(find apps -name app-release.apk)"
 abrir 25; foto 0-version-real; sigue_abierta
-adb shell uiautomator dump /sdcard/ventana.xml > /dev/null
-pantalla=$(adb shell cat /sdcard/ventana.xml)
+# El navegador interno tarda en decir qué hay en la página: la primera respuesta puede venir vacía.
+esperado=$([ "$api" -le 30 ] && echo 'Falta actualizar tu teléfono' || echo 'Recetario')
+for _ in $(seq 12); do
+  adb shell uiautomator dump /sdcard/ventana.xml > /dev/null 2>&1 || true
+  pantalla=$(adb shell cat /sdcard/ventana.xml)
+  if grep -q "$esperado" <<< "$pantalla"; then break; fi
+  sleep 3
+done
 adb uninstall $app > /dev/null
 
 # Este Android trae un navegador interno de 2020: debe explicar qué hacer en vez de quedarse en blanco.
 if [ "$api" -le 30 ]; then
-  grep -q 'Falta actualizar tu teléfono' <<< "$pantalla" || { echo "$pantalla" | head -c 3000; exit 1; }
+  grep -q "$esperado" <<< "$pantalla" || { echo "$pantalla" | head -c 3000; exit 1; }
   echo 'Con un navegador interno viejo, la app pide actualizarlo'; exit 0
 fi
-grep -q 'Recetario' <<< "$pantalla" || { echo "$pantalla" | head -c 3000; echo 'No se ve la barra de secciones'; exit 1; }
+grep -q "$esperado" <<< "$pantalla" || { echo "$pantalla" | head -c 3000; echo 'No se ve la barra de secciones'; exit 1; }
 
 # 2. La demostración: recorridos completos sin tocar la base.
 adb install -r "$(find apps -name app-debug.apk)"

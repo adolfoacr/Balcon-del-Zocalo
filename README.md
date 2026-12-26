@@ -8,6 +8,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 - **Ver la versión de iPhone en el navegador:** `index.html?demo=1&canal=ios`, con compras simuladas.
 - **Activar foro, QR y pagos:** [ACTIVAR.md](ACTIVAR.md)
 - **Publicar en la App Store:** [iphone/PUBLICAR.md](iphone/PUBLICAR.md)
+- **Publicar en Play Store:** [android/PUBLICAR.md](android/PUBLICAR.md)
 
 ## Dónde está cada cosa
 
@@ -23,6 +24,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 | `data/` | Recetas del libro y noticias de las revistas |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
 | `iphone/` | App de iPhone: lleva dentro esta misma app web y agrega la compra de Apple |
+| `android/` | App de Android: lleva dentro la misma app web. `app/services/android.js` conecta el botón de regresar, compartir y guardar archivos |
 | `.claude/skills/` | Skills de Claude para poner sonido a videos: `earshot`, `real-sfx` y `openverse-sfx`. No forman parte de la app |
 | `assets/marca/` | Logo e íconos. Para cambiar de logo se reemplazan estos archivos o se sube uno desde el panel |
 

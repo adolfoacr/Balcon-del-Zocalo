@@ -3,6 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -104,6 +105,12 @@ test('el teclado no tapa lo que se escribe', async () => {
 test('girar el teléfono no rompe la pantalla ni la recarga', async () => {
   await go('#recetario'); await page.evaluate(() => { window.misma = true; }); await shell('settings put system accelerometer_rotation 0'); await shell('settings put system user_rotation 1'); await wait(2000); await photo('8-horizontal');
   assert.ok(await page.evaluate(() => window.misma && innerWidth > innerHeight && document.documentElement.scrollWidth <= innerWidth)); await shell('settings put system user_rotation 0'); await wait(1500); noErrors();
+});
+test('la ubicación aproximada se pide una vez y llega a la app', async () => {
+  await shell(`pm revoke ${APP} android.permission.ACCESS_COARSE_LOCATION`).catch(() => {}); await launch(); execFileSync('adb', ['emu', 'geo', 'fix', '-99.1332', '19.4326']);
+  await page.evaluate(() => { window.lugar = null; navigator.geolocation.getCurrentPosition(({ coords }) => { window.lugar = { latitude: coords.latitude }; }, ({ code }) => { window.lugar = { code }; }, { timeout: 30_000, maximumAge: 600_000 }); });
+  await until('se pide permiso', () => tapSystem(/^(while using the app|mientras (la app está en uso|se usa la app))$/i)); await photo('10-permiso-ubicacion'); await until('responde el teléfono', () => page.evaluate(() => window.lugar !== null), 40);
+  const place = await page.evaluate(() => window.lugar); console.log('Ubicación:', JSON.stringify(place)); assert.notEqual(place.code, 1, 'el permiso dado debe llegar a la página'); noErrors();
 });
 test('sin internet la app abre con el recetario', async () => {
   await shell('svc wifi disable'); await shell('svc data disable'); await wait(2000);

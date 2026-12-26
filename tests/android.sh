@@ -8,10 +8,16 @@ mkdir -p "$capturas"
 
 foto() { adb exec-out screencap -p > "$capturas/$1.png"; }
 abrir() { adb shell am force-stop $app; adb logcat -c; adb shell am start -W -n $app/.MainActivity > /dev/null; sleep "$1"; }
+# Android anota por qué terminó cada proceso: cierre propio, falta de memoria, otra app que se actualizó.
+por_que_se_cerro() {
+  echo '--- Por qué se cerró'; adb shell dumpsys activity exit-info $app | grep -E 'timestamp|reason|description|importance' | head -40
+  adb logcat -d -b events | grep -E "am_(kill|proc_died|anr|crash|low_memory)" | grep -E "$app|webview|low_memory" | tail -20
+  adb logcat -d | grep -iE "WebViewUpdate|WebViewFactory|lowmemorykiller: Kill|chromium.*(gone|FATAL)|ANR in|Killing .*($app|webview)" | cut -c1-300 | tail -30
+}
 sigue_abierta() {
   if adb logcat -d -b crash | grep -q "$app"; then adb logcat -d -b crash | tail -60; echo 'La app se cerró sola'; exit 1; fi
   if adb logcat -d | grep "ANR in $app"; then echo 'La app dejó de responder'; exit 1; fi
-  adb shell pidof $app > /dev/null || { echo 'La app no está abierta'; exit 1; }
+  adb shell pidof $app > /dev/null || { echo 'La app no está abierta'; por_que_se_cerro || true; exit 1; }
 }
 
 echo "Navegador interno: $(adb shell dumpsys webviewupdate | grep -m1 'Current WebView package')"
@@ -44,7 +50,7 @@ adb install -r "$(find apps -name app-debug.apk)"
 adb logcat -G 16M; adb logcat -c
 node --test tests/android.test.mjs || {
   echo '--- Cierres de la app'; adb logcat -d -b crash | tail -80
-  adb logcat -d | grep -E "$app|Fatal signal|lowmemorykiller|WebViewPackage|Render process" | grep -iE 'died|kill|force stop|crash|fatal|gone|lowmemory|replac|exception|error' | cut -c1-300 | tail -60
+  por_que_se_cerro || true
   echo '--- Mensajes de la página'; adb logcat -d | grep -E 'Capacitor/Console' | cut -c1-300 | tail -40; exit 1
 }
 sigue_abierta

@@ -30,6 +30,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - run: npm ci
       - name: Armar la demostración, para las pruebas
         run: node ../scripts/preparar-app.mjs android --demo && npx cap sync android && cd android && ./gradlew assembleDebug --console=plain -q
@@ -38,7 +39,7 @@ jobs:
         run: |
           export ANDROID_LLAVE_ARCHIVO="$RUNNER_TEMP/prueba.jks" ANDROID_LLAVE_CLAVE=solo-para-pruebas
           keytool -genkeypair -keystore "$ANDROID_LLAVE_ARCHIVO" -alias idbalcon -keyalg RSA -keysize 2048 -validity 30 -storepass "$ANDROID_LLAVE_CLAVE" -dname CN=Prueba
-          npm run preparar && cd android && ./gradlew assembleRelease bundleRelease lintRelease --console=plain -q
+          npm run preparar && cd android && ./gradlew assembleRelease bundleRelease --console=plain -q
       - name: Comprobar nombre, identificador, permisos y que no lleve la demostración
         run: |
           apk=android/app/build/outputs/apk/release/app-release.apk

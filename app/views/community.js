@@ -3,7 +3,7 @@ import { html, $, $$, render, lines, timeAgo, formatDate, withBusy, toast, formV
 import { icon } from '../lib/icons.js';
 import { compressImage, photo } from '../lib/image.js';
 import { service, state, exampleWorks, publishSite } from '../store.js';
-import { PENDING_ACTIVATION } from '../services/errors.js';
+import { PENDING_ACTIVATION, toServiceError } from '../services/errors.js';
 import { loadInto, requireAccount, emptyState, mountReviews, topicRow, openContentMenu, checkLanguage, TOPIC_CATEGORIES } from './live.js';
 
 export const KIND_LABEL = { research: 'Investigación', development: 'Receta' };
@@ -22,7 +22,7 @@ export const mountCommunity = (box, context) => {
 const FILTERS = [['recent', 'Recientes'], ['popular', 'Más gustados'], ['liked', 'Me gustan'], ['saved', 'Guardados']];
 const firstPhoto = (work) => (work.attachment_paths ?? []).find((path) => /\.(jpe?g|png|webp)$/i.test(path));
 // Las fotos que manda la gente son privadas: cada una se pide con un enlace temporal; si no llega, la tarjeta queda sin foto.
-const showWorkPhotos = (list) => $$('[data-work-photo]', list).forEach(async (frame) => {
+export const showWorkPhotos = (list) => $$('[data-work-photo]', list).forEach(async (frame) => {
   try { frame.append(Object.assign(new Image(), { src: await service.workFile(frame.dataset.workPhoto), alt: '' })); } catch { frame.hidden = true; }
 });
 const workCard = (work) => html`<article class="trabajo" data-work="${work.id}"><div class="autor"><b>${work.author_name}</b><span>${timeAgo(work.created_at)}</span>${work.selected && html`<span class="fijo">Elegido por el laboratorio</span>`}<button type="button" class="redondo chico" data-menu aria-label="Opciones de ${work.title}">${icon('mas')}</button></div>
@@ -100,6 +100,8 @@ const mountThread = (box, id) => {
 
 // ───── Comparte tu trabajo ─────
 const STATUS = { received: 'Recibido', reviewing: 'En revisión', selected: 'Elegido por el laboratorio', declined: 'No elegido esta vez' };
+// Dónde se ve un trabajo. Sin `approval` (base sin actualizar), lo público se publica al enviarlo.
+export const placeOf = (work) => (work.visibility !== 'public' ? 'Privado' : work.hidden ? 'Oculto por reportes' : { pending: 'Espera aprobación', rejected: 'No publicado' }[work.approval] ?? 'Publicado');
 const DRAFT = 'balcon-trabajo';
 const mountShare = (box) => {
   const draft = (() => { try { return JSON.parse(localStorage.getItem(DRAFT)) ?? {}; } catch { return {}; } })();
@@ -110,26 +112,31 @@ const mountShare = (box) => {
     <label><span data-body-label>Receta</span><textarea name="body" required minlength="50" maxlength="20000" rows="8" placeholder="Ingredientes, pasos, tiempos y resultados.">${draft.body ?? ''}</textarea><small>Mínimo 50 letras.</small></label>
     <label>Enlace de referencia (opcional)<input name="reference" type="url" maxlength="2000" pattern="https://.*" placeholder="https://" value="${draft.reference ?? ''}"></label>
     <label>Archivos (opcional)<input name="files" type="file" multiple accept="image/*,application/pdf,.docx"><small>Hasta tres: fotos, PDF o Word de 10 MB.</small></label>
-    <fieldset class="opciones"><legend>¿Quién puede verlo?</legend><label><input type="radio" name="visibility" value="public" checked>Cualquier persona, incluso sin cuenta</label><label><input type="radio" name="visibility" value="private">Solo el laboratorio</label></fieldset>
-    <div class="acciones"><button class="boton dorado">Enviar mi trabajo</button></div></form>
-    <aside><h2>Cómo funciona</h2><ol class="pasos-cortos"><li><b>Compartes</b><span>Cuentas tu propuesta con su proceso y sus pruebas.</span></li><li><b>Checo la revisa</b><span>El laboratorio valora su potencial.</span></li><li><b>Recibes respuesta</b><span>La lees aquí, en privado.</span></li></ol><h2>Mis trabajos</h2><div data-mine>${service.user ? '' : html`<p class="suave">Entra con tu cuenta para ver aquí lo que envíes y la respuesta del chef Checo.</p>`}</div></aside></div>`);
+    <fieldset class="opciones"><legend>¿Quién puede verlo?</legend><label><input type="radio" name="visibility" value="public" checked>Cualquier persona, cuando el equipo lo apruebe</label><label><input type="radio" name="visibility" value="private">Solo el laboratorio</label></fieldset>
+    <div class="acciones"><button class="boton dorado">Enviar mi trabajo</button></div><p class="suave">Puedes enviar hasta 3 trabajos al día y 10 cada 30 días, con un máximo de 3 esperando aprobación. <a href="#normas">Normas de la comunidad</a>.</p></form>
+    <aside><h2>Cómo funciona</h2><ol class="pasos-cortos"><li><b>Compartes</b><span>Cuentas tu propuesta con su proceso y sus pruebas.</span></li><li><b>El equipo la aprueba</b><span>Si cumple las normas, aparece en Comunidad. Antes de eso nadie más la ve.</span></li><li><b>Checo la revisa</b><span>El laboratorio valora su potencial.</span></li><li><b>Recibes respuesta</b><span>La lees aquí, en privado.</span></li></ol><h2>Mis trabajos</h2><div data-mine>${service.user ? '' : html`<p class="suave">Entra con tu cuenta para ver aquí lo que envíes y la respuesta del chef Checo.</p>`}</div></aside></div>`);
   const form = $('form', box); const mine = $('[data-mine]', box);
   const relabel = () => { $('[data-body-label]', form).textContent = form.elements.kind.value === 'research' ? 'Investigación' : 'Receta'; };
   const save = () => { const { files, ...values } = formValues(form); localStorage.setItem(DRAFT, JSON.stringify(values)); };
   form.addEventListener('input', () => { relabel(); save(); }); relabel();
   let works = [];
-  const loadMine = () => service.user && loadInto(mine, async () => { works = await service.works(true); }, () => (works.length ? html`<ul class="mis-trabajos">${works.map((work) => html`<li data-id="${work.id}"><b>${work.title}</b><span>${STATUS[work.status]} · ${work.visibility === 'public' ? 'Público' : 'Privado'}</span>${work.feedback && html`<blockquote>${lines(work.feedback)}</blockquote>`}<div class="acciones"><button type="button" class="enlace" data-visibility>${work.visibility === 'public' ? 'Hacer privado' : 'Hacer público'}</button><button type="button" class="enlace" data-delete>Borrar</button></div></li>`)}</ul>` : html`<p class="suave">Todavía no envías ninguno.</p>`), 1);
-  mine.addEventListener('click', (event) => { const row = event.target.closest('[data-id]'); const work = works.find((item) => item.id === row?.dataset.id); if (event.target.closest('[data-visibility]')) withBusy(event.target, async () => { await service.rpc('set_work_visibility', { work_id: work.id, work_visibility: work.visibility === 'public' ? 'private' : 'public' }); loadMine(); }); if (event.target.closest('[data-delete]')) confirmDialog('¿Borrar este trabajo?', 'Se borra para todos y no se puede recuperar.', 'Borrar').then((yes) => yes && withBusy(null, async () => { await service.rpc('delete_content', { p_kind: 'work', p_id: work.id }); loadMine(); })); });
+  const loadMine = () => service.user && loadInto(mine, async () => { works = await service.works(true); }, () => (works.length ? html`<ul class="mis-trabajos">${works.map((work) => html`<li data-id="${work.id}"><b>${work.title}</b><span>${placeOf(work)} · ${STATUS[work.status]}</span>${work.visibility === 'public' && work.approval === 'rejected' && html`<blockquote>${work.approval_note ? lines(work.approval_note) : 'No cumple las normas de la comunidad.'}</blockquote>`}${work.feedback && html`<blockquote>${lines(work.feedback)}</blockquote>`}<div class="acciones">${work.approval !== 'rejected' && html`<button type="button" class="enlace" data-visibility>${work.visibility === 'public' ? 'Hacer privado' : 'Pedir que se publique'}</button>`}<button type="button" class="enlace" data-delete>Borrar</button></div></li>`)}</ul>` : html`<p class="suave">Todavía no envías ninguno.</p>`), 1);
+  mine.addEventListener('click', (event) => { const row = event.target.closest('[data-id]'); const work = works.find((item) => item.id === row?.dataset.id); if (event.target.closest('[data-visibility]')) withBusy(event.target, async () => { await service.rpc('set_work_visibility', { work_id: work.id, work_visibility: work.visibility === 'public' ? 'private' : 'public' }); if (work.visibility !== 'public') toast(work.approval === 'pending' ? 'Aparecerá en Comunidad cuando el equipo lo apruebe' : 'Tu trabajo ya se ve en Comunidad'); loadMine(); }); if (event.target.closest('[data-delete]')) confirmDialog('¿Borrar este trabajo?', 'Se borra para todos y no se puede recuperar.', 'Borrar').then((yes) => yes && withBusy(null, async () => { await service.deleteWork(work); loadMine(); })); });
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); const values = formValues(form); const files = [...form.elements.files.files];
     if (files.length > 3) { toast('Puedes adjuntar hasta tres archivos.', 'error'); return; }
     if (!checkLanguage(`${values.title} ${values.summary} ${values.body}`)) return;
     if (!await requireAccount('Tu trabajo queda ligado a tu cuenta para que recibas la respuesta. Lo que escribiste se conserva.')) return;
     withBusy($('.boton', form), async () => {
+      const isPublic = values.visibility === 'public';
+      const limit = await service.rpc('work_quota', { p_public: isPublic }).catch((error) => { if (error.code === PENDING_ACTIVATION) return null; throw error; });
+      if (limit) throw toServiceError(400, { message: limit });
       const attachments = [];
-      for (const file of files) attachments.push(await service.uploadWork(file.type.startsWith('image/') ? await compressImage(file) : file));
-      await service.rpc('submit_work_with_visibility', { work_title: values.title, work_kind: values.kind, work_summary: values.summary, work_body: values.body, work_reference: values.reference, work_attachments: attachments, work_visibility: values.visibility });
-      localStorage.removeItem(DRAFT); toast('Recibimos tu trabajo. ¡Gracias por compartirlo!'); mountShare(box);
+      try {
+        for (const file of files) attachments.push(await service.uploadWork(file.type.startsWith('image/') ? await compressImage(file) : file));
+        await service.rpc('submit_work_with_visibility', { work_title: values.title, work_kind: values.kind, work_summary: values.summary, work_body: values.body, work_reference: values.reference, work_attachments: attachments, work_visibility: values.visibility });
+      } catch (error) { if (error.code !== 'sin_conexion') await service.deleteWorkFiles(attachments); throw error; } // sin conexión no se sabe si llegó: no se borran
+      localStorage.removeItem(DRAFT); toast(isPublic ? 'Recibimos tu trabajo. Aparecerá en Comunidad cuando el equipo lo apruebe.' : 'Recibimos tu trabajo. ¡Gracias por compartirlo!'); mountShare(box);
     });
   });
   loadMine();

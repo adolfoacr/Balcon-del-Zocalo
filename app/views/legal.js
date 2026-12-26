@@ -40,7 +40,7 @@ export const rulesPage = legalPage('Normas de la comunidad', () => html`
     <li>Fermentar y conservar implica riesgos. Di temperaturas, tiempos y cuidados, y no recomiendes prácticas peligrosas.</li>
     <li>No publiques anuncios ni enlaces engañosos, no te hagas pasar por alguien más y no compartas datos personales tuyos o de otros.</li>
   </ul>
-  <p>Un filtro revisa cada texto antes de publicarlo. Con el botón ⋯ de cada publicación puedes reportarla o bloquear a su autor. Lo que recibe tres reportes de personas distintas se oculta mientras lo revisa el equipo. Podemos borrar lo que incumpla estas normas y suspender a quien lo publicó.</p>
+  <p>Un filtro revisa cada texto antes de publicarlo. Además, cada trabajo que compartes se publica solo cuando alguien del equipo lo aprueba. Con el botón ⋯ de cada publicación puedes reportarla o bloquear a su autor. Lo que recibe tres reportes de personas distintas se oculta mientras lo revisa el equipo. Podemos borrar lo que incumpla estas normas y suspender a quien lo publicó.</p>
   <p>¿Alguien publicó tu trabajo o tu foto sin permiso, o hay un problema urgente? <a href="#contacto/comunidad">Escríbenos</a>. Si crees que borramos algo tuyo o suspendimos tu cuenta por error, también.</p>`, { dated: false });
 
 // ───── Aviso de privacidad ─────

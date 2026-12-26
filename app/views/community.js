@@ -2,9 +2,10 @@
 import { html, $, $$, render, lines, timeAgo, formatDate, withBusy, toast, formValues, openDialog, linkAttributes, confirmDialog } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { compressImage, photo } from '../lib/image.js';
-import { service, state, exampleWorks, publishSite } from '../store.js';
+import { service, state, home, exampleWorks, publishSite } from '../store.js';
+import { localFirst, workCloseness } from '../model/places.js';
 import { PENDING_ACTIVATION } from '../services/errors.js';
-import { loadInto, requireAccount, emptyState, mountReviews, topicRow, openContentMenu, checkLanguage, TOPIC_CATEGORIES } from './live.js';
+import { loadInto, requireAccount, emptyState, mountReviews, topicRow, openContentMenu, checkLanguage, nearNote, TOPIC_CATEGORIES } from './live.js';
 
 export const KIND_LABEL = { research: 'Investigación', development: 'Receta' };
 const TABS = [['trabajos', 'Trabajos', '#comunidad'], ['foro', 'Foro', '#comunidad/foro'], ['comparte', 'Comparte tu trabajo', '#comunidad/comparte'], ['resenas', 'Reseñas', '#comunidad/resenas']];
@@ -26,7 +27,7 @@ const showWorkPhotos = (list) => $$('[data-work-photo]', list).forEach(async (fr
   try { frame.append(Object.assign(new Image(), { src: await service.workFile(frame.dataset.workPhoto), alt: '' })); } catch { frame.hidden = true; }
 });
 const workCard = (work) => html`<article class="trabajo" data-work="${work.id}"><div class="autor"><b>${work.author_name}</b><span>${timeAgo(work.created_at)}</span>${work.selected && html`<span class="fijo">Elegido por el laboratorio</span>`}<button type="button" class="redondo chico" data-menu aria-label="Opciones de ${work.title}">${icon('mas')}</button></div>
-  <button type="button" class="trabajo-abrir" data-open>${firstPhoto(work) && html`<span class="foto" data-work-photo="${firstPhoto(work)}"></span>`}<h3 class="cartel">${work.title}</h3><p class="tipo">${KIND_LABEL[work.kind]}</p><p>${work.summary}</p></button>
+  <button type="button" class="trabajo-abrir" data-open>${firstPhoto(work) && html`<span class="foto" data-work-photo="${firstPhoto(work)}"></span>`}<h3 class="cartel">${work.title}</h3><p class="tipo">${KIND_LABEL[work.kind]}</p>${nearNote(workCloseness(home(), work))}<p>${work.summary}</p></button>
   <div class="trabajo-pie"><button type="button" data-mark="like" aria-pressed="${work.liked}" aria-label="Me gusta">${icon('corazon')}<span>${work.likes || ''}</span></button><button type="button" data-mark="save" aria-pressed="${work.saved}" aria-label="Guardar">${icon('guardar')}</button></div></article>`;
 const exampleCard = (work) => html`<article class="trabajo" data-example="${work.id}"><div class="autor"><b>${work.author_name}</b><span class="por-confirmar">Ejemplo</span>${service.isAdmin && html`<button type="button" class="redondo chico" data-remove-example aria-label="Quitar ${work.title} de la galería">${icon('basura')}</button>`}</div>
   <button type="button" class="trabajo-abrir" data-open-example>${photo(work.image)}<h3 class="cartel">${work.title}</h3><p class="tipo">${KIND_LABEL[work.kind]}</p><p>${work.summary}</p></button></article>`;
@@ -48,7 +49,7 @@ const mountWorks = (box) => {
   };
   const view = () => { works = works.filter((work) => !(state.site.hiddenWorks ?? []).includes(work.id)); return works.length || examples.length ? html`<div class="trabajos">${works.map(workCard)}${examples.map(exampleCard)}</div>${works.length > 0 && works.length % PAGE === 0 && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más</button></p>`}` : filter === 'liked' || filter === 'saved' ? emptyState(filter === 'liked' ? 'Aún no marcas trabajos' : 'Aún no guardas trabajos', 'Usa los iconos de cada trabajo para encontrarlos aquí.') : emptyState('Todavía no hay trabajos públicos', 'Comparte el tuyo y abre la conversación.', html`<a class="boton dorado" href="#comunidad/comparte">Compartir mi trabajo</a>`); };
   const loadExamples = async () => { examples = ['recent', 'popular'].includes(filter) ? (await exampleWorks()).filter((work) => !kind || work.kind === kind) : []; };
-  const firstPage = async () => { await loadExamples(); works = await fetchPage(0).catch((error) => { if (error.code === PENDING_ACTIVATION && examples.length) return []; throw error; }); };
+  const firstPage = async () => { await loadExamples(); works = await fetchPage(0).catch((error) => { if (error.code === PENDING_ACTIVATION && examples.length) return []; throw error; }); if (filter === 'recent') works = localFirst(works, (work) => workCloseness(home(), work)); };
   const load = async () => { await loadInto(list, firstPage, view); showWorkPhotos(list); };
   box.addEventListener('click', async (event) => {
     const chip = event.target.closest('[data-filter],[data-kind]');

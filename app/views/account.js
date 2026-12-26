@@ -8,6 +8,7 @@ import { checkLanguage, loadInto, skeleton } from './live.js';
 import { manageApple } from '../services/apple.js';
 import { restorePurchases } from './plans.js';
 import { shortNotice } from './legal.js';
+import { homeBlock } from './place.js';
 
 const MIN_PASSWORD = 12;
 const passwordField = (name, label, autocomplete, hint = '') => html`<label>${label}<span class="campo-clave"><input type="password" name="${name}" required minlength="${autocomplete === 'new-password' ? MIN_PASSWORD : 1}" maxlength="128" autocomplete="${autocomplete}"><button type="button" data-reveal aria-label="Mostrar contraseña">${icon('ojo')}</button></span>${hint && html`<small>${hint}</small>`}</label>`;
@@ -35,7 +36,7 @@ const profile = (account) => html`<header class="titulo"><h1>Hola, ${account.nam
   <section class="tarjeta-suelta"><h2>Mi suscripción</h2>${account.access.length ? html`<ul class="accesos">${account.access.map(accessRow)}</ul>` : html`<p class="suave">Tienes la cuenta gratuita.</p>`}${account.discounts.map((item) => html`<p class="regalo-linea">${icon('regalo')}${item.name}: ${item.benefit === 'porcentaje' ? `${item.amount} %` : money(item.amount)} de descuento en tu próximo pago</p>`)}
     ${subscriptionActions(account)}</section>
   <section class="tarjeta-suelta"><h2>Avisos</h2><div data-notices></div></section>
-  <section class="tarjeta-suelta"><h2>Mis datos</h2><form class="formulario" data-form="name"><label>Nombre que verán los demás<input name="name" value="${account.name}" required minlength="2" maxlength="60"></label><div class="acciones"><button class="boton linea">Guardar nombre</button></div></form><div data-blocks></div></section>
+  <section class="tarjeta-suelta"><h2>Mis datos</h2><form class="formulario" data-form="name"><label>Nombre que verán los demás<input name="name" value="${account.name}" required minlength="2" maxlength="60"></label><div class="acciones"><button class="boton linea">Guardar nombre</button></div></form><div class="mi-localidad">${homeBlock()}</div><div data-blocks></div></section>
   <section class="tarjeta-suelta"><h2>Sesión</h2><div class="acciones"><button type="button" class="boton linea" data-logout>${icon('salir')}Cerrar sesión</button><button type="button" class="enlace peligro" data-delete-account>Borrar mi cuenta</button></div></section></div>`;
 
 // Al abrir la app la sesión se conoce antes que los datos de la cuenta. main.js vuelve a dibujar cuando llegan.

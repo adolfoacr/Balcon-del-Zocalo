@@ -6,6 +6,7 @@ import { CATEGORIES, NEWS_ID } from './model/site.js';
 import { service } from './store.js';
 import * as live from './views/live.js';
 import { mountMedia } from './views/magazines.js';
+import { localSection, mountLocalSection } from './views/place.js';
 import { carouselControls, startCarousel } from './lib/carousel.js';
 
 const button = (item, style = 'dorado') => (item.linkLabel && item.link ? html`<a class="boton ${style}" ${linkAttributes(item.link)}>${item.linkLabel}${icon(isExternal(item.link) ? 'externo' : 'flecha')}</a>` : '');
@@ -143,6 +144,13 @@ export const SECTIONS = {
     mount: mountBalloons,
   },
   recetas: { label: 'Recetas', hint: 'Fila de recetas que se llena sola.', icon: 'recetario', create: () => ({ title: 'Recetas', subtitle: '', category: 'Todos', amount: 8 }), fields: [field.title, field.subtitle, { key: 'category', label: 'Categoría', type: 'choice', options: ['Todos', ...CATEGORIES].map((name) => [name, name]) }, { key: 'amount', label: 'Cuántas', type: 'range', min: 2, max: 16 }, field.tone], render: (props) => html`${heading(props)}${live.recipeRow(props)}` },
+  localidad: {
+    label: 'Cerca de ti', hint: 'Pregunta a cada persona de dónde es y le muestra lo de su localidad.', icon: 'lugar',
+    create: () => ({ title: '¿De dónde eres?', subtitle: '', text: 'Te mostramos primero lo de tu tierra.', near: 'Cerca de ti', amount: 8, tone: 'elevado' }),
+    fields: [{ ...field.title, label: 'Título de la pregunta' }, field.subtitle, field.text, { key: 'near', label: 'Título cuando ya eligió su localidad', type: 'text', max: 60 }, { key: 'amount', label: 'Cuántas cosas mostrar', type: 'range', min: 2, max: 16 }, field.tone],
+    render: (props, context) => localSection(props, context, (actions) => html`<div class="invitacion">${heading(props)}${actions}</div>`),
+    mount: (root, props) => { mountLocalSection(root, props); },
+  },
   medios: { label: 'Revistas', hint: 'Notas de las revistas, siempre al día.', icon: 'medio', create: () => ({ title: 'En el medio', subtitle: 'Lo que se está publicando', layout: 'compacto' }), fields: [field.title, field.subtitle, { key: 'layout', label: 'Tamaño', type: 'choice', options: [['compacto', 'Una fila'], ['completo', 'Un banner por revista']] }, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: mountMedia },
   notas: { label: 'Nuestra selección', hint: 'Notas que publica el equipo.', icon: 'medio', create: () => ({ title: 'Nuestra selección', subtitle: 'Notas del laboratorio' }), fields: [field.title, field.subtitle, field.tone], render: (props, context) => html`${heading(props)}${live.notesGrid(context)}` },
   resenas: { label: 'Reseñas', hint: 'Calificación con estrellas de la comunidad.', icon: 'estrella', create: () => ({ title: 'Reseñas', subtitle: 'Lo que opina la comunidad' }), fields: [field.title, field.subtitle, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: live.mountReviews },
@@ -161,7 +169,8 @@ export const ADDABLE = ['banner', 'fotoTexto', 'tarjetas', 'accesos', 'texto', '
 export const renderSection = (section, context) => {
   const type = SECTIONS[section.type];
   if (!type || (section.hidden && !context.editing)) return '';
-  return html`<section class="seccion s-${section.type}" id="${section.id}" data-section="${section.id}" data-tono="${section.tone ?? 'oscuro'}" ${section.hidden && 'data-hidden'}><div class="ancho">${type.render(section, context)}</div></section>`;
+  const content = type.render(section, context); if (!content) return ''; // «Cerca de ti» no aparece a quien prefirió no elegir localidad
+  return html`<section class="seccion s-${section.type}" id="${section.id}" data-section="${section.id}" data-tono="${section.tone ?? 'oscuro'}" ${section.hidden && 'data-hidden'}><div class="ancho">${content}</div></section>`;
 };
 // Devuelve una función que detiene temporizadores y observadores de la sección.
 export const mountSection = (root, section, context) => {

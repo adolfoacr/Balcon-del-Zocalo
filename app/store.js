@@ -4,16 +4,30 @@ import { SupabaseService } from './services/supabase.js';
 import { DemoService } from './services/demo.js';
 import { PENDING_ACTIVATION } from './services/errors.js';
 import { readSite, writeDocument } from './model/site.js';
+import { isPlace } from './model/places.js';
 
 const CACHE_KEY = 'balcon-sitio';
 const FAVORITES_KEY = 'balcon-favoritos';
+const HOME_KEY = 'balcon-localidad';
 
 export const service = config.demo ? new DemoService(() => new SupabaseService(config.service).published()) : new SupabaseService(config.service);
-export const state = { document: null, revision: 0, site: null, account: null, bookRecipes: [], media: null, editing: false, offline: false };
+export const state = { document: null, revision: 0, site: null, account: null, bookRecipes: [], media: null, editing: false, offline: false, home: null };
 
 const readJSON = async (path) => { const response = await fetch(path, { cache: 'no-cache' }); if (!response.ok) throw new Error(`No se pudo leer ${path}`); return response.json(); };
 const readLocal = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 const writeLocal = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* sin espacio */ } };
+
+// ───── Localidad de la persona: vive solo en este dispositivo ─────
+// `state.home` es una localidad, OUTSIDE si vive fuera de México, «luego» si prefirió no elegir o null si nunca se le ha preguntado.
+state.home = readLocal(HOME_KEY);
+export const home = () => (isPlace(state.home) ? state.home : null);
+export const setHome = (choice) => {
+  state.home = choice;
+  if (choice) writeLocal(HOME_KEY, choice); else localStorage.removeItem(HOME_KEY);
+  dispatchEvent(new Event('localidad'));
+};
+let places = null;
+export const loadPlaces = async () => { places ??= (await readJSON('data/municipios.json')).municipios; return places; };
 
 const useDocument = ({ document, revision }) => { state.document = document; state.revision = revision; state.site = readSite(document); };
 

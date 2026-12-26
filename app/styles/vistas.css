@@ -27,3 +27,10 @@
 [data-plans]~.acciones{margin-block:28px 20px}
 /* Las notas al pie de una lista o de un aviso respiran igual que el resto. */
 [data-list]+.suave{margin-top:18px}.regalo-linea+.suave{margin-top:14px}
+
+/* Localidad: elegirla y por qué algo va primero */
+.cercania{display:flex;gap:6px;align-items:flex-start;margin-top:8px;font-size:var(--t-nota);font-weight:700;line-height:1.35}.cercania,.receta .cercania{color:var(--dorado)}[data-tono=papel] :is(.cercania,.receta .cercania){color:#6d4e1c}.cercania .icono{width:1.1em;height:1.1em;margin-top:.12em}
+.cerca .foto{aspect-ratio:3/2}.cerca .receta h3{margin-top:14px}.cerca .titulo{margin-bottom:22px}.cerca .titulo .subtitulo{color:var(--suave)}.s-localidad{padding-block:clamp(28px,4vw,52px)}.s-localidad .invitacion .acciones{margin-top:0}
+.orden-local,.tu-localidad{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;color:var(--suave)}.orden-local{margin:-10px 0 20px}:is(.orden-local,.tu-localidad) span{max-width:calc(100% - 1.25em - 10px)}.orden-local .enlace,.tu-localidad .enlace{color:var(--texto)}
+.lugares{display:grid;gap:8px}.lugares:not(:empty){margin-top:14px}.lugares button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 16px;border-radius:var(--radio-chico);background:var(--panel);text-align:left;font-weight:700}.lugares small{display:block;font-weight:400;color:var(--suave)}@media(hover:hover){.lugares button:hover{background:var(--borde)}}
+.mi-localidad{margin-top:22px}.de-donde legend{font-weight:700;margin-bottom:7px}.de-donde [data-places]{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:7px}

@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { readSite, writeDocument, siteProblems, recipeCategories, KINDS, defaultSite } from '../app/model/site.js';
 import { forbiddenWord } from '../app/services/filter.js';
 import { accessEnd, withMargin } from '../app/model/access.js';
+import { STATES, localFirst, nearestPlaces, noteCloseness, recipeCloseness, searchPlaces, placeLabel } from '../app/model/places.js';
 
 const LEGACY = {
   cmsVersion: 1, home: {}, appearance: { color: 'x' }, brand: {}, recipePage: {}, bookPage: {}, shortcuts: [],
@@ -88,4 +89,30 @@ test('la fecha de un acceso pagado es la del cobro, sin el día de margen', () =
   for (const source of ['regalo', 'admin']) assert.equal(accessEnd({ source, expires_at: stored }, now), stored, `${source} no lleva margen`);
   assert.equal(accessEnd({ source: 'stripe', expires_at: null }, now), null, 'lo comprado para siempre no tiene fecha');
   assert.equal(accessEnd({ source: 'apple', expires_at: '2026-12-23T17:35:00Z' }, now), new Date(now).toISOString(), 'nunca se muestra una fecha pasada');
+});
+
+// ───── Localidad ─────
+const data = async (name) => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
+const HOME = { id: '02001', name: 'Ensenada' };
+test('lo de casa va primero: municipio, estado, ingrediente y luego lo demás en su orden', () => {
+  const recipes = [{ name: 'Kombucha' }, { name: 'Garum de atún' }, { name: 'Mole', places: [{ id: '20', name: 'Oaxaca' }] }, { name: 'Pan', places: [{ id: '02', name: 'Baja California' }] }, { name: 'Ostión', places: [{ id: '02001', name: 'Ensenada' }] }];
+  assert.deepEqual(localFirst(recipes, (recipe) => recipeCloseness(HOME, recipe)).map(({ name }) => name), ['Ostión', 'Pan', 'Garum de atún', 'Kombucha', 'Mole']);
+  assert.deepEqual(recipes.slice(1).map((recipe) => recipeCloseness(HOME, recipe).note), ['Con atún, producto de Baja California', '', 'De Baja California', 'De Ensenada']);
+  for (const home of [null, 'fuera', 'luego', { id: '99', name: 'X' }]) assert.deepEqual(localFirst(recipes, (recipe) => recipeCloseness(home, recipe)), recipes);
+});
+test('un texto cuenta como de la localidad solo si de verdad la nombra', () => {
+  const note = (home, title) => noteCloseness(home, { title }).note; const state = (id) => ({ id, name: STATES[id] });
+  assert.equal(note(HOME, 'Vinos de Ensenada'), 'De Ensenada'); assert.equal(note(HOME, 'La mesa en Mexicali'), 'De Baja California'); assert.equal(note(HOME, 'Un viaje por Baja California Sur'), '');
+  assert.equal(note(state('27'), 'Salsa Tabasco para todo'), ''); assert.equal(note(state('12'), 'La chef Ana Guerrero'), ''); assert.equal(note(state('13'), 'Barbacoa en Actopan, Hidalgo'), 'De Hidalgo'); assert.equal(note(state('13'), 'Pan de Tula, Hidalgo'), 'De Hidalgo'); assert.equal(note(state('12'), 'Cocina del estado de Guerrero'), 'De Guerrero'); assert.equal(note(state('20'), 'Oaxaca'), 'De Oaxaca'); assert.equal(note(state('15'), 'El mole en México'), ''); assert.equal(note(state('31'), 'Tapas en Mérida, España'), '');
+  assert.equal(note({ id: '11027', name: 'Salamanca' }, 'Bares de Salamanca, España'), ''); assert.equal(note({ id: '11027', name: 'Salamanca' }, 'Salamanca, Guanajuato: nieve de pasta'), 'De Salamanca');
+});
+test('los municipios se encuentran por nombre, por ciudad conocida y por cercanía', async () => {
+  const { municipios } = await data('municipios'); const find = (query) => searchPlaces(municipios, query).map(placeLabel);
+  assert.equal(municipios.length, 2478); assert.ok(municipios.every(([id, name, , points]) => /^\d{5}$/.test(id) && STATES[id.slice(0, 2)] && name && points.length % 2 === 0));
+  assert.equal(find('ENSENADA')[0], 'Ensenada, Baja California'); assert.equal(find('cancún')[0], 'Cancún, Quintana Roo'); assert.equal(find('yucatan')[0], 'Yucatán'); assert.equal(find('cdmx')[0], 'Ciudad de México'); assert.deepEqual(find('x'), []);
+  assert.equal(nearestPlaces(municipios, 31.86, -116.6)[0].name, 'Ensenada'); assert.equal(nearestPlaces(municipios, 20.97, -89.62)[0].name, 'Mérida'); assert.deepEqual(nearestPlaces(municipios, 40.4, -3.7), []);
+});
+test('«Cerca de ti» entra una sola vez a lo ya publicado y no regresa si el equipo la borra', () => {
+  const ids = (site) => site.pages.inicio.map((item) => item.id); const { introduced, ...old } = defaultSite(); old.pages.inicio = old.pages.inicio.filter((item) => item.id !== 'inicio-localidad');
+  const read = readSite({ v2: old }); assert.equal(ids(read)[1], 'inicio-localidad'); read.pages.inicio.splice(1, 1); assert.ok(!ids(readSite({ v2: read })).includes('inicio-localidad')); assert.ok(ids(readSite(LEGACY)).includes('inicio-localidad'));
 });

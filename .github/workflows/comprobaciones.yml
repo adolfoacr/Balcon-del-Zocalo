@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: ['desborda|encabezado cabe|mismo cartel', 'editor|secciones|sección|fotos|banner|página nueva', 'QR|oferta|receta|notas|foro|reseña|trabajo|revista|iPhone|Visítanos|demostración|ejemplo|Mi cuenta|barra del teléfono|versión recién publicada|historia del proyecto|Lo nuevo|Inicio es corto|textos legales']
+        parte: ['desborda|encabezado cabe|mismo cartel', 'editor|secciones|sección|fotos|banner|página nueva', 'QR|oferta|receta|notas|foro|reseña|trabajo|revista|iPhone|Visítanos|demostración|ejemplo|Mi cuenta|barra del teléfono|versión recién publicada|historia del proyecto|Lo nuevo|Inicio es corto|textos legales|localidad']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

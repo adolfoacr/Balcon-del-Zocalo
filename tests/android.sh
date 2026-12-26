@@ -25,6 +25,17 @@ echo "Navegador interno: $(adb shell dumpsys webviewupdate | grep -m1 'Current W
 # Recién encendido, el teléfono virtual va lento y a veces avisa que otra app suya no responde. Lo de esta app se revisa en sigue_abierta.
 adb shell settings put global hide_error_dialogs 1
 
+# El navegador interno pide unas letras a los Servicios de Google. En versiones de 2023, como la de este Android 14, deja esa conexión
+# abierta, y si los servicios se reinician Android cierra también la app («DEPENDENCY DIED»). Le pasa a cualquier app con navegador
+# interno y no se puede evitar desde aquí. Recién encendido el teléfono se reinician casi siempre: se espera a que acaben.
+servicios() { adb shell pidof com.google.android.gms.persistent || true; }
+antes=; quietos=0
+for _ in $(seq 60); do
+  ahora=$(servicios); if [ -n "$ahora" ] && [ "$ahora" = "$antes" ]; then quietos=$((quietos + 1)); else quietos=0; fi
+  antes=$ahora; [ "$quietos" -ge 12 ] && break; sleep 5
+done
+echo "Servicios de Google sin reiniciarse: $((quietos * 5)) segundos"
+
 # 1. La versión real, como la de Play Store: abre, no se cierra y muestra lo publicado.
 adb install -r "$(find apps -name app-release.apk)"
 abrir 25; foto 0-version-real; sigue_abierta

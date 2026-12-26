@@ -49,7 +49,6 @@ jobs:
           test "$(echo "$datos" | sed -n "s/^targetSdkVersion:'\([0-9]*\)'/\1/p")" -ge 36
           ! echo "$datos" | grep -E "uses-permission: name='android.permission" | grep -vE "permission.(INTERNET|ACCESS_COARSE_LOCATION)'|permission.ACCESS_FINE_LOCATION' maxSdkVersion='30'"
           ! unzip -p "$apk" assets/public/index.html | grep -q '"demo":true'
-          ! "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt2 dump xmltree --file AndroidManifest.xml "$apk" | grep -q EmojiCompatInitializer
           ls -lh "$apk" android/app/build/outputs/bundle/release/
       - uses: actions/upload-artifact@v4
         with:

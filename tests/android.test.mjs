@@ -97,12 +97,12 @@ test('el libro se guarda completo en el teléfono', async () => {
   await page.getByText('Descarga lista').waitFor(); await until('el archivo está completo', async () => Number(await shell('stat -c %s "/sdcard/Download/Del descarte al descubrimiento.pdf"')) > BOOK_BYTES); noErrors();
 });
 test('decidir no guardar no es un error', async () => {
-  await page.click('[data-download]'); await until('se abre la ventana de guardar', async () => /documentsui/i.test(await inFront() ?? '')); await back(); await until('regresa a la app', async () => (await inFront()) === APP); await wait(500);
+  await page.click('[data-download]'); await until('se abre la ventana de guardar', async () => /documentsui/i.test(await inFront() ?? '')); await wait(1000); await back(); await until('regresa a la app', async () => (await inFront()) === APP); await wait(500);
   assert.equal(await page.locator('.aviso-flotante[data-kind=error]').count(), 0); assert.ok(await page.locator('[data-download]').isEnabled());
 });
 test('se puede elegir una foto para compartir un trabajo', async () => {
   await become('cuenta'); await go('#comunidad/comparte'); const field = page.locator('input[type=file]').first(); await field.scrollIntoViewIfNeeded(); await field.click();
-  await until('se abre el selector de archivos', async () => { const app = await inFront(); return app && app !== APP; }); await photo('6-elegir-foto'); await back(); await until('regresa a la app', async () => (await inFront()) === APP); noErrors();
+  await until('se abre el selector de archivos', async () => { const app = await inFront(); return app && app !== APP; }); await wait(1000); await photo('6-elegir-foto'); await back(); await until('regresa a la app', async () => (await inFront()) === APP); noErrors();
 });
 test('el teclado no tapa lo que se escribe', async () => {
   await go('#contacto'); const field = page.locator('#contenido textarea').first(); const height = () => page.evaluate(() => visualViewport.height); const before = await height();

@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-26T09:51:24Z",
+ "updatedAt": "2026-12-26T16:19:42Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,11 +70,11 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T09:51:24Z",
+   "lastOkAt": "2026-12-26T16:19:42Z",
    "items": [
     {
      "id": "external-d7d37e86ccf53e5b",
-     "title": "Pablo del Río en en Finca Paraíso: un cocinero obsesionado con Mendoza",
+     "title": "Pablo del Río en Finca Paraíso: un cocinero obsesionado con Mendoza",
      "url": "https://www.7canibales.com/mundo-canibal/pablo-del-rio/",
      "excerpt": "Esta nota debería comenzar explicando que Pablo del Río es porteño: nació en Buenos Aires, trabajó en Buenos Aires, tuvo incluso su primer restaurante propio en Buenos Aires. Pero allá, en ese turbulento cambio de siglo, tras la explosiva crisis que vivió…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Pablo-del-Rio-destacada..webp",
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-26T09:51:24Z",
+   "lastOkAt": "2026-12-26T16:19:42Z",
    "items": [
     {
      "id": "external-3133db7fd3673222",
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T09:51:24Z",
+   "lastOkAt": "2026-12-26T16:19:42Z",
    "items": [
     {
      "id": "external-f63bd2018c5c73ae",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T09:51:24Z",
+   "lastOkAt": "2026-12-26T16:19:42Z",
    "items": [
     {
      "id": "external-e61b0367b9c1c745",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T09:51:24Z",
+   "lastOkAt": "2026-12-26T16:19:42Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

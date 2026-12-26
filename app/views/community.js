@@ -2,9 +2,9 @@
 import { html, $, $$, render, lines, timeAgo, formatDate, withBusy, toast, formValues, openDialog, linkAttributes, confirmDialog } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { compressImage, photo } from '../lib/image.js';
-import { service, state, exampleWorks, publishSite } from '../store.js';
+import { service, state, exampleWorks } from '../store.js';
 import { PENDING_ACTIVATION } from '../services/errors.js';
-import { loadInto, requireAccount, emptyState, mountReviews, topicRow, openContentMenu, checkLanguage, TOPIC_CATEGORIES } from './live.js';
+import { loadInto, nextPage, EMPTY_LIST, requireAccount, emptyState, mountReviews, topicRow, openContentMenu, checkLanguage, TOPIC_CATEGORIES } from './live.js';
 
 export const KIND_LABEL = { research: 'Investigación', development: 'Receta' };
 const TABS = [['trabajos', 'Trabajos', '#comunidad'], ['foro', 'Foro', '#comunidad/foro'], ['comparte', 'Comparte tu trabajo', '#comunidad/comparte'], ['resenas', 'Reseñas', '#comunidad/resenas']];
@@ -33,23 +33,26 @@ const exampleCard = (work) => html`<article class="trabajo" data-example="${work
 const openExample = (work) => openDialog(html`<h2>${work.title}</h2><p class="tipo">${KIND_LABEL[work.kind]}</p><p class="suave">Proyecto de ejemplo: la autoría, las cifras y la foto son ilustrativas.</p>${photo(work.image, { className: 'ejemplo-foto' })}<p>${work.summary}</p>${work.sections.map((part) => html`<h3>${part.title}</h3><p>${part.text}</p>`)}`);
 const removeExample = async (work, afterwards) => {
   if (!await confirmDialog('¿Quitar este ejemplo?', `«${work.title}» dejará de verse en la galería.`, 'Quitar')) return;
-  await withBusy(null, async () => { await publishSite({ ...state.site, hiddenWorks: [...(state.site.hiddenWorks ?? []), work.id] }); toast('Ejemplo quitado'); afterwards(); });
+  await withBusy(null, async () => { const { saveContent } = await import('../editor/draft.js'); await saveContent((site) => { site.hiddenWorks = [...(site.hiddenWorks ?? []), work.id]; }); toast('Ejemplo quitado'); afterwards(); });
 };
-const PAGE = 20;
 const mountWorks = (box) => {
-  let filter = 'recent'; let kind = null; let works = []; let examples = [];
+  let filter = 'recent'; let kind = null; let works = EMPTY_LIST; let examples = [];
   render(box, html`<div class="barra-filtros"><div class="chips" role="group" aria-label="Orden">${FILTERS.map(([id, label]) => html`<button type="button" class="chip" data-filter="${id}" aria-pressed="${id === filter}">${label}</button>`)}</div><div class="chips" role="group" aria-label="Tipo">${[['', 'Todo'], ['research', 'Investigación'], ['development', 'Recetas']].map(([id, label]) => html`<button type="button" class="chip" data-kind="${id}" aria-pressed="${!id}">${label}</button>`)}</div></div><div data-list></div>`);
   const list = $('[data-list]', box);
-  const fetchPage = async (skip) => {
-    try { return await service.rpc('community_works', { p_filter: filter, p_kind: kind, p_take: PAGE, p_skip: skip }); } catch (error) {
+  const fetchPage = async ({ take, skip }) => {
+    try { return await service.rpc('community_works', { p_filter: filter, p_kind: kind, p_take: take, p_skip: skip }); } catch (error) {
       if (error.code !== PENDING_ACTIVATION || filter !== 'recent') throw error;
-      return (await service.rpc('public_works', { take: PAGE, skip })).filter((work) => !kind || work.kind === kind); // base sin actualizar
+      return (await service.rpc('public_works', { take, skip })).filter((work) => !kind || work.kind === kind); // base sin actualizar
     }
   };
-  const view = () => { works = works.filter((work) => !(state.site.hiddenWorks ?? []).includes(work.id)); return works.length || examples.length ? html`<div class="trabajos">${works.map(workCard)}${examples.map(exampleCard)}</div>${works.length > 0 && works.length % PAGE === 0 && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más</button></p>`}` : filter === 'liked' || filter === 'saved' ? emptyState(filter === 'liked' ? 'Aún no marcas trabajos' : 'Aún no guardas trabajos', 'Usa los iconos de cada trabajo para encontrarlos aquí.') : emptyState('Todavía no hay trabajos públicos', 'Comparte el tuyo y abre la conversación.', html`<a class="boton dorado" href="#comunidad/comparte">Compartir mi trabajo</a>`); };
-  const loadExamples = async () => { examples = ['recent', 'popular'].includes(filter) ? (await exampleWorks()).filter((work) => !kind || work.kind === kind) : []; };
-  const firstPage = async () => { await loadExamples(); works = await fetchPage(0).catch((error) => { if (error.code === PENDING_ACTIVATION && examples.length) return []; throw error; }); };
-  const load = async () => { await loadInto(list, firstPage, view); showWorkPhotos(list); };
+  const view = () => { const visible = works.items.filter((work) => !(state.site.hiddenWorks ?? []).includes(work.id)); return visible.length || examples.length ? html`<div class="trabajos">${visible.map(workCard)}${examples.map(exampleCard)}</div>${works.hasMore && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más</button></p>`}` : filter === 'liked' || filter === 'saved' ? emptyState(filter === 'liked' ? 'Aún no marcas trabajos' : 'Aún no guardas trabajos', 'Usa los iconos de cada trabajo para encontrarlos aquí.') : emptyState('Todavía no hay trabajos públicos', 'Comparte el tuyo y abre la conversación.', html`<a class="boton dorado" href="#comunidad/comparte">Compartir mi trabajo</a>`); };
+  const findExamples = async () => (['recent', 'popular'].includes(filter) ? (await exampleWorks()).filter((work) => !kind || work.kind === kind) : []);
+  const firstPage = async () => { const samples = await findExamples(); return [samples, await nextPage(EMPTY_LIST, fetchPage).catch((error) => { if (error.code === PENDING_ACTIVATION && samples.length) return EMPTY_LIST; throw error; })]; };
+  const load = async () => { if (await loadInto(list, firstPage, ([samples, first]) => { examples = samples; works = first; return view(); })) showWorkPhotos(list); };
+  const loadMore = async () => { const before = works; const longer = await nextPage(before, fetchPage); if (works !== before) return; works = longer; render(list, view()); showWorkPhotos(list); }; // si mientras tanto se cambió de filtro, ya no toca
+  // Se marca al instante; si no se pudo guardar, vuelve a como estaba.
+  const drawMark = (button, work, key) => { button.setAttribute('aria-pressed', work[key]); if (key === 'liked') $('span', button).textContent = work.likes || ''; };
+  const flipMark = (button, work, key) => { work[key] = !work[key]; if (key === 'liked') work.likes += work.liked ? 1 : -1; drawMark(button, work, key); };
   box.addEventListener('click', async (event) => {
     const chip = event.target.closest('[data-filter],[data-kind]');
     if (chip) {
@@ -57,16 +60,15 @@ const mountWorks = (box) => {
       if (chip.dataset.filter) filter = chip.dataset.filter; else kind = chip.dataset.kind || null;
       $$(chip.dataset.filter ? '[data-filter]' : '[data-kind]', box).forEach((item) => item.setAttribute('aria-pressed', item === chip)); load(); return;
     }
-    if (event.target.closest('[data-more]')) { await withBusy(event.target, async () => { works.push(...await fetchPage(works.length)); render(list, view()); showWorkPhotos(list); }); return; }
+    if (event.target.closest('[data-more]')) { await withBusy(event.target, loadMore); return; }
     const example = examples.find((item) => item.id === event.target.closest('[data-example]')?.dataset.example);
     if (example) { if (event.target.closest('[data-remove-example]')) removeExample(example, load); else if (event.target.closest('[data-open-example]')) openExample(example); return; }
-    const card = event.target.closest('[data-work]'); if (!card) return; const work = works.find((item) => item.id === card.dataset.work); const mark = event.target.closest('[data-mark]');
+    const card = event.target.closest('[data-work]'); if (!card) return; const work = works.items.find((item) => item.id === card.dataset.work); const mark = event.target.closest('[data-mark]');
     if (event.target.closest('[data-menu]')) openContentMenu('work', work, load);
     else if (mark) {
       if (!await requireAccount('Crea tu cuenta para marcar y guardar trabajos.')) return;
-      const key = mark.dataset.mark === 'like' ? 'liked' : 'saved'; work[key] = !work[key]; if (key === 'liked') work.likes += work.liked ? 1 : -1;
-      mark.setAttribute('aria-pressed', work[key]); if (key === 'liked') $('span', mark).textContent = work.likes || '';
-      withBusy(null, () => service.rpc('set_mark', { p_kind: 'work', p_id: work.id, p_mark: mark.dataset.mark, p_on: work[key] }));
+      const key = mark.dataset.mark === 'like' ? 'liked' : 'saved';
+      withBusy(mark, async () => { flipMark(mark, work, key); try { await service.rpc('set_mark', { p_kind: 'work', p_id: work.id, p_mark: mark.dataset.mark, p_on: work[key] }); } catch (error) { flipMark(mark, work, key); throw error; } });
     } else if (event.target.closest('[data-open]')) openWork(work);
   });
   load();
@@ -77,12 +79,13 @@ const openWork = (work) => openDialog(html`<h2>${work.title}</h2><p class="tipo"
 
 // ───── Foro ─────
 const mountForum = (box) => {
-  let category = null; let topics = [];
+  let category = null; let topics = EMPTY_LIST;
   render(box, html`<div class="barra-filtros"><a class="boton dorado" href="#comunidad/foro/nuevo">${icon('agregar')}Abrir un tema</a><div class="chips" role="group" aria-label="Temas">${[['', 'Todos'], ...Object.entries(TOPIC_CATEGORIES)].map(([id, label]) => html`<button type="button" class="chip" data-category="${id}" aria-pressed="${!id}">${label}</button>`)}</div></div><div data-list></div><p class="suave">Al participar, aceptas las <a href="#normas">normas de la comunidad</a>.</p>`);
-  const list = $('[data-list]', box); const fetchPage = (skip) => service.rpc('forum_list', { p_category: category, p_take: PAGE, p_skip: skip });
-  const view = () => (topics.length ? html`<div class="temas">${topics.map(topicRow)}</div>${topics.length % PAGE === 0 && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más temas</button></p>`}` : emptyState('No hay temas aquí todavía', 'Abre el primero: una duda, una técnica o una prueba que salió mal.'));
-  const load = () => loadInto(list, async () => { topics = await fetchPage(0); }, view);
-  box.addEventListener('click', (event) => { const chip = event.target.closest('[data-category]'); if (chip) { category = chip.dataset.category || null; $$('[data-category]', box).forEach((item) => item.setAttribute('aria-pressed', item === chip)); load(); } if (event.target.closest('[data-more]')) withBusy(event.target, async () => { topics.push(...await fetchPage(topics.length)); render(list, view()); }); });
+  const list = $('[data-list]', box); const fetchPage = ({ take, skip }) => service.rpc('forum_list', { p_category: category, p_take: take, p_skip: skip });
+  const view = () => (topics.items.length ? html`<div class="temas">${topics.items.map(topicRow)}</div>${topics.hasMore && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más temas</button></p>`}` : emptyState('No hay temas aquí todavía', 'Abre el primero: una duda, una técnica o una prueba que salió mal.'));
+  const load = () => loadInto(list, () => nextPage(EMPTY_LIST, fetchPage), (first) => { topics = first; return view(); });
+  const loadMore = async () => { const before = topics; const longer = await nextPage(before, fetchPage); if (topics !== before) return; topics = longer; render(list, view()); };
+  box.addEventListener('click', (event) => { const chip = event.target.closest('[data-category]'); if (chip) { category = chip.dataset.category || null; $$('[data-category]', box).forEach((item) => item.setAttribute('aria-pressed', item === chip)); load(); } if (event.target.closest('[data-more]')) withBusy(event.target, loadMore); });
   load();
 };
 const mountNewTopic = (box) => {
@@ -90,9 +93,16 @@ const mountNewTopic = (box) => {
   $('form', box).addEventListener('submit', async (event) => { event.preventDefault(); const form = event.target; const values = formValues(form); if (!checkLanguage(`${values.title} . ${values.body}`)) return; if (!await requireAccount('Para escribir en el foro necesitas una cuenta. Es gratis.')) return; withBusy($('.boton', form), async () => { const id = await service.rpc('forum_post_topic', { p_title: values.title, p_body: values.body, p_category: values.category }); toast('Tema publicado'); location.hash = `#comunidad/foro/${id}`; }); });
 };
 const post = (item, kind) => html`<article class="mensaje ${item.hidden && 'oculto'}" data-post="${item.id}" data-kind="${kind}"><div class="autor"><b>${item.author_name}</b><span>${timeAgo(item.created_at)}</span>${item.hidden && html`<span class="por-confirmar">Oculto</span>`}<button type="button" class="redondo chico" data-menu aria-label="Opciones del mensaje">${icon('mas')}</button></div>${kind === 'topic' && html`<h2>${item.title}</h2>`}<p>${lines(item.body)}</p></article>`;
+// El servidor entrega hasta cien respuestas por vez.
+const REPLIES = 100;
+const fetchThread = async (id) => {
+  const topic = await service.rpc('forum_thread', { p_topic: id, p_take: REPLIES }); let part = topic.replies;
+  while (part.length === REPLIES) { part = (await service.rpc('forum_thread', { p_topic: id, p_take: REPLIES, p_skip: topic.replies.length })).replies; topic.replies.push(...part); }
+  return topic;
+};
 const mountThread = (box, id) => {
   let topic;
-  const load = () => loadInto(box, async () => { topic = await service.rpc('forum_thread', { p_topic: id, p_take: 100 }); }, () => html`<a class="volver" href="#comunidad/foro">${icon('atras')}Foro</a>${post(topic, 'topic')}<h3 class="cuantas">${topic.replies.length === 1 ? '1 respuesta' : `${topic.replies.length} respuestas`}</h3>${topic.replies.map((reply) => post(reply, 'reply'))}${topic.locked ? html`<p class="suave">${icon('candado')} Este tema está cerrado.</p>` : html`<form class="formulario responder"><label>Tu respuesta<textarea name="body" required minlength="2" maxlength="2000" rows="3"></textarea></label><button class="boton dorado">Responder</button></form>`}`);
+  const load = () => loadInto(box, async () => { topic = await fetchThread(id); }, () => html`<a class="volver" href="#comunidad/foro">${icon('atras')}Foro</a>${post(topic, 'topic')}<h3 class="cuantas">${topic.replies.length === 1 ? '1 respuesta' : `${topic.replies.length} respuestas`}</h3>${topic.replies.map((reply) => post(reply, 'reply'))}${topic.locked ? html`<p class="suave">${icon('candado')} Este tema está cerrado.</p>` : html`<form class="formulario responder"><label>Tu respuesta<textarea name="body" required minlength="2" maxlength="2000" rows="3"></textarea></label><button class="boton dorado">Responder</button></form>`}`);
   box.addEventListener('click', (event) => { const menu = event.target.closest('[data-menu]'); if (!menu) return; const { post: postId, kind } = menu.closest('[data-post]').dataset; openContentMenu(kind, kind === 'topic' ? topic : topic.replies.find((reply) => reply.id === postId), (action) => { if (kind === 'topic' && ['delete', 'block'].includes(action)) location.hash = '#comunidad/foro'; else load(); }); });
   box.addEventListener('submit', async (event) => { event.preventDefault(); const form = event.target; const { body } = formValues(form); if (!checkLanguage(body) || !await requireAccount('Para responder necesitas una cuenta. Es gratis.')) return; withBusy($('.boton', form), async () => { await service.rpc('forum_post_reply', { p_topic: id, p_body: body }); toast('Respuesta publicada'); await load(); box.lastElementChild?.scrollIntoView({ block: 'end' }); }); });
   load();

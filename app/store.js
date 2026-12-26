@@ -42,8 +42,9 @@ export const loadAccount = async () => {
   state.account = null;
   if (!service.user) return;
   const fallback = { name: service.user.name || service.user.email.split('@')[0], confirmed: service.user.confirmed, subscribed: false, access: [], discounts: [], favorites: [], pendingActivation: true };
-  try { state.account = (await service.rpc('my_account')) ?? fallback; } catch (error) { if (error.code !== PENDING_ACTIVATION) console.error(error); state.account = fallback; }
+  try { state.account = (await service.rpc('my_account')) ?? fallback; await claimFavorites(); } catch (error) { if (error.code !== PENDING_ACTIVATION) console.error(error); state.account = fallback; }
 };
+export const reloadDocument = async () => { useDocument(await service.published()); };
 export const publishSite = async (site) => {
   const result = await service.publish(writeDocument(state.document, site), state.revision);
   useDocument(result);
@@ -59,11 +60,21 @@ export const allRecipes = (site = state.site, { includeHidden = false } = {}) =>
 export const findRecipe = (id, site = state.site) => allRecipes(site, { includeHidden: service.isAdmin }).find((recipe) => recipe.id === id);
 export const canOpen = (recipe) => recipe.access !== 'suscripcion' || service.isAdmin || state.account?.subscribed || state.account?.access?.some((item) => item.product_id === `receta-${recipe.id}`);
 
-export const favorites = () => new Set([...(readLocal(FAVORITES_KEY) ?? []), ...(state.account?.favorites ?? [])]);
-export const toggleFavorite = async (id) => {
-  const current = favorites(); const on = !current.has(id);
-  if (on) current.add(id); else current.delete(id);
-  writeLocal(FAVORITES_KEY, [...current]);
-  if (state.account) { state.account.favorites = [...current]; await service.rpc('set_mark', { p_kind: 'recipe', p_id: id, p_mark: 'save', p_on: on }).catch(() => null); }
-  return on;
+// Los favoritos viven en la cuenta. En el equipo queda lo que se guardó sin entrar (`owner` vacío) y una copia de la última cuenta,
+// que solo ve esa misma cuenta.
+const localFavorites = () => { const saved = readLocal(FAVORITES_KEY); return Array.isArray(saved) ? { owner: null, ids: saved } : saved ?? { owner: null, ids: [] }; };
+const memberId = () => service.user?.id ?? service.session?.owner ?? null;
+export const favorites = () => { const { owner, ids } = localFavorites(); const isMine = !owner || (owner === memberId() && !state.account); return new Set([...(isMine ? ids : []), ...(state.account?.favorites ?? [])]); };
+const saveMark = (id, on) => service.rpc('set_mark', { p_kind: 'recipe', p_id: id, p_mark: 'save', p_on: on });
+// Al entrar, lo que se había guardado sin cuenta pasa a la cuenta.
+const claimFavorites = async () => {
+  const { owner, ids } = localFavorites(); const { account } = state; const missing = owner ? [] : ids.filter((id) => !account.favorites.includes(id));
+  try { await Promise.all(missing.map((id) => saveMark(id, true))); } catch (error) { console.error(error); return; } // siguen en este equipo y se intenta la próxima vez
+  account.favorites = [...account.favorites, ...missing]; writeLocal(FAVORITES_KEY, { owner: service.user?.id ?? null, ids: account.favorites });
+};
+export const toggleFavorite = async (id, on) => {
+  if (memberId()) await saveMark(id, on);
+  const current = favorites(); if (on) current.add(id); else current.delete(id);
+  writeLocal(FAVORITES_KEY, { owner: memberId(), ids: [...current] });
+  if (state.account) state.account.favorites = [...current];
 };

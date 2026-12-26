@@ -26,13 +26,14 @@ export const mountBook = (box) => {
 const RENDER_SCALE_LIMIT = 2;
 export const readerPage = {
   title: () => 'Leer el libro',
-  render: () => html`<div class="lector"><header><a class="redondo" href="#libro" aria-label="Cerrar el lector">${icon('cerrar')}</a><p data-count aria-live="polite">Abriendo el libro…</p><label><span class="oculto-visual">Ir a la página</span><input type="range" min="1" max="1" value="1" disabled></label></header><div class="lector-hoja"><button type="button" class="redondo" data-step="-1" aria-label="Página anterior">${icon('atras')}</button><canvas aria-label="Página del libro"></canvas><button type="button" class="redondo" data-step="1" aria-label="Página siguiente">${icon('flecha')}</button></div></div>`,
+  render: () => html`<div class="lector"><h1 class="oculto-visual">El libro</h1><header><a class="redondo" href="#libro" aria-label="Cerrar el lector">${icon('cerrar')}</a><p data-count aria-live="polite">Abriendo el libro…</p><label><span class="oculto-visual">Ir a la página</span><input type="range" min="1" max="1" value="1" disabled></label></header><div class="lector-hoja"><button type="button" class="redondo" data-step="-1" aria-label="Página anterior">${icon('atras')}</button><canvas aria-label="Página del libro"></canvas><button type="button" class="redondo" data-step="1" aria-label="Página siguiente">${icon('flecha')}</button></div></div>`,
   mount: (root) => {
     const canvas = $('canvas', root); const slider = $('input', root); const count = $('[data-count]', root); const sheet = $('.lector-hoja', root);
-    let book = null; let page = Number(sessionStorage.getItem('balcon-pagina')) || 1; let drawing = null; let closed = false;
+    let book = null; let page = Number(sessionStorage.getItem('balcon-pagina')) || 1; let drawing = null; let draws = 0; let closed = false;
     const draw = async () => {
       if (!book || closed) return;
-      drawing?.cancel(); const current = await book.getPage(page); const base = current.getViewport({ scale: 1 });
+      const turn = draws += 1; drawing?.cancel(); const current = await book.getPage(page); if (turn !== draws || closed) return; // ya se pidió otra página
+      const base = current.getViewport({ scale: 1 });
       const fit = Math.min((sheet.clientWidth - 16) / base.width, (sheet.clientHeight - 16) / base.height); const density = Math.min(devicePixelRatio, RENDER_SCALE_LIMIT);
       const view = current.getViewport({ scale: fit * density }); canvas.width = view.width; canvas.height = view.height; canvas.style.width = `${view.width / density}px`; canvas.style.height = `${view.height / density}px`;
       count.textContent = `Página ${page} de ${book.numPages}`; slider.value = page; sessionStorage.setItem('balcon-pagina', page);
@@ -42,8 +43,8 @@ export const readerPage = {
     const onKey = (event) => { if (event.key === 'ArrowRight') go(page + 1); if (event.key === 'ArrowLeft') go(page - 1); if (event.key === 'Escape') location.hash = '#libro'; };
     root.addEventListener('click', (event) => { const step = event.target.closest('[data-step]'); if (step) go(page + Number(step.dataset.step)); });
     slider.addEventListener('input', () => go(Number(slider.value)));
-    let startX = 0; sheet.addEventListener('touchstart', (event) => { startX = event.touches[0].clientX; }, { passive: true });
-    sheet.addEventListener('touchend', (event) => { const move = event.changedTouches[0].clientX - startX; if (Math.abs(move) > 50) go(page + (move < 0 ? 1 : -1)); });
+    let startX = 0; sheet.addEventListener('touchstart', (event) => { startX = event.touches.length > 1 || visualViewport?.scale > 1.1 ? null : event.touches[0].clientX; }, { passive: true }); // con la hoja ampliada, el dedo la mueve
+    sheet.addEventListener('touchend', (event) => { if (startX === null) return; const move = event.changedTouches[0].clientX - startX; if (Math.abs(move) > 50) go(page + (move < 0 ? 1 : -1)); });
     document.addEventListener('keydown', onKey); addEventListener('resize', draw);
     (async () => {
       try {

@@ -41,7 +41,7 @@ export const exampleWorks = async () => { examples ??= await readJSON('data/trab
 export const loadAccount = async () => {
   state.account = null;
   if (!service.user) return;
-  const fallback = { name: service.user.name || service.user.email.split('@')[0], confirmed: service.user.confirmed, subscribed: false, access: [], discounts: [], favorites: [], pendingActivation: true };
+  const fallback = { name: service.user.name || service.user.email.split('@')[0], confirmed: service.user.confirmed, discounts: [], favorites: [], pendingActivation: true };
   try { state.account = (await service.rpc('my_account')) ?? fallback; } catch (error) { if (error.code !== PENDING_ACTIVATION) console.error(error); state.account = fallback; }
 };
 export const publishSite = async (site) => {
@@ -53,11 +53,10 @@ export const publishSite = async (site) => {
 // ───── Recetas ─────
 const isIllustrated = (recipe) => Boolean(recipe.image?.src ?? recipe.image);
 export const allRecipes = (site = state.site, { includeHidden = false } = {}) => {
-  const fromBook = state.bookRecipes.map((recipe) => ({ ...recipe, access: 'libre', ...site.bookRecipes[recipe.id], fromBook: true }));
+  const fromBook = state.bookRecipes.map((recipe) => ({ ...recipe, ...site.bookRecipes[recipe.id], fromBook: true }));
   return [...site.recipes, ...fromBook].filter((recipe) => includeHidden || !recipe.hidden).sort((a, b) => isIllustrated(b) - isIllustrated(a));
 };
 export const findRecipe = (id, site = state.site) => allRecipes(site, { includeHidden: service.isAdmin }).find((recipe) => recipe.id === id);
-export const canOpen = (recipe) => recipe.access !== 'suscripcion' || service.isAdmin || state.account?.subscribed || state.account?.access?.some((item) => item.product_id === `receta-${recipe.id}`);
 
 export const favorites = () => new Set([...(readLocal(FAVORITES_KEY) ?? []), ...(state.account?.favorites ?? [])]);
 export const toggleFavorite = async (id) => {

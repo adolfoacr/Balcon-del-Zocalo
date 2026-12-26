@@ -16,18 +16,18 @@ const AUTH = {
 const REASONS = {
   confirmed_account_required: 'Confirma tu correo para participar. Te enviamos un enlace al registrarte.', account_suspended: 'Tu cuenta está suspendida y no puede publicar. Escríbenos desde Contacto si crees que es un error.',
   forbidden_language: 'Tu texto incluye una palabra que no permitimos. Cámbiala y vuelve a enviarlo.', invalid_post: 'Revisa la extensión del texto antes de publicarlo.', posting_too_fast: 'Publicaste mucho en poco tiempo. Espera un rato e intenta de nuevo.',
-  topic_locked: 'Este tema está cerrado y ya no recibe respuestas.', content_not_found: 'Este contenido ya no está disponible.', subscription_required: 'Este contenido es para suscriptores.',
-  invalid_offer: 'Revisa el beneficio, la vigencia y la cantidad de códigos.', code_not_available: 'Este código ya se usó o se anuló, así que no se puede reemplazar.', manage_in_store: 'Este acceso viene de un pago y se administra desde Stripe o desde la App Store.',
+  topic_locked: 'Este tema está cerrado y ya no recibe respuestas.', content_not_found: 'Este contenido ya no está disponible.',
+  invalid_offer: 'Revisa el beneficio, la vigencia y la cantidad de códigos.', code_not_available: 'Este código ya se usó o se anuló, así que no se puede reemplazar.',
   admin_cannot_be_suspended: 'No se puede suspender a un administrador.', owner_cannot_be_deleted: 'La cuenta propietaria no se puede borrar desde aquí: el sitio se quedaría sin administración.', cancel_subscription_first: 'Tu suscripción sigue activa y se renovaría. Cancélala antes de borrar la cuenta.',
   invalid_email: 'Revisa que el correo esté escrito correctamente.', chef_required: 'Solo la cuenta asignada al chef puede responder propuestas.', invalid_submission: 'Revisa la extensión de los textos y que el enlace empiece con https.',
   daily_submission_limit: 'Puedes enviar hasta cinco trabajos por día.', invalid_attachment: 'No pudimos verificar tus archivos adjuntos.', admin_required: 'Tu cuenta no tiene permisos de administración.', owner_required: 'Solo la cuenta propietaria puede hacer esto.',
   revision_conflict: 'Otra persona publicó cambios mientras editabas. Carga la última versión; tu borrador se conserva.', owner_cannot_be_changed_here: 'La cuenta propietaria no se cambia desde este panel.', registered_confirmed_account_required: 'Esa cuenta debe estar registrada y con el correo confirmado.',
   demo_lleno: 'La demostración ya no tiene espacio en este navegador. Usa «Empezar de cero».',
-  not_configured: 'Los pagos todavía no están activados.', price_missing: 'Este producto todavía no tiene precio.', already_owned: 'Ya tienes acceso a esto en tu cuenta.', no_customer: 'Tu cuenta todavía no tiene pagos.', payment_unavailable: 'No pudimos abrir el pago. No se hizo ningún cargo; intenta de nuevo.',
+  not_configured: 'Los pagos todavía no están activados.', payment_unavailable: 'No pudimos abrir el pago. No se hizo ningún cargo; intenta de nuevo.',
 };
 export const REDEEM_REASONS = {
   code_unknown: 'No encontramos ese código. Revisa que esté completo.', code_used: 'Este código ya se usó en otra cuenta. Cada código sirve una sola vez.', code_already_yours: 'Este código ya está aplicado en tu cuenta.', code_revoked: 'Este código fue anulado.', code_expired: 'Este código está fuera de vigencia.',
-  code_for_someone_else: 'Este código está ligado a otro correo.', temporary_email: 'Los regalos necesitan una cuenta con un correo permanente.', offer_already_used: 'Ya usaste esta oferta. Es una por persona.', gift_still_active: 'Ya tienes una suscripción de regalo activa. Puedes usar otro código cuando termine.', too_many_attempts: 'Hubo demasiados intentos. Espera una hora y vuelve a probar.',
+  code_for_someone_else: 'Este código está ligado a otro correo.', temporary_email: 'Los códigos necesitan una cuenta con un correo permanente.', offer_already_used: 'Ya usaste esta oferta. Es una por persona.', too_many_attempts: 'Hubo demasiados intentos. Espera una hora y vuelve a probar.',
 };
 export class ServiceError extends Error { constructor(message, code = '', status = 0) { super(message); this.code = code; this.status = status; } }
 

@@ -123,18 +123,14 @@ export class SupabaseService {
   }
   async upload(file) { return `${this.url}/storage/v1/object/public/site-media/${await this.#store('site-media', file, MEDIA_TYPES, 30, 'Elige una imagen o un PDF de hasta 30 MB.')}`; }
   uploadWork(file) { return this.#store('work-files', file, WORK_TYPES, 10, 'Elige PDF, Word, JPG, PNG o WebP de hasta 10 MB.'); }
-  uploadBook(file) { return this.#store('premium-files', file, { 'application/pdf': 'pdf' }, 50, 'Elige un PDF de hasta 50 MB.', 'libro.pdf'); }
   async #sign(bucket, path, seconds) { const data = await this.request(`/storage/v1/object/sign/${bucket}/${path}`, { method: 'POST', json: { expiresIn: seconds } }); return `${this.url}/storage/v1${data.signedURL}`; }
   workFile(path) { return this.#sign('work-files', path, 300); }
-  bookFile() { return this.#sign('premium-files', 'libro.pdf', 300); }
 
   async pay(action, product) {
     const data = await this.request('/functions/v1/pagos', { method: 'POST', json: { action, product } }).catch((error) => { throw error.status === 404 || error.status === 503 ? toServiceError(503, { message: 'not_configured' }) : error; });
     if (data?.error) throw toServiceError(400, { message: data.error });
     return data;
   }
-  // Entrega los recibos firmados por Apple. Responde, para cada uno, si quedó en la cuenta.
-  async confirmApple(receipts) { const { results } = await this.request('/functions/v1/apple', { method: 'POST', json: { receipts } }); return results; }
   async deleteAccount() {
     const works = await this.works(true).catch(() => []);
     const files = works.flatMap((work) => work.attachment_paths ?? []);

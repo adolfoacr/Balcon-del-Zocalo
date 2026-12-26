@@ -9,23 +9,21 @@ import { mountRecipeBook, listenFavorites, recipePage, notePage } from './views/
 import { mountBook, readerPage } from './views/book.js';
 import { mountCommunity } from './views/community.js';
 import { accountPage } from './views/account.js';
-import { plansPage, redeemPage } from './views/plans.js';
-import { startAppStore } from './services/apple.js';
+import { redeemPage } from './views/redeem.js';
 import { contactPage } from './views/info.js';
 import { rulesPage, privacyPage, termsPage } from './views/legal.js';
 import { emptyState } from './views/live.js';
 import { PEOPLE } from './services/demo.js';
 import { drawPhoneBar, markCurrent } from './phone-bar.js';
 import { keepUpdated } from './updates.js';
+import { startDownloads } from './services/descargas.js';
 
 // Lo que se ve en estas páginas no depende de quién entró.
 const SAME_FOR_ALL = ['medio', 'visitanos', 'conocer', 'nota', 'canjear', 'normas', 'privacidad', 'terminos'];
-const LEGACY_ROUTES = { noticias: 'inicio', novedades: 'medio', comparte: 'comunidad', 'section-fbc97490-7ba': 'visitanos', recuperar: 'cuenta/recuperar', 'nueva-clave': 'cuenta/nueva-clave' };
+const LEGACY_ROUTES = { noticias: 'inicio', novedades: 'medio', planes: 'recetario', comparte: 'comunidad', 'section-fbc97490-7ba': 'visitanos', recuperar: 'cuenta/recuperar', 'nueva-clave': 'cuenta/nueva-clave' };
 const modules = { recetario: mountRecipeBook, libro: mountBook, comunidad: mountCommunity };
 const adminPage = { title: () => 'Panel', render: () => html`<div class="ancho pagina" data-admin></div>`, mount: async (root, params) => (await import('./admin/panel.js')).mountPanel($('[data-admin]', root), params) };
-const PAGES = { cuenta: accountPage, contacto: contactPage, normas: rulesPage, privacidad: privacyPage, terminos: termsPage, admin: adminPage, nota: notePage };
-if (config.features.plans) PAGES.planes = plansPage;
-if (config.features.offers) PAGES.canjear = redeemPage;
+const PAGES = { cuenta: accountPage, contacto: contactPage, normas: rulesPage, privacidad: privacyPage, terminos: termsPage, canjear: redeemPage, admin: adminPage, nota: notePage };
 
 const main = $('#contenido');
 let cleanups = []; let currentRoute = '';
@@ -66,14 +64,14 @@ export const drawPage = ({ keepScroll = false } = {}) => {
 const visibleMenu = () => state.site.menu.filter((item) => !item.hidden).map((item) => ({ ...item, icon: MENU.find((entry) => entry.id === item.id)?.icon ?? 'mas' }));
 const phoneItems = (menu) => [
   ...menu, !menu.some((item) => item.id === 'conocer') && { id: 'conocer', label: 'Conocer más', icon: 'estrella' },
-  config.features.plans && { id: 'planes', label: 'Suscripción', icon: 'regalo' }, { id: 'cuenta', label: service.user ? 'Mi cuenta' : 'Entrar', icon: 'cuenta' },
+  { id: 'cuenta', label: service.user ? 'Mi cuenta' : 'Entrar', icon: 'cuenta' },
   service.isAdmin && { id: 'admin', label: 'Panel', icon: 'ajustes' },
 ].filter(Boolean);
 export const drawFrame = () => {
   const menu = visibleMenu(); const { brand } = state.site;
   render($('#encabezado'), html`<a class="logo" href="#inicio" aria-label="${brand.name}, inicio"><img src="${brand.logo || 'assets/marca/logo.svg'}" alt="${brand.name}"></a>
     <nav class="menu" aria-label="Principal">${menu.map((item) => html`<a href="#${item.id}" data-nav="${item.id}">${item.label}</a>`)}</nav>
-    <div class="menu-derecha">${config.features.plans && !state.account?.subscribed && html`<a class="suscribirme" href="#planes" data-nav="planes">Suscripción</a>`}${service.isAdmin && html`<a class="redondo" href="#admin" data-nav="admin" aria-label="Panel de administración">${icon('ajustes')}</a>`}<a class="redondo" href="#cuenta" data-nav="cuenta" aria-label="${service.user ? 'Mi cuenta' : 'Entrar'}">${icon('cuenta')}</a></div>`);
+    <div class="menu-derecha">${service.isAdmin && html`<a class="redondo" href="#admin" data-nav="admin" aria-label="Panel de administración">${icon('ajustes')}</a>`}<a class="redondo" href="#cuenta" data-nav="cuenta" aria-label="${service.user ? 'Mi cuenta' : 'Entrar'}">${icon('cuenta')}</a></div>`);
   drawPhoneBar(phoneItems(menu)); markCurrent(routeParts().page);
   render($('#pie'), html`<div class="ancho"><div><img src="assets/marca/logo.svg" alt="${brand.name}" loading="lazy"><p>${brand.footer}</p><p class="suave">${config.address}</p><a href="#visitanos">Reservar y cómo llegar</a></div><nav aria-label="Secciones">${menu.map((item) => html`<a href="#${item.id}">${item.label}</a>`)}</nav><nav aria-label="Ayuda"><a href="#contacto">Contacto</a><a href="#normas">Normas de la comunidad</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a></nav></div>`);
 };
@@ -98,7 +96,7 @@ const showDraft = async () => { const { readDraft, onDraftSaved } = await import
 const showAccount = () => {
   drawFrame(); const { page } = routeParts();
   if (document.body.classList.contains('leyendo') || (isTyping() && !(service.user && ['cuenta', 'admin'].includes(page)))) return;
-  if (service.notice || service.issue || service.isAdmin || state.account?.subscribed || !SAME_FOR_ALL.includes(page)) drawPage({ keepScroll: true });
+  if (service.notice || service.issue || service.isAdmin || !SAME_FOR_ALL.includes(page)) drawPage({ keepScroll: true });
 };
 // Quien abrió la app sin internet vuelve a su cuenta en cuanto regresa la conexión.
 const reconnect = async () => { if (!service.session || service.user) return; await service.restore().catch(console.error); await loadAccount(); if (service.user) showAccount(); };
@@ -115,7 +113,7 @@ const start = async () => {
   addEventListener('editar', startEditor);
   addEventListener('hashchange', () => { if (!state.editing) $$('dialog[open]').forEach((dialog) => dialog.close()); service.notice = ''; service.issue = ''; drawPage(); }); addEventListener('online', reconnect); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
   fresh.then((changed) => { if (changed && !state.editing) { drawFrame(); if (!isTyping()) drawPage({ keepScroll: true }); } if (state.offline) toast('Sin conexión con el servicio: ves la última copia guardada.', 'error'); });
-  await session; await loadAccount(); if (config.features.apple) startAppStore();
+  await session; await loadAccount();
   if (service.user || service.issue) showAccount();
 };
-start(); keepUpdated();
+start(); startDownloads(); keepUpdated();

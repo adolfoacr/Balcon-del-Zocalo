@@ -1,6 +1,6 @@
 // Copia la app web a iphone/www para que el iPhone la lleve dentro y abra sin internet.
 // Uso: APP_URL=https://la-direccion-publica/ npm run preparar
-// Con --demo la app abre con datos simulados y sin tocar la base: así se prueban las compras. Nunca para publicar.
+// Con --demo la app abre con datos simulados y sin tocar la base: así se prueba en el iPhone simulado. Nunca para publicar.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 

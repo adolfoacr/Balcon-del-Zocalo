@@ -1,12 +1,14 @@
 # I+D Balcón
 
-App web de investigación y desarrollo de Balcón del Zócalo: recetario, libro, comunidad, «En el medio», suscripción y panel de administración.
+App web de investigación y desarrollo de Balcón del Zócalo: recetario, libro, comunidad, «En el medio» y panel de administración.
 
-Es un sitio estático sin compilación: lo que está en el repositorio es lo que se publica. Las cuentas, el contenido y los permisos viven en Supabase; los pagos, en Stripe (web) y en la App Store (iPhone).
+Es un sitio estático sin compilación: lo que está en el repositorio es lo que se publica. Las cuentas, el contenido y los permisos viven en Supabase; los pagos, en Stripe.
+
+Todo el contenido es gratis, también el libro y su descarga. Lo único que la app va a cobrar son piezas físicas de colección, en la Tienda.
 
 - **Probar sin tocar nada real:** abre `index.html?demo=1`. Arriba se elige entre visitante, dos cuentas y administrador.
-- **Ver la versión de iPhone en el navegador:** `index.html?demo=1&canal=ios`, con compras simuladas.
-- **Activar foro, QR y pagos:** [ACTIVAR.md](ACTIVAR.md)
+- **Ver la versión de iPhone en el navegador:** `index.html?demo=1&canal=ios`.
+- **Activar foro, correos y pagos:** [ACTIVAR.md](ACTIVAR.md)
 - **Publicar en la App Store:** [iphone/PUBLICAR.md](iphone/PUBLICAR.md)
 
 ## Dónde está cada cosa
@@ -16,13 +18,13 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 | `app/main.js` | Arranque y navegación |
 | `app/sections.js` | Tipos de sección. Agregar uno aquí lo hace aparecer en la página y en el editor |
 | `app/model/site.js` | Forma del contenido, valores iniciales y paso desde el formato anterior |
-| `app/views/` | Recetario, libro, comunidad, cuenta, planes y textos legales (`legal.js`) |
+| `app/views/` | Recetario, libro, comunidad, cuenta y textos legales (`legal.js`) |
 | `app/editor/` | Editor sobre la página: borrador, fotos, secciones y páginas |
-| `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, suscripciones, ofertas, precios, moderación, personas |
+| `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, libro, moderación, personas |
 | `app/services/` | Conexión con Supabase y su doble para la demostración, con los mismos métodos |
 | `data/` | Recetas del libro y noticias de las revistas |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
-| `iphone/` | App de iPhone: lleva dentro esta misma app web y agrega la compra de Apple |
+| `iphone/` | App de iPhone: lleva dentro esta misma app web y agrega cómo guardar archivos en el teléfono |
 | `.claude/skills/` | Skills de Claude para poner sonido a videos: `earshot`, `real-sfx` y `openverse-sfx`. No forman parte de la app |
 | `assets/marca/` | Logo e íconos. Para cambiar de logo se reemplazan estos archivos o se sube uno desde el panel |
 
@@ -31,10 +33,10 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 ## Reglas que no conviene romper
 
 - Un solo formato de textos: título en su cartel naranja, derecho y siempre lo más grande de su sección o tarjeta; debajo, subtítulo, texto y nota. Los tamaños están juntos al inicio de `app/styles/base.css` (`--t-…`) y una prueba lo comprueba en cada pantalla.
-- El repositorio es público: ninguna clave secreta ni receta de pago va aquí. Las recetas reservadas se guardan en la base y se entregan solo a quien tiene acceso.
-- Los permisos de suscripción se escriben únicamente desde el servidor.
-- En el iPhone (`?canal=ios`) solo se vende con la compra de Apple: nada de Stripe, códigos QR ni enlaces a pagar en la web.
-- Un recibo de Apple da acceso únicamente después de comprobar su firma en el servidor.
+- El repositorio es público: ninguna clave secreta va aquí.
+- Los pagos se registran únicamente desde el servidor, después de comprobar la firma de Stripe.
+- En las apps de teléfono solo se venden objetos físicos. Vender contenido (recetas, el libro, una suscripción) obligaría a usar los cobros de Apple y de Google.
+- Los QR de descuento están escondidos con `features.offers` en `app/config.js` hasta que la Tienda pueda aplicarlos. Sus datos siguen en la base.
 - La dirección del sitio no está fija en el código. Al mudar de alojamiento se cambia `APP_URL` en Supabase y `SITIO` en `service-health.yml`.
 
 - Los archivos de `supabase/` no abren ni cierran transacciones: `activar.html` los junta en una sola, con `turno.sql` al principio, para que un error no deje la base a medias ni choque con quien usa la app.
@@ -47,7 +49,7 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 
 ```sh
 node --test tests/modelo.test.mjs
-node --experimental-strip-types --test tests/pagos.test.mjs tests/apple.test.mjs
+node --experimental-strip-types --test tests/pagos.test.mjs
 python3 -m unittest discover -s tests -p 'test_media_feed.py'
 bash tests/sql/correr.sh                 # necesita PostgreSQL
 node --test tests/navegador.test.mjs     # necesita Playwright con Chromium
@@ -55,6 +57,6 @@ node --test tests/navegador.test.mjs     # necesita Playwright con Chromium
 
 ## Componentes de terceros
 
-En el iPhone: Capacitor (MIT) y @capgo/native-purchases (MPL 2.0). En la web: PDF.js (Apache 2.0), qrcode-generator (MIT), jsQR (Apache 2.0), Raleway (SIL OFL 1.1, `vendor/fonts/LICENCIA-Raleway.txt`).
+En el iPhone: Capacitor (MIT). En la web: PDF.js (Apache 2.0), qrcode-generator (MIT), jsQR (Apache 2.0), Raleway (SIL OFL 1.1, `vendor/fonts/LICENCIA-Raleway.txt`).
 
 En `.claude/skills/`, copiadas de sus repositorios: [earshot](https://github.com/Leonxlnx/earshot) (`613c867`, MIT), [Real SFX](https://github.com/Clipwing/skills) (`edbefcb`, MIT; sonidos uisfx, CC0) y [openverse-sfx](https://github.com/varnan-tech/opendirectory) (`caac7cd`, MIT). Cambios locales: earshot se instala desde la versión revisada y openverse-sfx indica el límite real de búsquedas sin registro.

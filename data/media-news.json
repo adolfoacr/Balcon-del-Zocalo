@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-25T21:56:14Z",
+ "updatedAt": "2026-12-26T02:18:35Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-25T21:56:14Z",
+   "lastOkAt": "2026-12-26T02:18:35Z",
    "items": [
     {
      "id": "external-d7d37e86ccf53e5b",
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-25T21:56:14Z",
+   "lastOkAt": "2026-12-26T02:18:35Z",
    "items": [
+    {
+     "id": "external-3133db7fd3673222",
+     "title": "Aprende a preparar un delicioso budín de pan sin horno y a baño María en la estufa",
+     "url": "https://grupoanimal.mx/gastronomia/recetas/budin-pan-sin-horno-bano-maria",
+     "excerpt": "Budín de pan sin horno/ Foto: Shutterstock Preparación Comienza procesando todos los ingredientes (excepto la cajeta o dulce de leche) con una licuadora, hasta obtener un líquido espeso y homogéneo. T",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/receta-pudin-pan-sin-horno.webp",
+     "publishedAt": "2026-12-25T17:00:14Z"
+    },
     {
      "id": "external-d4a04241f09eb941",
      "title": "5 series que te harán querer trabajar en una cocina (o salir corriendo de ella)",
@@ -168,14 +176,6 @@
      "excerpt": "Se tiene la creencia de que el vino en cartón es de baja calidad por ello son más económicos, por ello es muy usado en la cocina, sin embargo, sommeliers y expertos en el vino rechazan esas teorías. E",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/vino-tinto-tetra-pack-calidad.webp",
      "publishedAt": "2026-12-24T10:00:18Z"
-    },
-    {
-     "id": "external-22668a2ee78d8bfe",
-     "title": "Olvida los cocteles de siempre: 10 recetas con destilados que salvarán tus fiestas, cenas y reuniones",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/cocteles-clasicos-originales-fiestas",
-     "excerpt": "El fin de año siempre cambia la rutina de todos. Entre posadas, cenas previas a Navidad y los encuentros de fin de año, existe una expectativa en la barra durante cada reunión, algo capaz de acompañar",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/recetas-cocteles.webp",
-     "publishedAt": "2026-12-23T18:00:36Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-25T21:56:14Z",
+   "lastOkAt": "2026-12-26T02:18:35Z",
    "items": [
     {
      "id": "external-f63bd2018c5c73ae",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-25T21:56:14Z",
+   "lastOkAt": "2026-12-26T02:18:35Z",
    "items": [
     {
      "id": "external-c2a741f48f1a18c4",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-25T21:56:14Z",
+   "lastOkAt": "2026-12-26T02:18:35Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

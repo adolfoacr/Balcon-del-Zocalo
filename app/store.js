@@ -1,5 +1,5 @@
 // Estado compartido de la app y las operaciones que lo cambian.
-import { config } from './config.js';
+import { config, appURL } from './config.js';
 import { SupabaseService } from './services/supabase.js';
 import { DemoService } from './services/demo.js';
 import { PENDING_ACTIVATION } from './services/errors.js';
@@ -32,7 +32,10 @@ export const loadContent = async () => {
   await recipes;
   return { hasCopy: Boolean(cached), fresh };
 };
-export const loadMedia = async () => { state.media ??= await readJSON('data/media-news.json').catch(() => ({ sources: [] })); return state.media; };
+const NEWS = 'data/media-news.json';
+// Las apps de teléfono llevan dentro las noticias del día en que se armaron: las de hoy se piden a la web.
+const readNews = () => (config.service.web ? readJSON(appURL() + NEWS).catch(() => readJSON(NEWS)) : readJSON(NEWS));
+export const loadMedia = async () => { state.media ??= await readNews().catch(() => ({ sources: [] })); return state.media; };
 
 let examples = null;
 // Los proyectos de ejemplo que ya tenía la galería: se ven mientras un administrador no los quite.

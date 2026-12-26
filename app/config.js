@@ -17,5 +17,5 @@ export const config = {
   legal: { company: '', address: '', phone: '', updated: '23 de diciembre de 2026' },
 };
 // La dirección se toma de donde esté publicada la app: al mudar de alojamiento no hay nada que cambiar.
-// La app de iPhone trae sus propios archivos, así que lleva anotada la dirección pública (iphone/preparar.mjs).
+// Las apps de teléfono traen sus propios archivos, así que llevan anotada la dirección pública (scripts/preparar-app.mjs).
 export const appURL = () => serviceConfig.web ?? location.origin + location.pathname;

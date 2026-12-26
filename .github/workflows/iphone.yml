@@ -3,7 +3,7 @@ name: App de iPhone
 # Arma la app y compra dentro de ella con la tienda simulada de Xcode. No necesita cuenta de Apple ni cobra.
 on:
   pull_request:
-    paths: ['iphone/**', 'app/**', 'index.html', '.github/workflows/iphone.yml']
+    paths: ['iphone/**', 'app/**', 'index.html', 'scripts/preparar-app.mjs', '.github/workflows/iphone.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - name: Copiar la app web en modo demostración
-        run: node preparar.mjs --demo && npx cap sync ios
+        run: node ../scripts/preparar-app.mjs iphone --demo && npx cap sync ios
       - name: Elegir un iPhone simulado
         run: |
           id=$(xcrun simctl list devices available --json | node -p "Object.entries(JSON.parse(require('fs').readFileSync(0)).devices).filter(([os]) => os.includes('iOS')).sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true })).flatMap(([, list]) => list).find((item) => item.name.startsWith('iPhone')).udid")

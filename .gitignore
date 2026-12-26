@@ -14,3 +14,5 @@ iphone/capturas/
 .claude/skills/real-sfx/library_index.json
 .claude/skills/real-sfx/vendor/venv*/
 .claude/skills/real-sfx/vendor/models/
+android/www/
+android/capturas/

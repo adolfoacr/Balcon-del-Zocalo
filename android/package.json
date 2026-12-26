@@ -1,0 +1,21 @@
+{
+  "name": "id-balcon-android",
+  "private": true,
+  "type": "module",
+  "description": "Convierte la app web de I+D Balcón en la app de Android",
+  "scripts": {
+    "preparar": "node ../scripts/preparar-app.mjs android && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/share": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

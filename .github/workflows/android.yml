@@ -1,0 +1,113 @@
+name: App de Android
+
+# Arma la app, la instala en teléfonos virtuales y la recorre. No necesita cuenta de Google ni toca la base.
+on:
+  pull_request:
+    paths: ['android/**', 'app/**', 'index.html', 'scripts/preparar-app.mjs', 'tests/android.test.mjs', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  armar:
+    name: Armar la app
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: Armar la demostración, para las pruebas
+        run: node ../scripts/preparar-app.mjs android --demo && npx cap sync android && cd android && ./gradlew assembleDebug --console=plain -q
+      # La misma que irá a Play Store, firmada con una llave de un solo uso para poder instalarla.
+      - name: Armar la versión real
+        run: |
+          export ANDROID_LLAVE_ARCHIVO="$RUNNER_TEMP/prueba.jks" ANDROID_LLAVE_CLAVE=solo-para-pruebas
+          keytool -genkeypair -keystore "$ANDROID_LLAVE_ARCHIVO" -alias idbalcon -keyalg RSA -keysize 2048 -validity 30 -storepass "$ANDROID_LLAVE_CLAVE" -dname CN=Prueba
+          npm run preparar && cd android && ./gradlew assembleRelease bundleRelease --console=plain -q
+      - name: Comprobar nombre, identificador, permisos y que no lleve la demostración
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          datos=$("$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt2 dump badging "$apk"); echo "$datos" | grep -E "^package|uses-permission|targetSdk|^application-label:"
+          echo "$datos" | grep -q "name='com.balcondelzocalo.idbalcon'"
+          echo "$datos" | grep -q "^application-label:'I+D Balcón'"
+          test "$(echo "$datos" | sed -n "s/^targetSdkVersion:'\([0-9]*\)'/\1/p")" -ge 36
+          ! echo "$datos" | grep -E "uses-permission: name='android.permission" | grep -vE "permission.(INTERNET|ACCESS_COARSE_LOCATION)'|permission.ACCESS_FINE_LOCATION' maxSdkVersion='30'"
+          ! unzip -p "$apk" assets/public/index.html | grep -q '"demo":true'
+          ls -lh "$apk" android/app/build/outputs/bundle/release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apps
+          path: |
+            android/android/app/build/outputs/apk/debug/app-debug.apk
+            android/android/app/build/outputs/apk/release/app-release.apk
+
+  probar:
+    name: Recorrerla en Android ${{ matrix.version }}
+    needs: armar
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        # El más nuevo que ofrece Google para pruebas, uno intermedio y uno cuyo navegador interno ya no alcanza.
+        include:
+          - { version: 16, api: 36 }
+          - { version: 14, api: 34 }
+          - { version: 11, api: 30 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: apps
+          path: apps
+      - run: npm install --no-save --package-lock=false playwright@1.63.0
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      - name: Permitir el acelerador del teléfono virtual
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tests/android.sh ${{ matrix.api }}
+      # En pequeño y dentro del registro, para poder verlas también desde donde solo se alcanza el registro.
+      - name: Copiar las capturas al registro
+        if: always()
+        run: |
+          command -v convert > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null; }
+          for foto in android/capturas/*.png; do
+            [ -e "$foto" ] || continue
+            convert "$foto" -resize x900 -quality 55 /tmp/foto.jpg
+            echo "FOTO $(basename "$foto" .png)"; base64 -w 2000 /tmp/foto.jpg; echo FIN
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-android-${{ matrix.version }}
+          path: android/capturas
+          if-no-files-found: ignore

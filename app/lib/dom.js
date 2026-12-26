@@ -83,9 +83,13 @@ export const withBusy = async (button, task) => {
 export const isTyping = () => Boolean(document.activeElement?.matches('input:not([type=radio],[type=checkbox],[type=range]), textarea')) || $$('form input:not([type=radio],[type=checkbox]), form textarea').some((field) => field.value !== field.defaultValue);
 export const formValues = (form) => Object.fromEntries(new FormData(form));
 export const copyText = async (text) => { await navigator.clipboard.writeText(text); toast('Copiado'); };
-export const downloadFile = (name, content, type = 'text/plain') => {
-  const url = content instanceof Blob ? URL.createObjectURL(content) : URL.createObjectURL(new Blob([content], { type }));
+let saveFile = async (name, file) => {
+  const url = URL.createObjectURL(file);
   const link = Object.assign(document.createElement('a'), { href: url, download: name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return true;
 };
+export const setFileSaver = (saver) => { saveFile = saver; };
+// Devuelve false si la persona decidió no guardarlo.
+export const downloadFile = (name, content, type = 'text/plain') => saveFile(name, content instanceof Blob ? content : new Blob([content], { type }));

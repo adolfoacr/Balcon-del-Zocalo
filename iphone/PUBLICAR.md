@@ -84,7 +84,7 @@ Los QR del panel se canjean en la web y lo que abren también se ve en el iPhone
 ```sh
 cd iphone && npm ci          # Node 24
 npm run preparar             # copia la app web y sincroniza el proyecto de Xcode
-node preparar.mjs --demo     # con datos simulados, para las pruebas
+node ../scripts/preparar-app.mjs iphone --demo   # con datos simulados, para las pruebas
 ```
 
 `www/` se genera: los cambios se hacen en la app web. `ios/App/Pruebas` compra dentro de la app con la tienda simulada de Xcode y corre en cada cambio (`.github/workflows/iphone.yml`). Los precios de `Tienda.storekit` son inventados.

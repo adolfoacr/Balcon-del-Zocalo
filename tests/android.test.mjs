@@ -1,9 +1,9 @@
 // Recorridos dentro de la app de Android ya instalada en un teléfono virtual. Los corre .github/workflows/android.yml.
 // Uso: node --test tests/android.test.mjs   Requiere Playwright y un Android encendido con la versión de demostración instalada.
-import { test, before, after } from 'node:test';
+import { test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -44,6 +44,8 @@ before(async () => {
   await mkdir(PHOTOS, { recursive: true }); [phone] = await _android.devices(); assert.ok(phone, 'no hay un Android encendido');
   phone.setDefaultTimeout(60_000); await launch();
 });
+// Si un recorrido cerró la app, ese falla; los demás empiezan con la app abierta otra vez.
+beforeEach(async () => { if (page.isClosed()) await launch(); });
 after(async () => { await phone?.close(); });
 
 test('la app abre completa y nada queda debajo de la hora ni de los botones del teléfono', async () => {
@@ -107,9 +109,11 @@ test('girar el teléfono no rompe la pantalla ni la recarga', async () => {
   assert.ok(await page.evaluate(() => window.misma && innerWidth > innerHeight && document.documentElement.scrollWidth <= innerWidth)); await shell('settings put system user_rotation 0'); await wait(1500); noErrors();
 });
 test('la ubicación aproximada se pide una vez y llega a la app', async () => {
-  await shell(`pm revoke ${APP} android.permission.ACCESS_COARSE_LOCATION`).catch(() => {}); await launch(); execFileSync('adb', ['emu', 'geo', 'fix', '-99.1332', '19.4326']);
+  await shell(`pm revoke ${APP} android.permission.ACCESS_COARSE_LOCATION`).catch(() => {}); await launch(); const signal = setInterval(() => execFile('adb', ['emu', 'geo', 'fix', '-99.1332', '19.4326'], () => {}), 1000);
   await page.evaluate(() => { window.lugar = null; navigator.geolocation.getCurrentPosition(({ coords }) => { window.lugar = { latitude: coords.latitude }; }, ({ code }) => { window.lugar = { code }; }, { timeout: 30_000, maximumAge: 600_000 }); });
-  await until('se pide permiso', () => tapSystem(/^(while using the app|mientras (la app está en uso|se usa la app))$/i)); await photo('10-permiso-ubicacion'); await until('responde el teléfono', () => page.evaluate(() => window.lugar !== null), 40);
+  try {
+    await until('se pide permiso', () => tapSystem(/^(while using the app|mientras (la app está en uso|se usa la app))$/i)); await photo('10-permiso-ubicacion'); await until('responde el teléfono', () => page.evaluate(() => window.lugar !== null), 40);
+  } finally { clearInterval(signal); }
   const place = await page.evaluate(() => window.lugar); console.log('Ubicación:', JSON.stringify(place)); assert.notEqual(place.code, 1, 'el permiso dado debe llegar a la página'); noErrors();
 });
 test('sin internet la app abre con el recetario', async () => {

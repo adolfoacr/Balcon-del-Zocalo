@@ -37,6 +37,10 @@ grep -q "$esperado" <<< "$pantalla" || { echo "$pantalla" | head -c 3000; echo '
 
 # 2. La demostración: recorridos completos sin tocar la base.
 adb install -r "$(find apps -name app-debug.apk)"
-adb logcat -c
-node --test tests/android.test.mjs || { adb logcat -d | grep -iE 'Capacitor|AndroidRuntime|chromium' | tail -80; exit 1; }
+adb logcat -G 16M; adb logcat -c
+node --test tests/android.test.mjs || {
+  echo '--- Cierres de la app'; adb logcat -d -b crash | tail -80
+  adb logcat -d | grep -E "$app|Fatal signal|lowmemorykiller|WebViewPackage|Render process" | grep -iE 'died|kill|force stop|crash|fatal|gone|lowmemory|replac|exception|error' | cut -c1-300 | tail -60
+  echo '--- Mensajes de la página'; adb logcat -d | grep -E 'Capacitor/Console' | cut -c1-300 | tail -40; exit 1
+}
 sigue_abierta

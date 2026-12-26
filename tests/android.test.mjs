@@ -100,8 +100,10 @@ test('se puede elegir una foto para compartir un trabajo', async () => {
   await until('se abre el selector de archivos', async () => { const app = await inFront(); return app && app !== APP; }); await photo('6-elegir-foto'); await back(); await until('regresa a la app', async () => (await inFront()) === APP); noErrors();
 });
 test('el teclado no tapa lo que se escribe', async () => {
-  await go('#contacto'); const field = page.locator('#contenido textarea').first(); await field.scrollIntoViewIfNeeded(); await field.click(); await wait(1500); await photo('7-teclado');
-  const { bottom, visible } = await field.evaluate((node) => ({ bottom: node.getBoundingClientRect().top + 40, visible: visualViewport.height + visualViewport.offsetTop })); assert.ok(bottom <= visible, `el campo está en ${bottom} y se ven ${visible}`);
+  await go('#contacto'); const field = page.locator('#contenido textarea').first(); const height = () => page.evaluate(() => visualViewport.height); const before = await height();
+  await field.scrollIntoViewIfNeeded(); await field.click(); await until('la página se encoge para dejar lugar al teclado', async () => await height() < before - 150, 8); await shell('input text Hola'); await wait(1000); await photo('7-teclado');
+  const { top, visible, value } = await field.evaluate((node) => ({ top: node.getBoundingClientRect().top, visible: visualViewport.height + visualViewport.offsetTop, value: node.value }));
+  assert.equal(value, 'Hola'); assert.ok(top >= 0 && top + 40 <= visible, `el campo empieza en ${top} y se ven ${visible}`);
   await back(); noErrors();
 });
 test('girar el teléfono no rompe la pantalla ni la recarga', async () => {

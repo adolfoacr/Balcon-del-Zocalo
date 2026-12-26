@@ -461,6 +461,25 @@ test('la Tienda aplica un descuento canjeado, y también vende en la versión de
   await page.evaluate(async () => { const { service } = await import('/app/store.js'); service.data.offers.push({ id: 'o', name: 'Diez por ciento', benefit: 'porcentaje', amount: 10, product_id: '', active: true, expires_at: '2099-01-01' }); service.data.codes.push({ id: 'c', offer_id: 'o', status: 'canjeado', redeemed_by: 'u-ana' }); service.become('cuenta'); (await import('/app/cart.js')).cart.set('pieza-2', 1); });
   await page.goto(`${base}&canal=ios#tienda/carrito`); await ready(page); await page.getByText('Diez por ciento: 10 % de descuento').waitFor(); await page.check('[value=recoger]'); await page.click('[data-pay]'); await page.getByText('Tu pedido es el').waitFor(); assert.match(await page.textContent('.lineas-pedido'), /Descuento−\$48.*Total\$432/); await close(page);
 });
+test('en la Tienda, compartir avisa si el navegador no deja copiar, y al salir un administrador ya no se ve lo oculto', async () => {
+  const page = await open('admin', '#tienda/pieza-2');
+  await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('NotAllowedError')) }, configurable: true }); }); await page.click('[data-share]'); await toast(page, 'No pudimos copiarlo');
+  await page.evaluate(async () => { (await import('/app/store.js')).service.data.shopProducts.find((item) => item.id === 'pieza-2').active = false; (await import('/app/views/tienda.js')).forgetCatalog(); });
+  await go(page, '#tienda'); await go(page, '#tienda/pieza-2'); await page.getByText('Oculta: solo la ven los administradores').waitFor();
+  await go(page, '#cuenta'); await page.click('[data-logout]'); await page.waitForTimeout(250); await go(page, '#tienda/pieza-2'); await page.getByText('Esta pieza ya no está en la Tienda').waitFor(); await close(page);
+});
+test('los pedidos de la Tienda se ven por partes, y una respuesta lenta no cambia el filtro elegido', async () => {
+  const page = await open('admin', '#inicio'); const count = () => page.locator('.fila-pedido').count();
+  const fill = (total, delivered) => page.evaluate(async ([amount, done]) => {
+    const { service } = await import('/app/store.js'); const paid = new Date().toISOString();
+    service.data.shopOrders = Array.from({ length: amount }, (_, index) => ({ id: `o-${index}`, number: 2000 + index, status: index < done ? 'entregado' : 'pagado', delivery: 'recoger', currency: 'mxn', subtotal_cents: 1000, shipping_cents: 0, total_cents: 1000, items: [{ name: 'Pieza', quantity: 1, unit_cents: 1000 }], paid_at: paid, email: 'a@b.mx', recipient: 'A', phone: '', address: null, tracking: '', test: false, needs_review: false }));
+  }, [total, delivered]);
+  await fill(20, 0); await go(page, '#admin/pedidos'); assert.equal(await count(), 20); assert.equal(await page.locator('[data-more]').count(), 0, 'con la página exacta no ofrece más');
+  await fill(43, 2); await go(page, '#admin'); await go(page, '#admin/pedidos'); assert.equal(await count(), 20); await page.click('[data-more]'); await page.waitForFunction(() => document.querySelectorAll('.fila-pedido').length === 40); await page.click('[data-more]'); await page.waitForFunction(() => document.querySelectorAll('.fila-pedido').length === 41); assert.equal(await page.locator('[data-more]').count(), 0);
+  // «Todos» tarda; mientras tanto se vuelve a «Por entregar».
+  await fill(3, 2); await page.evaluate(async () => { const { service } = await import('/app/store.js'); const rpc = service.rpc.bind(service); service.rpc = async (name, values) => { if (values?.p_open === false) await new Promise((resolve) => { setTimeout(resolve, 400); }); return rpc(name, values); }; });
+  await page.click('[data-open=false]'); await page.click('[data-open=true]'); await page.waitForTimeout(700); assert.equal(await count(), 1); await close(page);
+});
 test('volver del pago de la Tienda sin sesión explica dónde está el pedido', async () => {
   const page = await open('visitante', '#tienda/gracias/abc'); await page.getByText('ya puedes volver a ella').waitFor(); await close(page);
 });

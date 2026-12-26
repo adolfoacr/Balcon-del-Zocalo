@@ -5,7 +5,7 @@ import { photo, normalizeImage } from '../lib/image.js';
 import { service, state } from '../store.js';
 import { mountFields } from '../editor/fields.js';
 import { uploadPhoto } from '../editor/photo.js';
-import { emptyState, loadInto } from '../views/live.js';
+import { emptyState, loadInto, nextPage, EMPTY_LIST } from '../views/live.js';
 import { forgetCatalog, orderLines, ORDER_STATUS } from '../views/tienda.js';
 import { loadEditorStyles } from './content.js';
 
@@ -90,7 +90,6 @@ const mountDelivery = (box) => {
 };
 
 // ───── Pedidos ─────
-const PAGE = 30;
 const nextStatuses = (order) => ['pagado', 'preparando', order.delivery === 'envio' ? 'enviado' : 'listo', 'entregado'];
 const addressText = ({ recipient, address, phone }) => [recipient, address?.line1, address?.line2, [address?.postal_code, address?.city].filter(Boolean).join(' '), address?.state, phone && `Tel. ${phone}`].filter(Boolean).join('\n');
 const stripeLink = (order) => `https://dashboard.stripe.com/${order.test ? 'test/' : ''}payments/${encodeURIComponent(order.payment_id)}`;
@@ -100,15 +99,16 @@ const orderCard = (order) => html`<article class="tarjeta-suelta fila-pedido" da
   ${order.status !== 'reembolsado' && html`<form class="formulario"><div class="dos-campos iguales"><label>Estado<select name="status">${nextStatuses(order).map((status) => html`<option value="${status}" ${status === order.status && 'selected'}>${ORDER_STATUS[status]}</option>`)}</select></label>${order.delivery === 'envio' && html`<label>Paquetería y guía<input name="tracking" maxlength="200" value="${order.tracking}" placeholder="Opcional"></label>`}</div><div class="acciones"><button class="boton linea">Guardar</button></div></form>`}</article>`;
 
 export const mountShopOrders = (box) => {
-  let onlyOpen = true; let orders = [];
+  let onlyOpen = true; let orders = EMPTY_LIST;
   render(box, html`<p class="bajada">Al cambiar el estado a «En camino» o «Listo para recoger», la persona recibe un aviso en la app.</p><div class="chips">${[[true, 'Por entregar'], [false, 'Todos']].map(([value, label]) => html`<button type="button" class="chip" data-open="${value}" aria-pressed="${value === onlyOpen}">${label}</button>`)}</div><div data-list></div>`);
-  const list = $('[data-list]', box); const fetchPage = async (skip) => (await service.rpc('admin_shop_orders', { p_open: onlyOpen, p_take: PAGE, p_skip: skip })).items;
-  const view = () => (orders.length ? html`${orders.map(orderCard)}${orders.length % PAGE === 0 && html`<div class="acciones"><button type="button" class="boton linea" data-more>Ver más</button></div>`}` : emptyState(onlyOpen ? 'No hay pedidos por entregar' : 'Todavía no hay pedidos', 'Cuando alguien compre en la Tienda, su pedido aparece aquí.'));
-  const load = () => loadInto(list, async () => { orders = await fetchPage(0); }, view);
+  const list = $('[data-list]', box); const fetchPage = async ({ take, skip }) => (await service.rpc('admin_shop_orders', { p_open: onlyOpen, p_take: take, p_skip: skip })).items;
+  const view = () => (orders.items.length ? html`${orders.items.map(orderCard)}${orders.hasMore && html`<div class="acciones"><button type="button" class="boton linea" data-more>Ver más</button></div>`}` : emptyState(onlyOpen ? 'No hay pedidos por entregar' : 'Todavía no hay pedidos', 'Cuando alguien compre en la Tienda, su pedido aparece aquí.'));
+  const load = () => loadInto(list, () => nextPage(EMPTY_LIST, fetchPage), (first) => { orders = first; return view(); });
+  const loadMore = async () => { const before = orders; const longer = await nextPage(before, fetchPage); if (orders !== before) return; orders = longer; render(list, view()); }; // si mientras tanto se cambió de filtro, ya no toca
   box.addEventListener('click', (event) => {
     const tab = event.target.closest('[data-open]'); if (tab) { onlyOpen = tab.dataset.open === 'true'; $$('[data-open]', box).forEach((item) => item.setAttribute('aria-pressed', item === tab)); load(); }
-    const more = event.target.closest('[data-more]'); if (more) withBusy(more, async () => { orders.push(...await fetchPage(orders.length)); render(list, view()); });
-    if (event.target.closest('[data-copy]')) copyText(addressText(orders.find((order) => order.id === event.target.closest('[data-id]').dataset.id)));
+    const more = event.target.closest('[data-more]'); if (more) withBusy(more, loadMore);
+    if (event.target.closest('[data-copy]')) copyText(addressText(orders.items.find((order) => order.id === event.target.closest('[data-id]').dataset.id)));
   });
   box.addEventListener('submit', (event) => { event.preventDefault(); const form = event.target; withBusy($('.boton', form), async () => {
     const values = new FormData(form); await service.rpc('admin_set_shop_order', { p_order: form.closest('[data-id]').dataset.id, p_status: values.get('status'), p_tracking: values.get('tracking') ?? '' }); toast('Pedido actualizado'); await load();

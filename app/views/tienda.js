@@ -1,6 +1,6 @@
 // Tienda: catálogo con filtros, ficha de cada pieza, carrito, regreso del pago y pedidos.
 // Solo productos físicos, que Apple y Google piden cobrar fuera de sus tiendas: por eso se paga con Stripe en todas las versiones.
-import { html, $, $$, render, lines, money, formatDate, debounce, withBusy, toast } from '../lib/dom.js';
+import { html, $, $$, render, lines, money, formatDate, debounce, withBusy, toast, copyText } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
 import { service, state } from '../store.js';
@@ -16,7 +16,9 @@ const loadCatalog = async ({ latest = false } = {}) => {
   if (latest || !catalog || Date.now() - loadedAt > FRESH_FOR) { catalog = await service.rpc('shop_catalog'); loadedAt = Date.now(); }
   return catalog;
 };
-export const forgetCatalog = () => { catalog = null; };
+// Lo leído se conserva para la pantalla abierta; la siguiente pide uno nuevo.
+export const forgetCatalog = () => { loadedAt = 0; };
+addEventListener('sesion', forgetCatalog); // un administrador también recibe piezas ocultas: al salir no deben seguir a la vista
 
 const isSoldOut = (product) => product.available === 0;
 const limitOf = (product) => Math.min(product.available ?? MAX_PER_PIECE, MAX_PER_PIECE);
@@ -125,7 +127,7 @@ const mountProduct = async (box, id) => {
       const wanted = cart.quantityOf(id) + quantity; cart.set(id, Math.min(wanted, limit));
       toast(wanted > limit ? `Ya tienes en el carrito todas las que puedes comprar: ${limit}` : 'Agregado al carrito', wanted > limit ? 'error' : 'ok');
     }
-    if (event.target.closest('[data-share]')) { const data = { title: product.name, url: `${appURL()}#tienda/${id}` }; if (navigator.share) await navigator.share(data).catch(() => null); else { await navigator.clipboard.writeText(data.url); toast('Enlace copiado'); } }
+    if (event.target.closest('[data-share]')) { const data = { title: product.name, url: `${appURL()}#tienda/${id}` }; if (navigator.share) await navigator.share(data).catch(() => null); else await copyText(data.url, 'Enlace copiado'); }
   });
   return keepCartBar(box);
 };
@@ -142,11 +144,11 @@ const problemOf = ({ product, quantity }, delivery) => {
 };
 const cartRow = (row, delivery) => {
   const { id, product, quantity } = row; const problem = problemOf(row, delivery); const name = product?.name ?? 'Pieza retirada';
-  return html`<li data-id="${id}">${photo(product?.photos[0], { fallbackLabel: NO_PHOTO })}<div class="datos">${product ? html`<a href="#tienda/${id}"><b>${name}</b></a><span>${money(product.price_cents)} cada una</span>` : html`<b>${name}</b>`}${problem && html`<span class="problema">${problem}</span>`}</div>
+  return html`<li data-id="${id}">${photo(product?.photos[0], { fallbackLabel: NO_PHOTO })}<div class="nombre-pieza">${product ? html`<a href="#tienda/${id}"><b>${name}</b></a><span>${money(product.price_cents)} cada una</span>` : html`<b>${name}</b>`}${problem && html`<span class="problema">${problem}</span>`}</div>
     ${product && !isSoldOut(product) && stepper(quantity, limitOf(product), name)}<b class="importe">${product && money(product.price_cents * quantity)}</b><button type="button" class="redondo chico" data-remove aria-label="Quitar ${name}">${icon('basura')}</button></li>`;
 };
 // Los descuentos para «cualquier compra» también valen aquí; el servidor aplica el mejor y el total exacto se ve al pagar.
-const discountNote = () => state.account?.discounts?.filter((item) => !item.product_id).slice(0, 1).map((item) => html`<p class="regalo-linea">${icon('regalo')}${item.name}: ${item.benefit === 'porcentaje' ? `${item.amount} %` : money(item.amount)} de descuento. Se resta al pagar.</p>`);
+const discountNote = () => state.account?.discounts?.filter((item) => !item.product_id).slice(0, 1).map((item) => html`<p class="regalo-linea">${icon('regalo')}<span>${item.name}: ${item.benefit === 'porcentaje' ? `${item.amount} %` : money(item.amount)} de descuento. Se resta al pagar.</span></p>`);
 const cartView = ({ settings, products }) => {
   const rows = cartLines({ products });
   if (!rows.length) return html`<h1>Tu carrito</h1>${emptyState('Tu carrito está vacío', 'Lo que agregues en la Tienda aparece aquí.', linkButton('#tienda', 'Ver la Tienda'))}`;

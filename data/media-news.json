@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-26T02:18:35Z",
+ "updatedAt": "2026-12-26T09:51:24Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T02:18:35Z",
+   "lastOkAt": "2026-12-26T09:51:24Z",
    "items": [
     {
      "id": "external-d7d37e86ccf53e5b",
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-26T02:18:35Z",
+   "lastOkAt": "2026-12-26T09:51:24Z",
    "items": [
     {
      "id": "external-3133db7fd3673222",
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T02:18:35Z",
+   "lastOkAt": "2026-12-26T09:51:24Z",
    "items": [
     {
      "id": "external-f63bd2018c5c73ae",
@@ -241,8 +241,32 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T02:18:35Z",
+   "lastOkAt": "2026-12-26T09:51:24Z",
    "items": [
+    {
+     "id": "external-e61b0367b9c1c745",
+     "title": "Haz check-in en El Cortés, el nuevo hotel de la Roma",
+     "url": "https://foodandtravel.mx/viajes/haz-check-in-en-el-cortes-el-nuevo-hotel-de-la-roma/",
+     "excerpt": "Con apenas 15 habitaciones, sello Relais & Châteaux y la cocina de Lotti, este hotel boutique transforma una casona de aire afrancesado en un refugio de lujo sereno y amenidades de autor.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/El_Cortes_destacada.jpg",
+     "publishedAt": "2026-12-26T06:45:21Z"
+    },
+    {
+     "id": "external-920cbdba9208442d",
+     "title": "Las nuevas tasas turísticas que tendrás que pagar al viajar a Europa en 2027",
+     "url": "https://foodandtravel.mx/noticias/las-nuevas-tasas-turisticas-que-tendras-que-pagar-al-viajar-a-europa-en-2027/",
+     "excerpt": "Viajar a Europa en 2027 traerá nuevos gastos y requisitos para los turistas. Conoce qué ciudades aumentarán sus tasas turísticas, cuánto podrías pagar por hospedaje y qué cambios habrá en los controles fronterizos antes de organizar tu próximo viaje.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Europa_2027_destacada.jpg",
+     "publishedAt": "2026-12-26T06:43:58Z"
+    },
+    {
+     "id": "external-93f4ca43af441885",
+     "title": "Dónde comer en Huatulco: 15 restaurantes que merecen una visita en tu viaje",
+     "url": "https://foodandtravel.mx/sabores/donde-comer-en-huatulco-15-restaurantes-que-merecen-una-visita-en-tu-viaje/",
+     "excerpt": "De Santa Cruz a La Bocana, descubre 15 restaurantes en Huatulco donde encontrarás cocina oaxaqueña, mariscos del Pacífico y propuestas internacionales para todos los antojos.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Restaurantes_Huatulco_destacada.jpg",
+     "publishedAt": "2026-12-26T06:18:49Z"
+    },
     {
      "id": "external-c2a741f48f1a18c4",
      "title": "¿Qué hay detrás de los tradicionales romeritos navideños?",
@@ -266,30 +290,6 @@
      "excerpt": "¿Se te antoja algo rico, fresco y con burbujas? Peñafiel Agua Mineral es el ingrediente perfecto para preparar mocktails deliciosos gracias a su burbuja duradera. La mixóloga Fabiola Padilla, de Bekeb, en San Miguel de Allende, creó cuatro recetas fáciles…",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Penafiel_Bekeb_mocktails_destacada_1.jpg",
      "publishedAt": "2026-12-25T12:06:14Z"
-    },
-    {
-     "id": "external-7c4cc1b61d6d3256",
-     "title": "Qué hacer en Mallorca: dónde dormir, comer y navegar en la isla",
-     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/que-hacer-en-mallorca-donde-dormir-comer-y-navegar-en-la-isla/",
-     "excerpt": "Si estás planeando tu próximo viaje al Mediterráneo y te preguntas qué hacer en Mallorca, esta guía reúne hoteles, gastronomía local y los mejores clubes náuticos.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Mallorca_destacada.jpg",
-     "publishedAt": "2026-12-24T12:55:34Z"
-    },
-    {
-     "id": "external-b6857a909ae4401d",
-     "title": "Zuma Cabo: el nuevo hotspot gastronómico de Los Cabos que tienes que conocer",
-     "url": "https://foodandtravel.mx/sabores/zuma-cabo-el-nuevo-hotspot-gastronomico-de-los-cabos-que-tienes-que-conocer/",
-     "excerpt": "Zuma Cabo, el primer restaurante de la marca inglesa en México, sobresale por su propuesta de cocina japonesa contemporánea, su diseño inspirado en Baja California Sur y una ubicación privilegiada en Los Cabos.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Zuma_Los_Cabos_destacada_1.jpg",
-     "publishedAt": "2026-12-24T12:07:04Z"
-    },
-    {
-     "id": "external-d7fdf02b141fb6e8",
-     "title": "Platillos navideños del mundo: qué se come en otros países",
-     "url": "https://foodandtravel.mx/sabores/platillos-navidenos-del-mundo-que-se-come-en-otros-paises/",
-     "excerpt": "Desde las hallacas venezolanas hasta el pollo frito japonés, descubre qué platillos navideños se preparan en diferentes partes del mundo.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/platillos_Navidad_mundo_destacada_3.jpg",
-     "publishedAt": "2026-12-24T11:02:08Z"
     }
    ]
   },
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T02:18:35Z",
+   "lastOkAt": "2026-12-26T09:51:24Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

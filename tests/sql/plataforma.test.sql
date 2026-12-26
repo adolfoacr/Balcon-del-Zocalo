@@ -55,6 +55,9 @@ select t.fails(format('select public.report_content(%L,%L,%L)','topic',j#>>'{}',
 
 select set_config('test.uid','00000000-0000-0000-0000-000000000002',false);
 select public.forum_post_reply((j#>>'{}')::uuid,'A 55 grados por 10 horas.') from t.v where k='tema';
+select set_config('test.uid','00000000-0000-0000-0000-000000000001',false);
+select t.ok((select count(*)=1 from public.my_notifications() n join t.v on v.k='tema' where n.kind='forum_reply' and n.data->>'topic'=v.j#>>'{}'),'el aviso de una respuesta lleva a su tema');
+select set_config('test.uid','00000000-0000-0000-0000-000000000002',false);
 select t.fails(format('select public.delete_content(%L,%L)','topic',j#>>'{}'),'content_not_found','no se borra lo ajeno') from t.v where k='tema';
 select public.report_content('topic',(j#>>'{}')::uuid,'spam') from t.v where k='tema'; select public.report_content('topic',(j#>>'{}')::uuid,'spam') from t.v where k='tema';
 select set_config('test.uid','00000000-0000-0000-0000-000000000003',false); select public.report_content('topic',(j#>>'{}')::uuid,'acoso') from t.v where k='tema';

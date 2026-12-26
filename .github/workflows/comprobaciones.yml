@@ -59,3 +59,5 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: node --test --test-name-pattern="${{ matrix.parte }}" tests/navegador.test.mjs
+      - if: strategy.job-index == 0
+        run: node --test tests/condiciones.test.mjs

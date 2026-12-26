@@ -36,6 +36,7 @@ export const toServiceError = (status, data) => {
   const code = data?.code || data?.error_code || '';
   const reason = String(data?.message || data?.msg || data?.error_description || data?.error || '');
   if (code === 'PGRST202' || code === 'PGRST205' || code === '42P01' || code === '42883') return new ServiceError('Esta función estará disponible cuando se active la actualización de la base de datos.', PENDING_ACTIVATION, status);
+  if (code === '22P02') return new ServiceError(REASONS.content_not_found, 'content_not_found', status); // un enlace incompleto no apunta a nada
   const known = AUTH[code] ?? AUTH[reason] ?? REASONS[reason] ?? (code === '40001' ? REASONS.revision_conflict : null);
   if (known) return new ServiceError(known, REASONS[reason] ? reason : code, status);
   if (/smtp|sending .*email/i.test(reason)) return new ServiceError('No pudimos enviar el correo. Intenta más tarde.', code, status);

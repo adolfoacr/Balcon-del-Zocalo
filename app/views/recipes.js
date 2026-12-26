@@ -1,5 +1,5 @@
 // Recetario: buscador, categorías, favoritos y ficha de receta.
-import { html, $, render, debounce, formatDate, paragraphs, toast, linkAttributes, lines } from '../lib/dom.js';
+import { html, $, render, debounce, formatDate, paragraphs, toast, linkAttributes, lines, withBusy, copyText } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
 import { service, state, allRecipes, findRecipe, favorites, toggleFavorite, canOpen } from '../store.js';
@@ -35,15 +35,17 @@ export const mountRecipeBook = (box, context) => {
     if (chip || event.target.closest('[data-clear]')) { memory.filter = chip?.dataset.filter ?? 'Todos'; memory.kind = ''; keepAddress(); drawKinds(); if (!chip) { memory.query = ''; $('input', box).value = ''; } box.querySelectorAll('[data-filter]').forEach((item) => item.setAttribute('aria-pressed', item.dataset.filter === memory.filter)); draw(); }
     const kind = event.target.closest('[data-kind]');
     if (kind) { memory.kind = kind.dataset.kind; keepAddress(); box.querySelectorAll('[data-kind]').forEach((item) => item.setAttribute('aria-pressed', item === kind)); draw(); }
-    if (event.target.closest('[data-favorite]') && memory.filter === 'Favoritos') setTimeout(draw, 50);
   });
   $('input', box).addEventListener('input', debounce((event) => { memory.query = event.target.value; draw(); }, 120));
   drawKinds(); draw();
+  const redrawSaved = () => { if (memory.filter === 'Favoritos') draw(); };
+  addEventListener('favoritos', redrawSaved); return () => removeEventListener('favoritos', redrawSaved);
 };
 // Un solo punto escucha todos los corazones de la app.
 export const listenFavorites = () => document.addEventListener('click', async (event) => {
   const heart = event.target.closest('[data-favorite]'); if (!heart || state.editing) return;
-  event.preventDefault(); const on = await toggleFavorite(heart.dataset.favorite); heart.setAttribute('aria-pressed', on); toast(on ? 'Guardada en Favoritos' : 'Quitada de Favoritos');
+  event.preventDefault(); const on = heart.getAttribute('aria-pressed') !== 'true'; heart.setAttribute('aria-pressed', on);
+  await withBusy(heart, async () => { try { await toggleFavorite(heart.dataset.favorite, on); } catch (error) { heart.setAttribute('aria-pressed', !on); throw error; } toast(on ? 'Guardada en Favoritos' : 'Quitada de Favoritos'); dispatchEvent(new Event('favoritos')); });
 });
 
 const wall = () => html`<div class="muro">${icon('candado')}<h2>Receta para suscriptores</h2><p>Con la suscripción ves los ingredientes, la preparación y los cuidados de todas las recetas.</p>${config.features.plans && html`<a class="boton dorado" href="#planes">Ver planes</a>`}${!service.user && html`<a class="boton linea" href="#cuenta">Ya tengo cuenta</a>`}</div>`;
@@ -63,7 +65,7 @@ export const recipePage = {
     if (recipe.access !== 'suscripcion') render(body, preparation(recipe));
     else if (!canOpen(recipe)) render(body, wall());
     else loadInto(body, () => service.rpc('get_premium', { p_id: recipe.id }), (content) => preparation({ ...recipe, ...content, ingredients: content?.ingredients ?? recipe.ingredients, steps: content?.steps ?? recipe.steps }));
-    $('[data-share]', root)?.addEventListener('click', async () => { const data = { title: recipe.name, url: appURL() + location.hash }; if (navigator.share) await navigator.share(data).catch(() => null); else { await navigator.clipboard.writeText(data.url); toast('Enlace copiado'); } });
+    $('[data-share]', root)?.addEventListener('click', async () => { const data = { title: recipe.name, url: appURL() + location.hash }; if (navigator.share) await navigator.share(data).catch(() => null); else await copyText(data.url, 'Enlace copiado'); });
   },
 };
 

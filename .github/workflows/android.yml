@@ -56,9 +56,14 @@ jobs:
           path: |
             android/android/app/build/outputs/apk/debug/app-debug.apk
             android/android/app/build/outputs/apk/release/app-release.apk
+      # Para instalarla en un teléfono propio. Cada una lleva una llave distinta: hay que quitar la anterior.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: id-balcon-para-instalar
+          path: android/android/app/build/outputs/apk/release/app-release.apk
 
   probar:
-    name: Recorrerla en Android ${{ matrix.version }}${{ matrix.vuelta && format(' ({0})', matrix.vuelta) }}
+    name: Recorrerla en Android ${{ matrix.version }}
     needs: armar
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -69,11 +74,6 @@ jobs:
         include:
           - { version: 16, api: 36 }
           - { version: 14, api: 34 }
-          - { version: 14, api: 34, vuelta: 2 }
-          - { version: 14, api: 34, vuelta: 3 }
-          - { version: 14, api: 34, vuelta: 4 }
-          - { version: 14, api: 34, vuelta: 5 }
-          - { version: 14, api: 34, vuelta: 6 }
           - { version: 11, api: 30 }
     steps:
       - uses: actions/checkout@v4
@@ -113,6 +113,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capturas-android-${{ matrix.version }}${{ matrix.vuelta && format('-{0}', matrix.vuelta) }}
+          name: capturas-android-${{ matrix.version }}
           path: android/capturas
           if-no-files-found: ignore

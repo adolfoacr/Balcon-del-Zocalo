@@ -38,14 +38,19 @@ const launch = async () => {
 const go = async (hash) => { await page.evaluate((next) => { location.hash = next; }, hash); await wait(500); };
 const become = async (person) => { await page.evaluate(async (who) => { (await import('/app/store.js')).service.become(who); }, person); await page.reload(); await ready(); await wait(300); };
 const hash = () => page.evaluate(() => location.hash);
+// Otra app que apenas está abriendo puede volver a ponerse enfrente: se insiste hasta que esta se quede.
+const comeBack = () => until('regresa a la app', async () => {
+  if ((await inFront()) !== APP) await shell(`am start -n ${APP}/.MainActivity`);
+  await wait(1200); return (await inFront()) === APP;
+}, 8);
 const noErrors = () => assert.deepEqual(page.errors, []);
 
 before(async () => {
   await mkdir(PHOTOS, { recursive: true }); [phone] = await _android.devices(); assert.ok(phone, 'no hay un Android encendido');
   phone.setDefaultTimeout(60_000); await launch();
 });
-// Si un recorrido cerró la app, ese falla; los demás empiezan con la app abierta otra vez.
-beforeEach(async () => { if (page.isClosed()) await launch(); });
+// Si un recorrido cerró la app o la dejó atrás, ese falla; los demás empiezan con la app abierta otra vez.
+beforeEach(async () => { if (page.isClosed() || (await inFront()) !== APP) await launch(); });
 after(async () => { await phone?.close(); });
 
 test('la app abre completa y nada queda debajo de la hora ni de los botones del teléfono', async () => {
@@ -70,12 +75,12 @@ test('el botón de regresar cierra ventanas, vuelve a la pantalla anterior y des
   await go('#cuenta'); await become('cuenta'); await page.click('[data-delete-account]'); await page.waitForSelector('dialog[open]'); await back();
   assert.equal(await page.locator('dialog[open]').count(), 0, 'la ventana se cierra'); assert.equal(await hash(), '#cuenta', 'y la pantalla no cambia');
   await go('#inicio'); await back(); await until('sale de la app', async () => (await inFront()) !== APP);
-  await shell(`am start -n ${APP}/.MainActivity`); await until('vuelve donde estaba', async () => (await inFront()) === APP); noErrors();
+  await comeBack(); noErrors();
 });
 test('los enlaces a otros sitios abren el navegador y la app sigue donde estaba', async () => {
   for (const open of [() => page.evaluate(() => { const link = Object.assign(document.createElement('a'), { href: 'https://www.opentable.com.mx/', target: '_blank' }); document.body.append(link); link.click(); link.remove(); }), () => page.evaluate(() => { location.assign('https://checkout.stripe.com/'); })]) {
     await go('#visitanos'); await open(); await until('se abre el navegador', async () => { const app = await inFront(); return app && app !== APP; });
-    await shell(`am start -n ${APP}/.MainActivity`); await until('regresa a la app', async () => (await inFront()) === APP); assert.equal(await hash(), '#visitanos');
+    await comeBack(); assert.equal(await hash(), '#visitanos');
   }
 });
 test('compartir una receta abre la ventana del teléfono con la dirección de la web', async () => {

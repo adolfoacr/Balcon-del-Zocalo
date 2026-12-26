@@ -20,7 +20,7 @@ body{margin:0;background:#1c1b1a;color:#f3efe2;font:17px/1.6 system-ui,sans-seri
 </main>
 <script type="module">
 // Todo va en una sola transacción: si algo falla, la base queda como estaba.
-const FILES = ['turno', 'setup', 'upgrade-public-work', 'upgrade-work-delete', 'notifications', 'plataforma'];
+const FILES = ['turno', 'setup', 'upgrade-public-work', 'upgrade-work-delete', 'notifications', 'plataforma', 'tienda'];
 const status = document.querySelector('#estado');
 const page = await (await fetch('index.html')).text();
 const project = new URL(JSON.parse(page.match(/id="service-config">(.*?)<\/script>/s)[1]).url).hostname.split('.')[0];

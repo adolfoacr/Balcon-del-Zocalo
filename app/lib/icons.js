@@ -13,6 +13,7 @@ const PATHS = {
   foto: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01', campana: 'M6 17V10a6 6 0 0 1 12 0v7l2 2H4zM10 21h4', regalo: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.500C6 7 9 7 12 7zM12 7c2-4 6-4 6-1.500C18 7 15 7 12 7z',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2', alerta: 'M12 4l9 16H3zM12 10v4M12 17h.01', reloj: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', descargar: 'M12 4v11M7 11l5 5 5-5M4 20h16', enviar: 'M4 12 20 4l-5 16-3.500-6.500z',
   deshacer: 'M8 6 4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3', rehacer: 'M16 6l4 4-4 4M20 10H10a5 5 0 0 0 0 10h3', telefono: 'M7 3h10v18H7zM11 18h2', computadora: 'M3 5h18v11H3zM8 20h8M12 16v4', mover: 'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01', externo: 'M14 4h6v6M20 4 10 14M18 14v6H4V6h6', listo: 'M5 12.500l4.500 4.500L19 7.500', bandera: 'M5 21V4h12l-2 4 2 4H5',
+  tienda: 'M5 8h14l1 13H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4', carrito: 'M2 4h3l2.500 11h10.500l2-8H6M9 20h.01M17 20h.01',
   ajustes: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', salir: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
 };
 export const icon = (name, className = '') => raw(`<svg class="icono ${className}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[name] ?? PATHS.estrella}"/></svg>`);

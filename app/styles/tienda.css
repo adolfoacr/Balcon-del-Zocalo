@@ -1,0 +1,38 @@
+/* Tienda: catálogo, filtros, ficha de cada pieza, carrito y pedidos. */
+.pieza,.resumen,.pedido{--t-titulo:var(--t-tarjeta);--t-subtitulo:var(--t-subtitulo-chico)}
+.rejilla-piezas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:34px 22px}
+.pieza{min-width:0}.pieza a{display:block;text-decoration:none}.pieza .foto{aspect-ratio:1}.pieza h3{margin-top:14px}.precio{margin-top:9px;font-weight:700;font-variant-numeric:lining-nums tabular-nums}.pieza.agotada .foto{opacity:.5}
+.aviso-pieza{margin-top:4px;color:var(--dorado);font-size:var(--t-nota);font-weight:700}
+@media(hover:hover){.pieza a:hover .precio{text-decoration:underline;text-underline-offset:4px}}
+.cuantas-piezas{margin-bottom:14px;min-height:1.6em}.abrir-filtros{min-height:50px;padding-inline:20px}.abrir-filtros[aria-expanded=true]{background:var(--panel);border-color:var(--panel)}
+.panel-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px;align-items:start;margin:-8px 0 24px;padding:22px;border-radius:var(--radio);background:var(--elevado)}
+.panel-filtros>label,.panel-filtros legend{font-weight:700}.panel-filtros>label{display:grid;gap:7px}.panel-filtros legend{padding:0;margin-bottom:7px}.panel-filtros .rango{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.casillas{display:grid;gap:2px;align-self:end}.casillas .casilla{display:flex;gap:12px;align-items:center;min-height:44px}
+
+:is(.pieza,.fotos-pieza,.lineas-carrito) .foto-vacia{background:var(--panel)}:is(.pieza,.fotos-pieza) .foto-vacia .icono{width:clamp(34px,22%,72px);height:auto;stroke-width:1.2}.foto-vacia b:has(.icono){display:contents}
+.barra-carrito{position:fixed;z-index:25;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:12px;align-items:center;min-height:54px;padding:12px 26px;border-radius:99px;background:var(--dorado);color:var(--sobre-dorado);font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 10px 34px #0009;font-variant-numeric:lining-nums tabular-nums}
+.barra-carrito b{padding-left:14px;border-left:1.5px solid color-mix(in srgb,currentColor 35%,transparent)}
+body:has(.barra-carrito:not([hidden])) #avisos{bottom:calc(92px + env(safe-area-inset-bottom))}[data-ruta=tienda] :is(.pagina,.pagina-secciones){padding-bottom:110px}
+
+.ficha-pieza{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(26px,5vw,72px);align-items:start}.ficha-pieza>*{min-width:0}.ficha-pieza .precio{font-size:var(--t-subtitulo)}.ficha-pieza .descripcion{margin-top:26px;overflow-wrap:anywhere}
+.fotos-pieza{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:32px;overscroll-behavior-x:contain}.fotos-pieza .foto{flex:0 0 100%;aspect-ratio:1;border-radius:0;scroll-snap-align:start}
+.miniaturas{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding:3px}.miniaturas button{flex:0 0 68px;border-radius:14px}.miniaturas .foto{aspect-ratio:1;border-radius:14px}.miniaturas [aria-pressed=true]{outline:2.5px solid var(--dorado);outline-offset:1px}
+[data-shop] h1{margin-bottom:14px}.entregas{display:grid;gap:14px;margin-top:26px;padding-top:22px;border-top:1px solid var(--borde)}.entregas li{display:flex;gap:14px;align-items:flex-start;color:var(--suave);font-size:var(--t-nota)}.entregas .icono{color:var(--dorado);margin-top:2px}.entregas b{color:var(--texto)}
+.cantidad{display:inline-flex;align-items:center;border:1.5px solid var(--borde);border-radius:99px}.cantidad button{width:46px;height:46px;font-size:1.3rem;line-height:1;border-radius:50%}.cantidad button:disabled{opacity:.35;cursor:default}.cantidad output{min-width:1.8em;text-align:center;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+
+.carrito{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(26px,4vw,56px);align-items:start;margin-top:26px}.carrito>*{min-width:0}
+.lineas-carrito li{display:grid;grid-template-columns:84px minmax(0,1fr) auto auto auto;gap:8px 18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--borde)}.lineas-carrito li:first-child{padding-top:0}.lineas-carrito .foto{width:84px;aspect-ratio:1;border-radius:14px;padding:0}
+.lineas-carrito [data-remove]{justify-self:end}.lineas-carrito .nombre-pieza{display:grid;gap:2px}.lineas-carrito .nombre-pieza a{text-decoration:none}.lineas-carrito .nombre-pieza a:hover b{text-decoration:underline;text-underline-offset:3px}.lineas-carrito .nombre-pieza span{color:var(--suave);font-size:var(--t-nota)}.lineas-carrito .nombre-pieza .problema{color:var(--error);font-weight:700}.importe{min-width:5em;text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.resumen{display:grid;gap:16px}.resumen .opciones legend{font-weight:700;margin-bottom:6px}.resumen .opciones label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}.resumen .opciones input{margin-top:2px}.resumen small{display:block;color:var(--suave);font-size:var(--t-nota)}.resumen .regalo-linea{flex-wrap:nowrap;margin:0}.resumen .regalo-linea span{min-width:0;overflow-wrap:anywhere}.resumen .boton{width:100%}
+.cuentas{display:grid;gap:8px;padding-top:16px;border-top:1px solid var(--borde)}.cuentas div,.lineas-pedido li{display:flex;justify-content:space-between;gap:18px}.cuentas dd,.lineas-pedido :last-child{font-variant-numeric:lining-nums tabular-nums}.cuentas .total{font-weight:700;font-size:1.06rem}
+.lineas-pedido{display:grid;gap:7px;margin-top:12px}.lineas-pedido span:first-child{min-width:0;overflow-wrap:anywhere}.lineas-pedido .total{padding-top:9px;border-top:1px solid var(--borde)}.angosta .tarjeta-suelta{margin-top:26px}
+.pedido{padding:16px 0;border-bottom:1px solid var(--borde)}.pedido:first-child{padding-top:0}.pedido>p:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:center}.pedidos+.suave{margin-top:16px}
+.etiqueta-pedido{font-size:.84rem;font-weight:700;padding:5px 12px;border-radius:99px;background:#4a3d20;color:var(--dorado-fuerte)}
+
+@media(max-width:940px){.barra-carrito{bottom:calc(80px + env(safe-area-inset-bottom))}body:has(.barra-carrito:not([hidden])) #avisos{bottom:calc(148px + env(safe-area-inset-bottom))}.carrito{grid-template-columns:1fr}}
+@media(max-width:860px){.ficha-pieza{grid-template-columns:1fr}.fotos-pieza{border-radius:var(--radio)}.rejilla-piezas{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}.panel-filtros{grid-template-columns:1fr}}
+@media(max-width:560px){.barra-filtros:has(.abrir-filtros) .buscador{flex:1 1 150px}.lineas-carrito li{grid-template-columns:72px minmax(0,1fr) auto}.lineas-carrito .foto{width:72px;grid-row:1/3}.lineas-carrito .cantidad{grid-column:2;grid-row:2;justify-self:start}.lineas-carrito .nombre-pieza{grid-column:2}.lineas-carrito [data-remove]{grid-column:3;grid-row:1}.lineas-carrito .importe{grid-column:3;grid-row:2;min-width:0}}
+
+/* Panel */
+.fotos-producto .acciones{margin:10px 0}.bajada+.chips{margin-top:20px}.fila-pedido .dos-campos.iguales{gap:18px 40px}
+.fila-pedido{margin-top:16px}.fila-pedido header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.fila-pedido header h2{margin:0 auto 0 0}.fila-pedido .dos-campos{margin-top:18px}.fila-pedido address{font-style:normal;overflow-wrap:anywhere}.fila-pedido .formulario{margin-top:18px}.fila-pedido .suave{margin-top:4px}

@@ -46,14 +46,14 @@ const swipe = async (page, selector, distance, { hold = false } = {}) => {
 };
 const site = (page) => page.evaluate(async () => structuredClone((await import('/app/store.js')).state.site));
 
-const ROUTES = ['#inicio', '#conocer', '#recetario', '#recetario/libro-kombucha', '#libro', '#comunidad', '#comunidad/foro', '#comunidad/foro/t-1', '#comunidad/comparte', '#medio', '#visitanos', '#planes', '#canjear', '#cuenta', '#cuenta/crear', '#contacto', '#normas', '#privacidad', '#terminos'];
+const ROUTES = ['#inicio', '#conocer', '#recetario', '#recetario/libro-kombucha', '#libro', '#tienda', '#tienda/pieza-1', '#tienda/carrito', '#tienda/gracias/x', '#comunidad', '#comunidad/foro', '#comunidad/foro/t-1', '#comunidad/comparte', '#medio', '#visitanos', '#planes', '#canjear', '#cuenta', '#cuenta/crear', '#contacto', '#normas', '#privacidad', '#terminos'];
 for (const [name, viewport] of [['teléfono', PHONE], ['teléfono chico', { width: 340, height: 640 }], ['tableta', { width: 820, height: 1100 }], ['computadora', DESK]]) test(`ninguna pantalla se desborda en ${name}`, async () => {
   const page = await open('visitante', '#inicio', viewport);
   for (const route of ROUTES) { await go(page, route); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${route} se pasa ${extra} px`); }
   await close(page);
 });
 test('el encabezado cabe completo y todo usa las letras de la casa', async () => {
-  for (const [person, width] of [['visitante', 340], ['admin', 340], ['admin', 390]]) {
+  for (const [person, width] of [['visitante', 340], ['admin', 340], ['admin', 390], ['admin', 950], ['admin', 1100]]) {
     const page = await open(person, '#inicio', { width, height: 700 }); const right = await page.locator('#encabezado a:visible').evaluateAll((links) => Math.max(...links.map((link) => link.getBoundingClientRect().right))); assert.ok(right <= width - 8, `${person} a ${width} px llega a ${right}`);
     assert.deepEqual(await page.evaluate(() => [...new Set([...document.querySelectorAll('body *')].map((node) => getComputedStyle(node).fontFamily.split(',')[0]))]), ['Raleway']); assert.equal(await page.evaluate(() => document.fonts.check('700 20px Raleway', 'Ññáéíóú¿¡+0123')), true); await close(page);
   }
@@ -364,7 +364,7 @@ const openIPhone = async (person, hash) => {
 test('la versión de iPhone no ofrece Stripe ni códigos QR', async () => {
   const page = await openIPhone('cuenta', '#inicio');
   for (const route of ['#inicio', '#planes', '#canjear', '#libro', '#cuenta', '#recetario']) { await go(page, route); assert.equal(await page.locator('[data-portal], a[href="#canjear"]:visible').count(), 0, route); assert.equal(await page.getByText(/Stripe|canjéalo/i).count(), 0, route); }
-  await go(page, '#terminos'); await page.getByText('el cobro se hace a tu cuenta de Apple').waitFor(); assert.equal(await page.locator('.prosa').getByText(/Stripe|código|regalo|arrepentirte/i).count(), 0, 'los términos del iPhone solo explican la compra de Apple');
+  await go(page, '#terminos'); await page.getByText('el cobro se hace a tu cuenta de Apple').waitFor(); assert.equal(await page.locator('.prosa').getByText(/código|regalo|Administrar pagos/i).count(), 0, 'en los términos del iPhone Stripe solo aparece por la Tienda');
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0); await close(page);
 });
 test('en el iPhone la suscripción se compra con Apple y queda en la cuenta', async () => {
@@ -383,7 +383,7 @@ test('en el iPhone el libro se compra aparte y sin cuenta se pide entrar', async
 });
 test('la barra del teléfono se desliza y deja a la vista la sección abierta', async () => {
   const page = await open('visitante', '#inicio', PHONE); const strip = page.locator('#barra-telefono > div');
-  assert.deepEqual(await strip.locator('a').evaluateAll((links) => links.map((link) => link.dataset.nav)), ['inicio', 'recetario', 'libro', 'comunidad', 'medio', 'visitanos', 'conocer', 'planes', 'cuenta']);
+  assert.deepEqual(await strip.locator('a').evaluateAll((links) => links.map((link) => link.dataset.nav)), ['inicio', 'recetario', 'libro', 'tienda', 'comunidad', 'medio', 'visitanos', 'conocer', 'planes', 'cuenta']);
   assert.equal(await strip.getAttribute('class'), 'sigue-derecha');
   for (const id of ['visitanos', 'cuenta', 'conocer', 'inicio']) {
     await strip.locator(`[data-nav=${id}]`).click(); await page.waitForTimeout(250);
@@ -407,4 +407,79 @@ test('la app toma la versión recién publicada al abrirla y al volver a ella, y
   version = 2; const second = await visit(); assert.equal(await seen(second), '2', 'al abrirla');
   version = 3; await second.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await second.waitForFunction(() => document.body.dataset.version === '3');
   await context.setOffline(true); const offline = await visit(); assert.equal(await seen(offline), '3', 'sin conexión'); assert.ok(await offline.locator('#barra-telefono a').count());
+});
+
+// ───── Tienda ─────
+const names = (page) => page.$$eval('.pieza h3', (nodes) => nodes.map((node) => node.textContent));
+test('la Tienda se filtra por categoría, texto, precio, existencias y entrega, y se ordena', async () => {
+  const page = await open('visitante', '#tienda'); assert.equal((await names(page)).length, 6); assert.equal((await names(page))[0], 'Estatuilla de ejemplo');
+  await page.click('[data-category="Platos"]'); assert.deepEqual((await names(page)).sort(), ['Cuenco de ejemplo', 'Plato extendido de ejemplo', 'Plato hondo de ejemplo']); assert.equal(await page.evaluate(() => location.hash), '#tienda/categoria/platos');
+  await page.click('[data-filters]'); await page.check('[name=available]'); assert.equal((await names(page)).length, 2);
+  await page.selectOption('[name=order]', 'baratos'); assert.deepEqual(await names(page), ['Plato hondo de ejemplo', 'Plato extendido de ejemplo']);
+  await page.fill('[name=min]', '500'); await page.waitForTimeout(200); assert.deepEqual(await names(page), ['Plato extendido de ejemplo']); assert.match(await page.textContent('[data-filters]'), /Filtros \(3\)/);
+  // Al volver de una pieza, los filtros siguen puestos; un enlace a otra categoría la abre.
+  await page.click('.rejilla-piezas a'); await page.getByRole('heading', { name: 'Plato extendido de ejemplo' }).waitFor(); await page.goBack(); await page.waitForSelector('.rejilla-piezas a'); assert.equal((await names(page)).length, 1);
+  await page.fill('[name=query]', 'no existe'); await page.getByText('No encontramos piezas').waitFor(); await page.click('[data-clear]'); assert.equal((await names(page)).length, 6);
+  await page.fill('[name=query]', 'ESTATUILLA grande'); await page.waitForTimeout(200); assert.deepEqual(await names(page), ['Estatuilla grande de ejemplo']); await page.check('[name=ships]'); assert.equal((await names(page)).length, 0);
+  await close(page);
+});
+test('en la Tienda se compra con envío, y el pedido pasa del panel a Mi cuenta', async () => {
+  const page = await open('visitante', '#tienda/pieza-1', PHONE);
+  await page.click('[data-step="1"]'); assert.equal(await page.isDisabled('[data-step="1"]'), true, 'no deja pedir más de las que hay'); await page.click('[data-add]'); await toast(page, 'Agregado al carrito');
+  await page.click('[data-add]'); await toast(page, 'Ya tienes en el carrito todas'); await page.click('.barra-carrito'); await page.waitForSelector('.resumen');
+  assert.match(await page.textContent('.cuentas'), /\$2,900.*Gratis.*\$2,900/); await page.click('[data-step="-1"]'); assert.match(await page.textContent('.cuentas'), /\$1,450.*\$180.*\$1,630/);
+  await page.check('[value=recoger]'); assert.match(await page.textContent('.total'), /\$1,450/); await page.check('[value=envio]');
+  await page.click('[data-pay]'); await page.getByText('Tu carrito te espera').waitFor(); await page.click('[data-go=entrar]'); await page.waitForTimeout(200);
+  await become(page, 'cuenta'); await go(page, '#tienda/carrito'); await page.click('[data-pay]'); await page.getByText('Tu pedido es el 1001').waitFor();
+  assert.equal(await page.evaluate(async () => (await import('/app/cart.js')).cart.items.length), 0, 'el carrito queda vacío');
+  await become(page, 'admin'); await go(page, '#admin'); await page.getByText('1 pedido por entregar').waitFor(); await go(page, '#admin/pedidos'); assert.match(await page.textContent('.fila-pedido'), /Calle de ejemplo 10/);
+  await page.selectOption('[name=status]', 'enviado'); await page.fill('[name=tracking]', 'DHL 123'); await page.click('.fila-pedido form .boton'); await toast(page, 'Pedido actualizado');
+  await become(page, 'cuenta'); await go(page, '#cuenta'); const orders = await page.textContent('[data-orders]'); assert.match(orders, /Pedido 1001.*En camino/); assert.match(orders, /DHL 123/); await page.getByText('Tu pedido 1001 va en camino').waitFor();
+  await become(page, 'otra'); await go(page, '#cuenta'); assert.equal(await page.isVisible('[data-orders]'), false, 'nadie más lo ve'); await close(page);
+});
+test('el carrito de la Tienda avisa lo que ya no se puede comprar y no deja pagarlo', async () => {
+  const page = await open('cuenta', '#tienda');
+  await page.evaluate(async () => { const { cart } = await import('/app/cart.js'); cart.set('pieza-4', 1); cart.set('pieza-6', 1); cart.set('borrada', 1); cart.choose('envio'); }); await go(page, '#tienda/carrito');
+  const text = await page.textContent('.lineas-carrito'); for (const part of ['Esta pieza no se envía', 'Se agotó', 'Ya no está a la venta']) assert.ok(text.includes(part), part); assert.equal(await page.isDisabled('[data-pay]'), true);
+  await page.click('[data-id=borrada] [data-remove]'); await page.click('[data-id=pieza-6] [data-remove]'); await page.check('[value=recoger]'); assert.equal(await page.isDisabled('[data-pay]'), false);
+  // Alguien se lleva la última mientras tanto: no se cobra y el carrito lo dice.
+  await page.evaluate(async () => { (await import('/app/store.js')).service.data.shopProducts.find((item) => item.id === 'pieza-4').stock = 0; }); await page.click('[data-pay]'); await toast(page, 'Alguien se adelantó'); await page.locator('.problema', { hasText: 'Se agotó' }).waitFor();
+  page.errors = page.errors.filter((error) => !error.includes('Alguien se adelantó')); await close(page);
+});
+test('un administrador da de alta un producto de la Tienda con fotos, lo oculta y define las entregas', async () => {
+  const page = await open('admin', '#admin/tienda/nuevo');
+  await page.fill('[name=name]', 'Plato azul'); await page.fill('[name=category]', 'Platos'); await page.fill('[name=price]', '1250.50'); await page.fill('[name=stock]', '3'); await page.setInputFiles('.subir input', [PIXEL, { ...PIXEL, name: 'dos.png' }]); await page.waitForFunction(() => document.querySelectorAll('[data-photos] li').length === 2);
+  await page.click('.barra-guardar .boton'); await toast(page, 'Ya se ve en la Tienda'); await page.getByText('Plato azul').waitFor();
+  await go(page, '#tienda'); await page.locator('.pieza', { hasText: 'Plato azul' }).locator('a').click(); await page.waitForSelector('.miniaturas'); assert.equal(await page.locator('.fotos-pieza img').count(), 2); assert.match(await page.textContent('.ficha-pieza'), /\$1,250\.50.*Quedan 3 piezas/); await page.click('[data-photo="1"]'); await page.waitForFunction(() => document.querySelector('[data-photo="1"]').getAttribute('aria-pressed') === 'true');
+  await go(page, '#admin/tienda'); await page.getByText('Plato azul').click(); await page.uncheck('[name=active]'); await page.click('.barra-guardar .boton'); await toast(page, 'Está oculto'); await go(page, '#tienda'); assert.ok(!(await names(page)).includes('Plato azul'));
+  await go(page, '#admin/tienda/entregas'); await page.uncheck('[name=shipping]'); await page.uncheck('[name=pickup]'); await page.click('.barra-guardar .boton'); await toast(page, 'Deja al menos una forma de entrega'); await page.check('[name=pickup]'); await page.click('.barra-guardar .boton'); await toast(page, /^Guardado$/);
+  await go(page, '#tienda/pieza-1'); assert.equal(await page.getByText('Envío a domicilio en México').count(), 0); await go(page, '#admin/tienda'); await page.getByText('Todavía no se ofrece envío').waitFor();
+  page.errors = page.errors.filter((error) => !error.includes('Deja al menos')); await close(page);
+});
+test('la Tienda aplica un descuento canjeado, y también vende en la versión de iPhone', async () => {
+  const page = await open('cuenta', '#tienda');
+  await page.evaluate(async () => { const { service } = await import('/app/store.js'); service.data.offers.push({ id: 'o', name: 'Diez por ciento', benefit: 'porcentaje', amount: 10, product_id: '', active: true, expires_at: '2099-01-01' }); service.data.codes.push({ id: 'c', offer_id: 'o', status: 'canjeado', redeemed_by: 'u-ana' }); service.become('cuenta'); (await import('/app/cart.js')).cart.set('pieza-2', 1); });
+  await page.goto(`${base}&canal=ios#tienda/carrito`); await ready(page); await page.getByText('Diez por ciento: 10 % de descuento').waitFor(); await page.check('[value=recoger]'); await page.click('[data-pay]'); await page.getByText('Tu pedido es el').waitFor(); assert.match(await page.textContent('.lineas-pedido'), /Descuento−\$48.*Total\$432/); await close(page);
+});
+test('en la Tienda, compartir avisa si el navegador no deja copiar, y al salir un administrador ya no se ve lo oculto', async () => {
+  const page = await open('admin', '#tienda/pieza-2');
+  await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('NotAllowedError')) }, configurable: true }); }); await page.click('[data-share]'); await toast(page, 'No pudimos copiarlo');
+  await page.evaluate(async () => { (await import('/app/store.js')).service.data.shopProducts.find((item) => item.id === 'pieza-2').active = false; (await import('/app/views/tienda.js')).forgetCatalog(); });
+  await go(page, '#tienda'); await go(page, '#tienda/pieza-2'); await page.getByText('Oculta: solo la ven los administradores').waitFor();
+  await go(page, '#cuenta'); await page.click('[data-logout]'); await page.waitForTimeout(250); await go(page, '#tienda/pieza-2'); await page.getByText('Esta pieza ya no está en la Tienda').waitFor(); await close(page);
+});
+test('los pedidos de la Tienda se ven por partes, y una respuesta lenta no cambia el filtro elegido', async () => {
+  const page = await open('admin', '#inicio'); const count = () => page.locator('.fila-pedido').count();
+  const fill = (total, delivered) => page.evaluate(async ([amount, done]) => {
+    const { service } = await import('/app/store.js'); const paid = new Date().toISOString();
+    service.data.shopOrders = Array.from({ length: amount }, (_, index) => ({ id: `o-${index}`, number: 2000 + index, status: index < done ? 'entregado' : 'pagado', delivery: 'recoger', currency: 'mxn', subtotal_cents: 1000, shipping_cents: 0, total_cents: 1000, items: [{ name: 'Pieza', quantity: 1, unit_cents: 1000 }], paid_at: paid, email: 'a@b.mx', recipient: 'A', phone: '', address: null, tracking: '', test: false, needs_review: false }));
+  }, [total, delivered]);
+  await fill(20, 0); await go(page, '#admin/pedidos'); assert.equal(await count(), 20); assert.equal(await page.locator('[data-more]').count(), 0, 'con la página exacta no ofrece más');
+  await fill(43, 2); await go(page, '#admin'); await go(page, '#admin/pedidos'); assert.equal(await count(), 20); await page.click('[data-more]'); await page.waitForFunction(() => document.querySelectorAll('.fila-pedido').length === 40); await page.click('[data-more]'); await page.waitForFunction(() => document.querySelectorAll('.fila-pedido').length === 41); assert.equal(await page.locator('[data-more]').count(), 0);
+  // «Todos» tarda; mientras tanto se vuelve a «Por entregar».
+  await fill(3, 2); await page.evaluate(async () => { const { service } = await import('/app/store.js'); const rpc = service.rpc.bind(service); service.rpc = async (name, values) => { if (values?.p_open === false) await new Promise((resolve) => { setTimeout(resolve, 400); }); return rpc(name, values); }; });
+  await page.click('[data-open=false]'); await page.click('[data-open=true]'); await page.waitForTimeout(700); assert.equal(await count(), 1); await close(page);
+});
+test('volver del pago de la Tienda sin sesión explica dónde está el pedido', async () => {
+  const page = await open('visitante', '#tienda/gracias/abc'); await page.getByText('ya puedes volver a ella').waitFor(); await close(page);
 });

@@ -43,6 +43,16 @@ Haz todo primero en **modo de prueba**.
 9. En la app entra a **Panel → Suscripción y precios** y escribe los precios totales, con IVA. No hace falta crear productos en Stripe.
 10. Paga con la tarjeta de prueba `4242 4242 4242 4242` y revisa que tu cuenta muestre la suscripción.
 
+### Tienda
+
+La Tienda usa las mismas claves y el mismo webhook; no hay que agregar eventos.
+
+1. Ejecuta `supabase/tienda.sql` (ya va incluido en `activar.html`) y vuelve a instalar las funciones con el paso 4.
+2. En **Panel → Productos de la Tienda → Entregas** escribe cuánto cuesta el envío y actívalo. Mientras tanto solo se ofrece recoger en el restaurante.
+3. En **Panel → Productos de la Tienda** agrega cada pieza con su foto, su precio con IVA y cuántas hay.
+4. Compra algo con la tarjeta `4242 4242 4242 4242`. El pedido aparece en **Panel → Pedidos** con la etiqueta «De prueba» y no descuenta piezas.
+5. Para devolver un pago, ábrelo en Stripe desde el pedido y reembólsalo completo: el pedido cambia solo a «Reembolsado». Las piezas regresan a la venta si aún no se habían enviado o entregado.
+
 Cuando funcione, cambia las dos claves de Stripe por las reales y vuelve a crear el webhook en modo real.
 
 ## 5. Datos legales
@@ -56,7 +66,7 @@ Los textos están en `app/views/legal.js`. Si cambia qué datos se guardan, qui�
 
 ## 6. Cobros en el iPhone
 
-Los hace Apple, no Stripe. Necesitan la cuenta de desarrollador de Apple. Los pasos están en [iphone/PUBLICAR.md](iphone/PUBLICAR.md).
+Lo digital lo cobra Apple, no Stripe (la Tienda sí usa Stripe, porque son piezas físicas). Necesita la cuenta de desarrollador de Apple. Los pasos están en [iphone/PUBLICAR.md](iphone/PUBLICAR.md).
 
 Las claves secretas se escriben solo en Supabase, Stripe y GitHub Secrets. Nunca en un archivo del repositorio.
 

@@ -3,6 +3,7 @@
 import { forbiddenWord } from './filter.js';
 import { toServiceError } from './errors.js';
 import { withMargin } from '../model/access.js';
+import { buyInDemo, shopHandlers, shopSeed } from './demo-tienda.js';
 
 const KEY = 'bz-demo-4';
 const DAY = 86400000;
@@ -16,6 +17,7 @@ export const PEOPLE = {
   admin: { id: 'u-admin', email: 'admin@demo.mx', name: 'Checo (demo)', confirmed: true, role: { owner: true, chef: true } },
 };
 const seed = () => ({
+  ...shopSeed(),
   person: 'visitante', document: null, revision: 0, revisions: [], names: {}, banned: [], blocks: [], reports: [], words: [], marks: [], entitlements: [], offers: [], codes: [], attempts: [], premium: {}, newsletter: [], messages: [], notifications: [],
   topics: [
     { id: 't-1', author_id: 'u-beto', category: 'tecnicas', title: '¿A qué temperatura secan la cáscara de piña?', body: 'Tema de ejemplo de la demostración. Busco que no pierda aroma.', pinned: false, locked: false, hidden: false, created_at: ago(2) },
@@ -39,7 +41,7 @@ export class DemoService {
   // `readPublished` lee, sin sesión, lo que ya está publicado: la demostración empieza con el contenido real.
   constructor(readPublished) {
     this.readPublished = readPublished; this.configured = true; this.isDemo = true; this.notice = ''; this.issue = '';
-    try { this.data = JSON.parse(localStorage.getItem(KEY)) ?? seed(); } catch { this.data = seed(); }
+    try { this.data = { ...seed(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { this.data = seed(); }
   }
   #save() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch { throw toServiceError(400, { message: 'demo_lleno' }); } }
   get user() { return PEOPLE[this.data.person]; }
@@ -83,6 +85,7 @@ export class DemoService {
     this.data.codes.filter((code) => code.redeemed_by === this.user.id && !code.used).forEach((code) => { code.used = true; });
     this.#save(); return { url: `${location.pathname}${location.search}#cuenta/pago-listo` };
   }
+  async payCart(items, delivery) { const order = buyInDemo(this.#shop, items, delivery); this.#save(); return { url: `${location.pathname}${location.search}#tienda/gracias/${order.id}`, order: order.id }; }
   // Lee el recibo sin comprobar la firma: eso lo hace el servidor real.
   async confirmApple(receipts) {
     const me = this.#member();
@@ -115,7 +118,9 @@ export class DemoService {
     if (name.startsWith('admin_') && !this.isAdmin) fail('admin_required');
     const result = handler(args); this.#save(); return structuredClone(result ?? null);
   }
+  #shop = { data: () => this.data, user: () => this.user, member: () => this.#member(), isAdmin: () => this.isAdmin, fail };
   #handlers = {
+    ...shopHandlers(this.#shop),
     forum_list: ({ p_category: category, p_take: take = 20, p_skip: skip = 0 }) => this.data.topics.filter((topic) => this.#visible(topic) && (!category || topic.category === category))
       .map((topic) => { const replies = this.data.replies.filter((reply) => reply.topic_id === topic.id); return { ...this.#post(topic), reply_count: replies.length, last_activity: replies.at(-1)?.created_at ?? topic.created_at }; })
       .sort((a, b) => b.pinned - a.pinned || b.last_activity.localeCompare(a.last_activity)).slice(skip, skip + take),

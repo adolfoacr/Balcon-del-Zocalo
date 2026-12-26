@@ -1,6 +1,6 @@
 # I+D Balcón
 
-App web de investigación y desarrollo de Balcón del Zócalo: recetario, libro, comunidad, «En el medio», suscripción y panel de administración.
+App web de investigación y desarrollo de Balcón del Zócalo: recetario, libro, Tienda, comunidad, «En el medio», suscripción y panel de administración.
 
 Es un sitio estático sin compilación: lo que está en el repositorio es lo que se publica. Las cuentas, el contenido y los permisos viven en Supabase; los pagos, en Stripe (web) y en la App Store (iPhone).
 
@@ -16,9 +16,10 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 | `app/main.js` | Arranque y navegación |
 | `app/sections.js` | Tipos de sección. Agregar uno aquí lo hace aparecer en la página y en el editor |
 | `app/model/site.js` | Forma del contenido, valores iniciales y paso desde el formato anterior |
-| `app/views/` | Recetario, libro, comunidad, cuenta, planes y textos legales (`legal.js`) |
+| `app/cart.js` | Carrito de la Tienda, guardado en el dispositivo |
+| `app/views/` | Recetario, libro, Tienda, comunidad, cuenta, planes y textos legales (`legal.js`) |
 | `app/editor/` | Editor sobre la página: borrador, fotos, secciones y páginas |
-| `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, suscripciones, ofertas, precios, moderación, personas |
+| `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, pedidos y productos de la Tienda, suscripciones, ofertas, precios, moderación, personas |
 | `app/services/` | Conexión con Supabase y su doble para la demostración, con los mismos métodos |
 | `data/` | Recetas del libro y noticias de las revistas |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
@@ -33,7 +34,9 @@ Es un sitio estático sin compilación: lo que está en el repositorio es lo que
 - Un solo formato de textos: título en su cartel naranja, derecho y siempre lo más grande de su sección o tarjeta; debajo, subtítulo, texto y nota. Los tamaños están juntos al inicio de `app/styles/base.css` (`--t-…`) y una prueba lo comprueba en cada pantalla.
 - El repositorio es público: ninguna clave secreta ni receta de pago va aquí. Las recetas reservadas se guardan en la base y se entregan solo a quien tiene acceso.
 - Los permisos de suscripción se escriben únicamente desde el servidor.
-- En el iPhone (`?canal=ios`) solo se vende con la compra de Apple: nada de Stripe, códigos QR ni enlaces a pagar en la web.
+- La Tienda vende solo piezas físicas y se cobra con Stripe en la web, el iPhone y Android: Apple (regla 3.1.3(e)) y Google piden cobrar lo físico fuera de sus tiendas. Lo digital nunca va en la Tienda.
+- Los precios, las existencias y el total de un pedido los decide la base (`supabase/tienda.sql`), nunca el teléfono. Un pedido queda pagado solo con el aviso firmado de Stripe.
+- En el iPhone (`?canal=ios`) lo digital solo se vende con la compra de Apple: nada de Stripe, códigos QR ni enlaces a pagar en la web.
 - Un recibo de Apple da acceso únicamente después de comprobar su firma en el servidor.
 - La dirección del sitio no está fija en el código. Al mudar de alojamiento se cambia `APP_URL` en Supabase y `SITIO` en `service-health.yml`.
 

@@ -10,10 +10,14 @@ foto() { adb exec-out screencap -p > "$capturas/$1.png"; }
 abrir() { adb shell am force-stop $app; adb logcat -c; adb shell am start -W -n $app/.MainActivity > /dev/null; sleep "$1"; }
 sigue_abierta() {
   if adb logcat -d -b crash | grep -q "$app"; then adb logcat -d -b crash | tail -60; echo 'La app se cerró sola'; exit 1; fi
+  if adb logcat -d | grep "ANR in $app"; then echo 'La app dejó de responder'; exit 1; fi
   adb shell pidof $app > /dev/null || { echo 'La app no está abierta'; exit 1; }
 }
 
 echo "Navegador interno: $(adb shell dumpsys webviewupdate | grep -m1 'Current WebView package')"
+
+# Recién encendido, el teléfono virtual va lento y a veces avisa que otra app suya no responde. Lo de esta app se revisa en sigue_abierta.
+adb shell settings put global hide_error_dialogs 1
 
 # 1. La versión real, como la de Play Store: abre, no se cierra y muestra lo publicado.
 adb install -r "$(find apps -name app-release.apk)"

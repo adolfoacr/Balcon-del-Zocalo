@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { readSite, writeDocument, siteProblems, recipeCategories, KINDS, defaultSite } from '../app/model/site.js';
 import { forbiddenWord } from '../app/services/filter.js';
-import { accessEnd, withMargin } from '../app/model/access.js';
 
 const LEGACY = {
   cmsVersion: 1, home: {}, appearance: { color: 'x' }, brand: {}, recipePage: {}, bookPage: {}, shortcuts: [],
@@ -80,12 +79,4 @@ test('lo guardado con la etiqueta chica pasa a título y subtítulo, una sola ve
   assert.deepEqual([section.title, section.subtitle, section.items[0].title, section.items[0].subtitle], ['Comunidad', 'Aquí se cocina entre todos', 'Salón Central', 'Bar']);
   assert.deepEqual([page.title, page.subtitle, text.title, text.subtitle], ['Talleres', 'Cursos', 'Solo etiqueta', '']);
   assert.deepEqual(readSite({ v2: read }).pages, read.pages); assert.doesNotMatch(JSON.stringify(read), /eyebrow/);
-});
-test('la fecha de un acceso pagado es la del cobro, sin el día de margen', () => {
-  const now = Date.parse('2026-12-23T17:05:00Z'); const paidUntil = '2027-01-23T17:04:28.000Z'; const stored = withMargin(paidUntil);
-  assert.equal(stored, '2027-01-24T17:04:28.000Z');
-  for (const source of ['stripe', 'apple']) assert.equal(accessEnd({ source, expires_at: stored }, now), paidUntil, source);
-  for (const source of ['regalo', 'admin']) assert.equal(accessEnd({ source, expires_at: stored }, now), stored, `${source} no lleva margen`);
-  assert.equal(accessEnd({ source: 'stripe', expires_at: null }, now), null, 'lo comprado para siempre no tiene fecha');
-  assert.equal(accessEnd({ source: 'apple', expires_at: '2026-12-23T17:35:00Z' }, now), new Date(now).toISOString(), 'nunca se muestra una fecha pasada');
 });

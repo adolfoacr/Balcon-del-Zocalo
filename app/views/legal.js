@@ -1,13 +1,10 @@
 // Textos legales: normas de la comunidad, aviso de privacidad, términos de uso y avisos cortos de los formularios.
 // Describen lo que la app hace de verdad: si cambia qué se guarda, quién lo recibe o cómo se cobra, cambian aquí también.
 // Bases: Ley Federal de Protección de Datos Personales en Posesión de los Particulares (2025), arts. 14 a 16 y 21 a 34;
-// Ley Federal de Protección al Consumidor, arts. 7 Bis, 56 y 76 Bis; reglas 1.2, 3.1.2 y 5.1.1 de la App Store.
+// reglas 1.2 y 5.1.1 de la App Store. Al vender algo aplica también la Ley Federal de Protección al Consumidor (arts. 7 Bis, 56 y 76 Bis).
 import { html } from '../lib/dom.js';
 import { state } from '../store.js';
 import { config } from '../config.js';
-
-const APPLE_LICENSE = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-const APPLE_REFUNDS = 'https://reportaproblem.apple.com';
 
 // ───── Responsable ─────
 // Los datos que faltan se anuncian en la página: nadie debe inventarlos. Se escriben en app/config.js; el correo, en el panel.
@@ -52,11 +49,10 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
   <ul>
     <li><b>Tu cuenta:</b> correo, contraseña (guardada de forma que nadie puede leerla) y el nombre que elijas. No tiene que ser tu nombre real.</li>
     <li><b>Lo que haces en la comunidad:</b> tus temas, respuestas, estrellas, trabajos y archivos, lo que guardas o te gusta, tus reportes y las personas que bloqueas.</li>
-    <li><b>Tus compras y regalos:</b> qué compraste, cuándo vence, si se renueva y los códigos que canjeaste. No vemos ni guardamos tu tarjeta.</li>
     <li><b>Contacto y boletín:</b> tu nombre, tu correo y tu mensaje si nos escribes; solo tu correo si te suscribes al boletín.</li>
     <li><b>Datos técnicos:</b> los servidores registran la dirección IP, el tipo de navegador y la hora de cada visita para funcionar y protegerse.</li>
   </ul>
-  <p>Tú nos das estos datos al usar la app; los de tus compras llegan de Stripe o de Apple. Si el equipo te manda un regalo ligado a tu correo, lo guardamos aunque todavía no tengas cuenta.</p>
+  <p>Tú nos das estos datos al usar la app.</p>
   <p>No pedimos datos sensibles, como los de salud. Por favor no los escribas en el foro ni en tus mensajes.</p>
 
   <h2>Para qué los usamos</h2>
@@ -64,7 +60,6 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
   <ul>
     <li>Crear tu cuenta, confirmar tu correo y ayudarte a recuperar tu contraseña.</li>
     <li>Mostrar lo que publicas y avisarte dentro de la app cuando te responden.</li>
-    <li>Activar tus compras y regalos, y evitar que un regalo se use dos veces.</li>
     <li>Revisar los trabajos que envías y contestar tus mensajes.</li>
     <li>Cuidar la seguridad, atender reportes y cumplir la ley.</li>
   </ul>
@@ -77,23 +72,19 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
   <ul>
     <li><b>Supabase</b> guarda las cuentas, el contenido y los archivos, y <b>GitHub</b> aloja la página web.</li>
     <li><b>Un servicio de correo</b> envía los mensajes de confirmación y de recuperación de contraseña.</li>
-    <li><b>Stripe</b> cobra en la web. Recibe tu correo, el número de tu cuenta y los datos de pago que escribes en su página.</li>
-    <li><b>Apple</b> cobra en el iPhone. Recibe el número de tu cuenta, sin tu nombre ni tu correo, y nos manda el recibo.</li>
     <li><b>Autoridades</b>, solo cuando la ley nos obligue.</li>
   </ul>
-  <p>Quienes trabajan por nuestra cuenta solo pueden usar tus datos para darnos su servicio y deben protegerlos al menos igual que aquí. Stripe y Apple también los tratan según sus propios avisos: <a href="https://stripe.com/mx/privacy" target="_blank" rel="noopener">Stripe</a> y <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple</a>. Estos servicios pueden tener sus servidores fuera de México. No necesitamos tu consentimiento para compartirles lo indispensable para cumplir lo que contrataste; para cualquier otro uso te lo pediríamos antes.</p>
+  <p>Quienes trabajan por nuestra cuenta solo pueden usar tus datos para darnos su servicio y deben protegerlos al menos igual que aquí. Estos servicios pueden tener sus servidores fuera de México. No necesitamos tu consentimiento para compartirles lo indispensable para que la app funcione; para cualquier otro uso te lo pediríamos antes.</p>
   <p>Las fotos de «En el medio» se cargan desde cada revista y el mapa, si lo abres, desde Google. Esos sitios reciben tu dirección IP, igual que cuando los visitas. Los enlaces a otros sitios, como las reservas en OpenTable, siguen las reglas de cada uno.</p>
 
   <h2>Lo que se guarda en tu teléfono o computadora</h2>
-  <p>La app guarda en tu dispositivo tu sesión, tus favoritos, el borrador del trabajo que estés escribiendo y una copia del contenido para abrir más rápido. No usamos cookies de publicidad ni de seguimiento. Puedes borrarlo desde los ajustes de tu navegador o quitando la app. La cámara solo se usa si escaneas un QR; la imagen no sale de tu dispositivo.</p>
+  <p>La app guarda en tu dispositivo tu sesión, tus favoritos, el borrador del trabajo que estés escribiendo y una copia del contenido para abrir más rápido. No usamos cookies de publicidad ni de seguimiento. Puedes borrarlo desde los ajustes de tu navegador o quitando la app.</p>
 
   <h2>Cuánto tiempo los guardamos</h2>
-  <p>Mientras tengas cuenta. Puedes borrarla cuando quieras desde <a href="#cuenta">Mi cuenta</a>: se eliminan tu perfil, tus publicaciones, tus archivos y el registro de tus compras en la app. Después de borrarla puede quedar esto:</p>
+  <p>Mientras tengas cuenta. Puedes borrarla cuando quieras desde <a href="#cuenta">Mi cuenta</a>: se eliminan tu perfil, tus publicaciones y tus archivos. Después de borrarla puede quedar esto:</p>
   <ul>
-    <li>Si canjeaste un regalo, una clave calculada a partir de tu correo. No es tu correo; sirve para reconocer si se intenta usar la misma oferta otra vez. Si el regalo se creó a tu nombre, también queda el correo al que se asignó.</li>
     <li>Los avisos que otras personas ya recibieron, con tu nombre y una parte de tu respuesta. Se eliminan por antigüedad a partir de los seis meses.</li>
     <li>Los mensajes que mandaste desde Contacto y tu correo en el boletín, porque no dependen de la cuenta. Pídenos borrarlos y lo hacemos.</li>
-    <li>Los comprobantes de pago que tienen Stripe, Apple o nosotros, durante el tiempo que pidan las leyes fiscales.</li>
   </ul>
 
   <h2>Cómo limitar el uso de tus datos</h2>
@@ -115,33 +106,19 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
   <p>Publicaremos aquí cualquier cambio, con su fecha. Si cambia para qué usamos tus datos o con quién los compartimos, lo avisaremos dentro de la app antes de aplicarlo y, cuando la ley lo pida, te pediremos permiso otra vez.</p>`);
 
 // ───── Términos de uso ─────
-// En el iPhone Apple cobra y no se pueden mencionar regalos ni pagos por otro medio: cada versión explica solo su forma de pago.
-const webPurchases = () => html`
-  <h2>Precios y suscripción</h2>
-  <p>El precio que ves es el total, en pesos mexicanos y con impuestos. La suscripción mensual se cobra al contratarla y cada mes en la misma fecha; la anual, al contratarla y cada año. Se renueva sola al mismo precio hasta que la canceles. Si el precio va a cambiar, te avisaremos antes y podrás decidir si sigues.</p>
-  <p>Te mandaremos un correo al menos cinco días naturales antes de cada renovación. Puedes cancelar en cualquier momento, sin costo, desde <a href="#cuenta">Mi cuenta</a>, en «Administrar pagos». La renovación se detiene de inmediato y conservas el acceso hasta el final del periodo pagado. Si contrataste en el iPhone, se cancela en Ajustes, tu nombre, Suscripciones.</p>
-  <h2>Libro en PDF</h2>
-  <p>Es un solo pago. Lo puedes descargar mientras tengas tu cuenta y conservar tu copia para siempre.</p>
-  <h2>Devoluciones</h2>
-  <p>Si compraste en la web, tienes cinco días hábiles para arrepentirte. Escríbenos desde <a href="#contacto/cuenta">Contacto</a> y te devolvemos lo que pagaste; en ese momento termina el acceso. También te devolvemos cualquier cobro equivocado. Las compras del iPhone las devuelve Apple, desde <a href="${APPLE_REFUNDS}" target="_blank" rel="noopener">su página de reembolsos</a>.</p>
-  <h2>Regalos y descuentos</h2>
-  <p>Cada código sirve una sola vez, para una sola persona, dentro de su vigencia. Una suscripción de regalo no pide tarjeta ni se renueva: termina sola. Un descuento se aplica a un solo pago; si es en una suscripción, las renovaciones se cobran al precio normal. Los códigos no se cambian por dinero ni se pueden revender.</p>`;
-const applePurchases = () => html`
-  <h2>Compras y suscripción</h2>
-  <p>El precio aparece antes de comprar y el cobro se hace a tu cuenta de Apple. La suscripción se renueva sola, cada mes o cada año, al mismo precio, salvo que la canceles al menos 24 horas antes de que termine el periodo. Se cancela en Ajustes, tu nombre, Suscripciones, y conservas el acceso hasta el final del periodo pagado. El libro en PDF es un solo pago.</p>
-  <p>Las devoluciones las hace Apple, desde <a href="${APPLE_REFUNDS}" target="_blank" rel="noopener">su página de reembolsos</a>. En el iPhone también aplica el <a href="${APPLE_LICENSE}" target="_blank" rel="noopener">contrato de licencia de Apple</a>.</p>`;
 export const termsPage = legalPage('Términos de uso', () => html`
-  <p>Estos términos son el acuerdo entre tú y ${companyName()}, con domicilio en ${companyAddress()}, para usar ${config.appName}. Al crear una cuenta o comprar, los aceptas. Si tienes una duda o una queja, escríbenos desde ${contactWays()}.</p>
+  <p>Estos términos son el acuerdo entre tú y ${companyName()}, con domicilio en ${companyAddress()}, para usar ${config.appName}. Al crear una cuenta, los aceptas. Si tienes una duda o una queja, escríbenos desde ${contactWays()}.</p>
+
+  <h2>Todo el contenido es gratis</h2>
+  <p>Las recetas, el libro, las notas y la comunidad no cuestan nada. No hay suscripciones ni cobros por ver contenido.</p>
 
   <h2>La cuenta</h2>
-  <p>La mayor parte de la app se puede usar sin cuenta y crearla es gratis. Es personal: cuida tu contraseña y no la compartas. Eres responsable de lo que publicas con ella. Si tienes menos de 18 años, necesitas permiso de tu madre, padre o tutor para usarla y para comprar.</p>
-  <p>Puedes borrarla cuando quieras desde <a href="#cuenta">Mi cuenta</a>. Al hacerlo pierdes el acceso que te quede. Una suscripción pagada en la web se cancela en ese momento; una de Apple la tienes que cancelar tú en Ajustes.</p>
+  <p>La mayor parte de la app se puede usar sin cuenta y crearla también es gratis. Es personal: cuida tu contraseña y no la compartas. Eres responsable de lo que publicas con ella. Si tienes menos de 18 años, necesitas permiso de tu madre, padre o tutor para usarla.</p>
+  <p>Puedes borrarla cuando quieras desde <a href="#cuenta">Mi cuenta</a>.</p>
 
   <h2>Tu contenido</h2>
   <p>Lo que compartes sigue siendo tuyo. Al hacerlo público, nos permites guardarlo y mostrarlo dentro de la app, sin costo, mientras lo dejes ahí. Puedes borrarlo o hacerlo privado cuando quieras. Para usarlo en un libro, en un menú o en cualquier otro lugar, te pediríamos permiso aparte.</p>
-  <p>Confirmas que es tuyo o que tienes permiso para compartirlo, y que cumple las <a href="#normas">normas de la comunidad</a>. Podemos borrar lo que no las cumpla y suspender la cuenta. Suspenderla te impide publicar, no usar lo que pagaste.</p>
-
-  ${config.features.apple ? applePurchases() : webPurchases()}
+  <p>Confirmas que es tuyo o que tienes permiso para compartirlo, y que cumple las <a href="#normas">normas de la comunidad</a>. Podemos borrar lo que no las cumpla y suspender la cuenta. Suspenderla te impide publicar, no leer el contenido.</p>
 
   <h2>Nuestro contenido</h2>
   <p>Las recetas, los textos, las fotos, el libro y la marca son de ${companyName()} o de sus autores. Puedes cocinar con las recetas, también en tu negocio, y guardar el libro para ti. No puedes revenderlo, publicarlo ni repartir copias. Las notas de «En el medio» son de cada revista.</p>
@@ -150,7 +127,7 @@ export const termsPage = legalPage('Términos de uso', () => html`
   <p>Las recetas son información culinaria, no consejo médico. Fermentar y conservar sin higiene, temperatura o tiempo correctos puede enfermar: sigue las medidas de cada receta y, si algo huele, se ve o sabe mal, no lo comas. Consulta a un especialista si tienes alergias, estás embarazada o tienes una condición de salud. Lo que publican otras personas es su experiencia; no lo probamos nosotros.</p>
 
   <h2>Si algo falla</h2>
-  <p>Hacemos lo posible para que la app funcione siempre, pero puede tener interrupciones. Si una falla nuestra te impide usar lo que pagaste, escríbenos para resolverlo. Nada en estos términos limita los derechos que te da la ley.</p>
+  <p>Hacemos lo posible para que la app funcione siempre, pero puede tener interrupciones. Si encuentras una falla, escríbenos para resolverla. Nada en estos términos limita los derechos que te da la ley.</p>
 
   <h2>Cambios y ley aplicable</h2>
-  <p>Si cambiamos estos términos, publicaremos aquí la nueva versión con su fecha. Un cambio que afecte lo que ya pagaste no se aplica hasta tu siguiente renovación, y te avisaremos antes. Se aplican las leyes de México. Si no resolvemos tu queja, puedes acudir a la Procuraduría Federal del Consumidor (Profeco).</p>`);
+  <p>Si cambiamos estos términos, publicaremos aquí la nueva versión con su fecha. Se aplican las leyes de México. Si no resolvemos tu queja, puedes acudir a la Procuraduría Federal del Consumidor (Profeco).</p>`);

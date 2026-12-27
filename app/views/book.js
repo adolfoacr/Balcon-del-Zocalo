@@ -2,24 +2,15 @@
 import { html, $, render, withBusy, toast, downloadFile } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
-import { service, state } from '../store.js';
-import { config } from '../config.js';
-import { requireAccount } from './live.js';
-import { buy } from './plans.js';
-
-const ownsBook = () => service.isAdmin || state.account?.subscribed || state.account?.access?.some((item) => item.product_id === 'libro-pdf');
+import { state } from '../store.js';
 
 export const mountBook = (box) => {
   const { book } = state.site;
   render(box, html`<div class="libro"><div class="libro-portada">${photo(book.cover, { eager: true })}</div><div><h1>El libro</h1><p class="subtitulo">${book.title}</p><p class="bajada">${book.text}</p><div class="acciones">
-    ${book.readOnline && html`<a class="boton dorado" href="#libro/leer">${icon('libro')}Leer en línea</a>`}<button type="button" class="boton linea" data-download>${icon('descargar')}Descargar PDF</button></div><p class="suave">${ownsBook() ? 'Ya tienes acceso a la descarga.' : 'La descarga en PDF es de pago y está incluida en la suscripción.'}</p></div></div>`);
+    ${book.readOnline && html`<a class="boton dorado" href="#libro/leer">${icon('libro')}Leer en línea</a>`}<button type="button" class="boton linea" data-download>${icon('descargar')}Descargar PDF</button></div><p class="suave">Es gratis y no necesitas cuenta.</p></div></div>`);
   $('[data-download]', box).addEventListener('click', (event) => withBusy(event.currentTarget, async () => {
-    if (!await requireAccount('La descarga se guarda en tu cuenta para que puedas repetirla cuando quieras.')) return;
-    if (ownsBook()) {
-      const file = await fetch(await service.bookFile()); if (!file.ok) throw new Error('El archivo todavía no está disponible. Avísanos desde Contacto.');
-      downloadFile('Del descarte al descubrimiento.pdf', await file.blob()); toast('Descarga lista'); return;
-    }
-    if (config.features.plans) await buy('libro-pdf'); else toast('La descarga estará disponible pronto en la app.');
+    const file = await fetch(book.pdf).catch(() => null); if (!file?.ok) throw new Error('No pudimos descargar el libro. Revisa tu conexión y vuelve a intentar.');
+    if (await downloadFile('Del descarte al descubrimiento.pdf', await file.blob())) toast('Descarga lista');
   }));
 };
 

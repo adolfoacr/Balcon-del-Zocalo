@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-26T16:19:42Z",
+ "updatedAt": "2026-12-26T20:50:14Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T16:19:42Z",
+   "lastOkAt": "2026-12-26T20:50:14Z",
    "items": [
     {
      "id": "external-d7d37e86ccf53e5b",
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-26T16:19:42Z",
+   "lastOkAt": "2026-12-26T20:50:14Z",
    "items": [
+    {
+     "id": "external-ab18c626470e07e0",
+     "title": "Dónde comer barbacoa en Querétaro: 4 lugares para probarla según lo que buscas",
+     "url": "https://grupoanimal.mx/gastronomia/donde-comer/donde-comer-barbacoa-queretaro",
+     "excerpt": "El Bajío resguarda una de las grandes tradiciones culinarias de México, la preparación de barbacoa no es para todos y muchos le atribuyen específicamente su éxito a Hidalgo. Pero lo que pocos conocen",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/restaurantes-barbacoa-queretaro.webp",
+     "publishedAt": "2026-12-26T12:00:52Z"
+    },
     {
      "id": "external-3133db7fd3673222",
      "title": "Aprende a preparar un delicioso budín de pan sin horno y a baño María en la estufa",
@@ -168,14 +176,6 @@
      "excerpt": "La cena de Navidad es una de esas tradiciones que suelen reunir a las familias alrededor de la mesa, con platillos que aparecen cada diciembre y recetas que pasan de una generación a otra. Sin embargo",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/menu-torito-navidad.webp",
      "publishedAt": "2026-12-24T11:30:23Z"
-    },
-    {
-     "id": "external-01102a41c3963768",
-     "title": "Expertos coinciden en que el vino en cartón no es malo y estas son sus razones",
-     "url": "https://grupoanimal.mx/gastronomia/tips/vino-carton-precio-malo",
-     "excerpt": "Se tiene la creencia de que el vino en cartón es de baja calidad por ello son más económicos, por ello es muy usado en la cocina, sin embargo, sommeliers y expertos en el vino rechazan esas teorías. E",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/vino-tinto-tetra-pack-calidad.webp",
-     "publishedAt": "2026-12-24T10:00:18Z"
     }
    ]
   },
@@ -184,8 +184,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T16:19:42Z",
+   "lastOkAt": "2026-12-26T20:50:14Z",
    "items": [
+    {
+     "id": "external-c9f4a3d4219ba3ee",
+     "title": "Innovar desde nuestras raíces: así se cocina en una ciudad creativa",
+     "url": "https://www.saborearte.com.mx/innovar-desde-nuestras-raices-asi-se-cocina-en-una-ciudad-creativa/",
+     "excerpt": "Por Ana del Castillo Hay ciudades que se resumen en un monumento. La Ciudad de México, en cambio, se entiende mejor desde cualquiera de sus esquinas: el puesto de tamales que abre antes del amanecer, la cafetería de enfrente, el señor que vende hierbas de…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/innovar-desde.-3-1024x493.jpg",
+     "publishedAt": "2026-12-26T17:59:00Z"
+    },
     {
      "id": "external-f63bd2018c5c73ae",
      "title": "Salamanca, Guanajuato: historia, gastronomía y nieve de pasta",
@@ -225,14 +233,6 @@
      "excerpt": "El mole, las tortillas hechas a mano y un pastel de quinceañera fueron parte de la celebración de Casa Fernanda. Para festejar sus primeros 15 años, el hotel recuperó una de las costumbres gastronómicas de los barrios de Tepoztlán. La preparación de la comida…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Casa-Fernanda-07-682x1024.jpeg",
      "publishedAt": "2026-12-20T21:02:56Z"
-    },
-    {
-     "id": "external-6fd0b82670c6d8d1",
-     "title": "Básicos de la cocina mexicana: Tejocote, el pequeño fruto del invierno",
-     "url": "https://www.saborearte.com.mx/basicos-de-la-cocina-mexicana-tejocote-el-pequeno-fruto-del-invierno/",
-     "excerpt": "“Con poquita fruta, por favor”, piden algunos al acercar la taza para que les sirvan un poco más de ponche. Hay otros que, con el cucharón en la mano, se toman su tiempo para pescar del fondo de la olla un trozo de caña, una ciruela pasa y un par de…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/11/Ponche-navideno-de-tejocote-guayaba-y-jamaica-Grande-1024x682.jpeg",
-     "publishedAt": "2026-12-20T18:04:50Z"
     }
    ]
   },
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T16:19:42Z",
+   "lastOkAt": "2026-12-26T20:50:14Z",
    "items": [
     {
      "id": "external-e61b0367b9c1c745",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T16:19:42Z",
+   "lastOkAt": "2026-12-26T20:50:14Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

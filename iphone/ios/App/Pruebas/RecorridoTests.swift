@@ -46,13 +46,15 @@ final class RecorridoTests: XCTestCase {
         XCTAssertEqual(avisos, 0, "cancelar no es un error ni una descarga")
     }
 
-    func testTodoEstaAbiertoYNadaSeCobra() async throws {
+    func testTodoEstaAbiertoYSoloSeCobraLaTienda() async throws {
         try await abrir(persona: "visitante", ruta: "#recetario")
-        for ruta in ["#inicio", "#recetario", "#libro", "#cuenta", "#privacidad"] {
+        for ruta in ["#inicio", "#recetario", "#libro", "#cuenta", "#tienda", "#privacidad"] {
             try await evaluar("location.hash = '\(ruta)'")
             try await esperar("abre \(ruta)", "document.body.dataset.ruta === '\(ruta.dropFirst())' && document.querySelector('#contenido > *')")
             let texto = try await evaluar("document.body.innerText") as? String
-            XCTAssertNil(texto?.range(of: "suscripci|stripe|app store", options: [.regularExpression, .caseInsensitive]), "\(ruta) no debe hablar de suscripciones ni de cobros")
+            // El aviso de privacidad sí nombra a Stripe: cobra las piezas de la Tienda, lo único que se vende.
+            let prohibido = ruta == "#privacidad" ? "suscripci|app store" : "suscripci|stripe|app store"
+            XCTAssertNil(texto?.range(of: prohibido, options: [.regularExpression, .caseInsensitive]), "\(ruta) no debe hablar de suscripciones ni de cobros")
         }
         try await foto("3-privacidad")
     }

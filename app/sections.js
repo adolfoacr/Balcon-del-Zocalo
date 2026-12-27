@@ -50,15 +50,15 @@ const mountCarousel = (root, props, context) => {
   return startCarousel(root, { stage: $('.banner', root), seconds: props.autoplay >= 2 && !context.editing ? props.autoplay : 0 });
 };
 
-const mountBalloons = (root) => {
-  const balloons = $$('.globo', root); const detail = $('.globo-detalle', root);
-  const open = (balloon) => {
-    balloons.forEach((item) => item.setAttribute('aria-expanded', item === balloon));
-    const source = $(`template[data-for="${balloon.dataset.item}"]`, root);
-    detail.replaceChildren(source.content.cloneNode(true)); detail.classList.remove('entra'); void detail.offsetWidth; detail.classList.add('entra');
+// Siempre hay una pregunta abierta: en pantallas anchas su foto ocupa el recuadro de al lado.
+const mountQuestions = (root) => {
+  const buttons = $$('.pregunta button[aria-expanded]', root);
+  const open = (button) => {
+    const top = button.getBoundingClientRect().top;
+    buttons.forEach((item) => { item.setAttribute('aria-expanded', item === button); item.closest('.pregunta').classList.toggle('abierta', item === button); });
+    scrollBy(0, button.getBoundingClientRect().top - top); // si arriba se cerró otra, la que se tocó no se mueve de su lugar
   };
-  root.addEventListener('click', (event) => { const balloon = event.target.closest('.globo'); if (balloon) { open(balloon); if (innerWidth < 800) detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
-  if (balloons[0]) open(balloons[0]);
+  root.addEventListener('click', (event) => { const button = event.target.closest('.pregunta button[aria-expanded]'); if (button) open(button); });
 };
 
 // El mapa se pide a Google solo cuando alguien lo quiere ver.
@@ -135,12 +135,14 @@ export const SECTIONS = {
     fields: [field.title, field.subtitle, field.text, field.tone, { key: 'items', label: 'Personas', type: 'items', itemName: 'persona', max: 30, title: (item) => item.name, create: () => ({ id: uid('p'), name: 'Nombre', role: '', image: {} }), fields: [field.image, { key: 'name', label: 'Nombre', type: 'text', max: 80 }, { key: 'role', label: 'Qué hizo', type: 'text', max: 100 }] }],
     render: (props, context) => html`${heading(props)}<ul class="personas">${props.items.map((item) => html`<li data-item="${item.id}">${photo(item.image, { fallbackLabel: initial(item.name), attributes: 'data-photo="image"' })}<div><b data-edit="name">${item.name}</b>${(item.role || context.editing) && html`<span data-edit="role">${item.role}</span>`}</div></li>`)}</ul>`,
   },
+  // Se guarda como «globos» porque así se llamaba cuando eran burbujas; el nombre queda para no perder lo ya publicado.
   globos: {
-    label: 'Globos', hint: 'Presentación interactiva: cada globo abre un dato.', icon: 'comunidad', create: () => ({ title: 'Toca un globo', subtitle: '', text: '', items: ['¿Qué?', '¿Cómo?', '¿Por qué?'].map((label) => ({ id: uid('g'), label, text: 'Escribe la respuesta.', image: {} })) }),
-    fields: [field.title, field.subtitle, field.text, { key: 'items', label: 'Globos', type: 'items', itemName: 'globo', max: 12, title: (item) => item.label, create: () => ({ id: uid('g'), label: 'Globo', text: '', image: {} }), fields: [field.image, { key: 'label', label: 'Texto del globo', type: 'text', max: 40 }, field.text, field.pending] }],
-    render: (props, context) => { const items = published(props.items, context); return html`<div class="globos">${heading(props, 'h1')}<div class="globos-zona"><div class="globos-nube">${items.map((item, index) => html`<button type="button" class="globo" data-item="${item.id}" data-tamano="${index % 3}" style="--retraso:${(index % 5) * -1.3}s" aria-expanded="false"><span>${item.label}</span>${pendingTag(item)}</button>`)}</div><div class="globo-detalle" aria-live="polite"></div></div>
-      ${items.map((item) => html`<template data-for="${item.id}">${photo(item.image)}<h2>${item.label}</h2>${paragraphs(item.text)}</template>`)}</div>`; },
-    mount: mountBalloons,
+    label: 'Preguntas', hint: 'Lista de preguntas: cada una abre su respuesta y su foto.', icon: 'comunidad', create: () => ({ title: 'Preguntas', subtitle: '', text: '', items: ['¿Qué?', '¿Cómo?', '¿Por qué?'].map((label) => ({ id: uid('g'), label, text: 'Escribe la respuesta.', image: {} })) }),
+    fields: [field.title, field.subtitle, field.text, { key: 'items', label: 'Preguntas', type: 'items', itemName: 'pregunta', max: 12, title: (item) => item.label, create: () => ({ id: uid('g'), label: 'Pregunta nueva', text: '', image: {} }), fields: [field.image, { key: 'label', label: 'Pregunta', type: 'text', max: 40 }, { ...field.text, label: 'Respuesta' }, field.pending] }],
+    render: (props, context) => html`${heading(props, 'h1')}<ul class="preguntas">${published(props.items, context).map((item, index) => html`<li class="pregunta ${index === 0 && 'abierta'}" data-item="${item.id}">
+      <h3><button type="button" aria-expanded="${index === 0}" aria-controls="${props.id}-${item.id}"><span>${item.label}${pendingTag(item)}</span>${icon('flecha')}</button></h3>
+      <div class="respuesta" id="${props.id}-${item.id}"><div>${photo(item.image, { attributes: 'data-photo="image"' })}<div class="bajada" data-edit="text" data-multiline>${paragraphs(item.text)}</div></div></div></li>`)}</ul>`,
+    mount: mountQuestions,
   },
   recetas: { label: 'Recetas', hint: 'Fila de recetas que se llena sola.', icon: 'recetario', create: () => ({ title: 'Recetas', subtitle: '', category: 'Todos', amount: 8 }), fields: [field.title, field.subtitle, { key: 'category', label: 'Categoría', type: 'choice', options: ['Todos', ...CATEGORIES].map((name) => [name, name]) }, { key: 'amount', label: 'Cuántas', type: 'range', min: 2, max: 16 }, field.tone], render: (props) => html`${heading(props)}${live.recipeRow(props)}` },
   medios: { label: 'Revistas', hint: 'Notas de las revistas, siempre al día.', icon: 'medio', create: () => ({ title: 'En el medio', subtitle: 'Lo que se está publicando', layout: 'compacto' }), fields: [field.title, field.subtitle, { key: 'layout', label: 'Tamaño', type: 'choice', options: [['compacto', 'Una fila'], ['completo', 'Un banner por revista']] }, field.tone], render: (props) => html`${heading(props)}<div data-live></div>`, mount: mountMedia },

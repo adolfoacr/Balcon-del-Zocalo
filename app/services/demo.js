@@ -4,7 +4,7 @@ import { forbiddenWord } from './filter.js';
 import { toServiceError } from './errors.js';
 import { withMargin } from '../model/access.js';
 
-const KEY = 'bz-demo-4';
+const KEY = 'bz-demo-5';
 const DAY = 86400000;
 const ago = (days) => new Date(Date.now() - days * DAY).toISOString();
 const id = () => crypto.randomUUID();
@@ -16,14 +16,14 @@ export const PEOPLE = {
   admin: { id: 'u-admin', email: 'admin@demo.mx', name: 'Checo (demo)', confirmed: true, role: { owner: true, chef: true } },
 };
 const seed = () => ({
-  person: 'visitante', document: null, revision: 0, revisions: [], names: {}, banned: [], blocks: [], reports: [], words: [], marks: [], entitlements: [], offers: [], codes: [], attempts: [], premium: {}, newsletter: [], messages: [], notifications: [],
+  person: 'visitante', document: null, revision: 0, revisions: [], names: {}, banned: [], sentWorks: [], blocks: [], reports: [], words: [], marks: [], entitlements: [], offers: [], codes: [], attempts: [], premium: {}, newsletter: [], messages: [], notifications: [],
   topics: [
     { id: 't-1', author_id: 'u-beto', category: 'tecnicas', title: '¿A qué temperatura secan la cáscara de piña?', body: 'Tema de ejemplo de la demostración. Busco que no pierda aroma.', pinned: false, locked: false, hidden: false, created_at: ago(2) },
     { id: 't-2', author_id: 'u-admin', category: 'general', title: 'Bienvenida al foro', body: 'Tema de ejemplo de la demostración. Preséntate y cuenta qué estás fermentando.', pinned: true, locked: false, hidden: false, created_at: ago(6) },
   ],
   replies: [{ id: 'r-1', topic_id: 't-1', author_id: 'u-admin', body: 'A 55 °C durante unas diez horas, volteando a la mitad. (Respuesta de ejemplo).', hidden: false, created_at: ago(1) }],
   reviews: [{ id: 'v-1', author_id: 'u-beto', rating: 5, hidden: false, created_at: ago(3) }],
-  works: [{ id: 'w-1', author_id: 'u-beto', title: 'Tepache de cáscara de mango', kind: 'development', summary: 'Trabajo de ejemplo de la demostración: aprovechar la cáscara de la temporada.', body: 'Lavar la cáscara, cubrir con agua y piloncillo, tapar con tela y fermentar de dos a tres días. Colar y enfriar.', reference_url: '', attachment_paths: [], visibility: 'public', status: 'received', feedback: '', hidden: false, created_at: ago(4) }],
+  works: [{ id: 'w-1', author_id: 'u-beto', title: 'Tepache de cáscara de mango', kind: 'development', summary: 'Trabajo de ejemplo de la demostración: aprovechar la cáscara de la temporada.', body: 'Lavar la cáscara, cubrir con agua y piloncillo, tapar con tela y fermentar de dos a tres días. Colar y enfriar.', reference_url: '', attachment_paths: [], visibility: 'public', status: 'received', feedback: '', approval: 'approved', approval_note: '', hidden: false, created_at: ago(4) }],
   products: [
     { id: 'suscripcion-anual', kind: 'year', apple_product_id: 'com.balcondelzocalo.idbalcon.anual', name: 'Suscripción anual', description: 'Todas las recetas para suscriptores y el libro completo durante un año.', price_cents: null, currency: 'mxn', active: true },
     { id: 'suscripcion-mensual', kind: 'month', apple_product_id: 'com.balcondelzocalo.idbalcon.mensual', name: 'Suscripción mensual', description: 'Todas las recetas para suscriptores y el libro completo, mes a mes.', price_cents: null, currency: 'mxn', active: true },
@@ -69,6 +69,9 @@ export class DemoService {
   }
   async history() { return this.data.revisions; }
   async works(mineOnly) { return this.data.works.filter((work) => !mineOnly || work.author_id === this.user?.id).map((work) => ({ ...work, author_name: this.#name(work.author_id) })); }
+  async worksToApprove() { return (await this.works(false)).filter((work) => work.visibility === 'public' && work.approval === 'pending').reverse(); }
+  async deleteWork(work) { await this.rpc('delete_content', { p_kind: 'work', p_id: work.id }); }
+  async deleteWorkFiles() { /* la demostración no guarda archivos */ }
   // La demostración guarda todo en este navegador: las fotos se reducen para que quepan.
   async upload(file) { const bitmap = await createImageBitmap(file); const ratio = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height)); const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width * ratio, height: bitmap.height * ratio }); canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height); return canvas.toDataURL('image/webp', 0.7); }
   async uploadWork() { return 'demo/archivo.pdf'; }
@@ -106,6 +109,13 @@ export class DemoService {
   #visible(item) { return (!item.hidden || this.isAdmin) && !this.#blocked(item.author_id); }
   #collection(kind) { return this.data[{ topic: 'topics', reply: 'replies', review: 'reviews', work: 'works' }[kind]]; }
   #find(kind, itemId) { return this.#collection(kind)?.find((item) => item.id === itemId) ?? fail('content_not_found'); }
+  #workLimit(isNew, isPublic) {
+    if (this.isAdmin) return null;
+    const me = this.user.id; const sent = (days) => this.data.sentWorks.filter((item) => item.by === me && item.at > Date.now() - days * DAY).length;
+    if (isNew && sent(1) >= 3) return 'daily_submission_limit';
+    if (isNew && sent(30) >= 10) return 'monthly_submission_limit';
+    return isPublic && this.data.works.filter((work) => work.author_id === me && work.visibility === 'public' && work.approval === 'pending').length >= 3 ? 'pending_submission_limit' : null;
+  }
   #hasAccess(product = 'suscripcion') { return this.isAdmin || this.data.entitlements.some((item) => item.user_id === this.user?.id && (!item.expires_at || item.expires_at > new Date().toISOString()) && ['suscripcion', product].includes(item.product_id)); }
   #post(item) { return { ...item, author_name: this.#name(item.author_id), mine: item.author_id === this.user?.id }; }
 
@@ -129,10 +139,19 @@ export class DemoService {
     unblock_author: ({ p_block: block }) => { this.data.blocks = this.data.blocks.filter((item) => item.id !== block); },
     reviews_overview: ({ p_take: take = 12, p_skip: skip = 0, p_stars: stars }) => { const all = this.data.reviews.filter((review) => !review.hidden); const mine = this.data.reviews.find((review) => review.author_id === this.user?.id); return { count: all.length, average: all.length ? Number((all.reduce((sum, review) => sum + review.rating, 0) / all.length).toFixed(1)) : null, stars: Object.fromEntries([1, 2, 3, 4, 5].map((star) => [star, all.filter((review) => review.rating === star).length])), mine: mine ?? null, items: all.filter((review) => this.#visible(review) && (!stars || review.rating === stars)).map((review) => this.#post(review)).slice(skip, skip + take) }; },
     save_review: ({ p_rating: rating }) => { const me = this.#member(); if (!(rating >= 1 && rating <= 5)) fail('invalid_post'); this.data.reviews = this.data.reviews.filter((review) => review.author_id !== me); this.data.reviews.unshift({ id: id(), author_id: me, rating, hidden: false, created_at: new Date().toISOString() }); },
-    community_works: ({ p_filter: filter, p_kind: kind, p_take: take = 20, p_skip: skip = 0 }) => { const has = (work, mark, mine) => this.data.marks.filter((item) => item.id === work.id && item.mark === mark && (!mine || item.by === this.user?.id)).length; return this.data.works.filter((work) => work.visibility === 'public' && !work.hidden && !this.#blocked(work.author_id) && (!kind || work.kind === kind) && (filter !== 'liked' || has(work, 'like', true)) && (filter !== 'saved' || has(work, 'save', true))).map((work) => ({ ...this.#post(work), likes: has(work, 'like'), liked: has(work, 'like', true) > 0, saved: has(work, 'save', true) > 0, selected: work.status === 'selected' })).sort((a, b) => (filter === 'popular' ? b.likes - a.likes : 0) || b.created_at.localeCompare(a.created_at)).slice(skip, skip + take); },
+    community_works: ({ p_filter: filter, p_kind: kind, p_take: take = 20, p_skip: skip = 0 }) => { const has = (work, mark, mine) => this.data.marks.filter((item) => item.id === work.id && item.mark === mark && (!mine || item.by === this.user?.id)).length; return this.data.works.filter((work) => work.visibility === 'public' && work.approval === 'approved' && !work.hidden && !this.#blocked(work.author_id) && (!kind || work.kind === kind) && (filter !== 'liked' || has(work, 'like', true)) && (filter !== 'saved' || has(work, 'save', true))).map((work) => ({ ...this.#post(work), likes: has(work, 'like'), liked: has(work, 'like', true) > 0, saved: has(work, 'save', true) > 0, selected: work.status === 'selected' })).sort((a, b) => (filter === 'popular' ? b.likes - a.likes : 0) || b.created_at.localeCompare(a.created_at)).slice(skip, skip + take); },
     set_mark: ({ p_kind: kind, p_id: itemId, p_mark: mark, p_on: on }) => { const me = this.#member(); this.data.marks = this.data.marks.filter((item) => !(item.by === me && item.id === itemId && item.mark === mark)); if (on) this.data.marks.push({ by: me, kind, id: itemId, mark }); },
-    submit_work_with_visibility: (work) => { this.#clean(`${work.work_title} ${work.work_summary} ${work.work_body}`); const item = { id: id(), author_id: this.#member(), title: work.work_title, kind: work.work_kind, summary: work.work_summary, body: work.work_body, reference_url: work.work_reference, attachment_paths: work.work_attachments, visibility: work.work_visibility, status: 'received', feedback: '', hidden: false, created_at: new Date().toISOString() }; this.data.works.unshift(item); return item.id; },
-    set_work_visibility: ({ work_id: workId, work_visibility: visibility }) => { this.#find('work', workId).visibility = visibility; },
+    work_quota: ({ p_public: isPublic }) => { this.#member(); return this.#workLimit(true, isPublic); },
+    submit_work_with_visibility: (work) => {
+      const me = this.#member(); this.#clean(`${work.work_title} ${work.work_summary} ${work.work_body}`);
+      if (this.data.works.some((item) => item.author_id === me && item.body === work.work_body)) fail('duplicate_submission');
+      const limit = this.#workLimit(true, work.work_visibility === 'public'); if (limit) fail(limit);
+      this.data.sentWorks.push({ by: me, at: Date.now() });
+      const item = { id: id(), author_id: me, title: work.work_title, kind: work.work_kind, summary: work.work_summary, body: work.work_body, reference_url: work.work_reference, attachment_paths: work.work_attachments, visibility: work.work_visibility, status: 'received', feedback: '', approval: 'pending', approval_note: '', hidden: false, created_at: new Date().toISOString() };
+      this.data.works.unshift(item); return item.id;
+    },
+    set_work_visibility: ({ work_id: workId, work_visibility: visibility }) => { const work = this.#find('work', workId); const limit = visibility === 'public' && work.visibility !== 'public' && work.approval === 'pending' && this.#workLimit(false, true); if (limit) fail(limit); work.visibility = visibility; },
+    admin_review_work: ({ p_id: workId, p_decision: decision, p_note: note }) => { Object.assign(this.#find('work', workId), { approval: decision, approval_note: decision === 'rejected' ? note.trim() : '' }); },
     review_work: ({ work_id: workId, decision, message }) => { Object.assign(this.#find('work', workId), { status: decision, feedback: message }); },
     list_products: () => this.data.products,
     get_premium: ({ p_id: recipe }) => { if (!this.#hasAccess(`receta-${recipe}`)) fail('subscription_required'); return this.data.premium[recipe] ?? null; },

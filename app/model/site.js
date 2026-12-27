@@ -51,7 +51,7 @@ const defaultPages = () => ({
     ] }),
   ],
   conocer: [
-    section('globos', 'conocer-globos', { title: 'Conocer más', subtitle: 'Toca un globo', text: 'Cada uno cuenta una parte de lo que hacemos en el laboratorio.', items: [
+    section('globos', 'conocer-globos', { title: 'Conocer más', subtitle: 'Nuestro trabajo, pregunta por pregunta', text: 'Cada una cuenta una parte de lo que hacemos en el laboratorio.', items: [
       { id: 'g-que', label: '¿Qué hacemos?', text: 'Investigación y desarrollo de cocina: fermentación, conservación y aprovechamiento. Cada preparación se prueba, se ajusta y se documenta.', image: photoOf('laboratorio', 50, 72) },
       { id: 'g-quienes', label: '¿Quiénes?', text: 'El chef Checo dirige I+D con el equipo de cocina de Balcón del Zócalo.', image: photoOf('equipo', 50, 35) },
       { id: 'g-donde', label: '¿Dónde?', text: 'En la cocina de Balcón del Zócalo, Av. 5 de Mayo 61, Centro Histórico de la Ciudad de México.', image: photoOf('chef-zocalo', 60, 40) },

@@ -30,11 +30,12 @@ const tapSystem = async (label) => {
 };
 
 const ready = () => page.waitForSelector('body:not(.cargando) #contenido > *', { timeout: 60_000 });
-const launch = async () => {
-  await shell(`am force-stop ${APP}`); await wait(500); await shell(`am start -W -n ${APP}/.MainActivity`);
+const attach = async () => {
   page = await (await phone.webView({ pkg: APP }, { timeout: 60_000 })).page(); page.setDefaultTimeout(15_000);
   page.errors = []; page.on('pageerror', (error) => page.errors.push(error.message)); await ready();
 };
+const launch = async () => { await shell(`am force-stop ${APP}`); await wait(500); await shell(`am start -W -n ${APP}/.MainActivity`); await attach(); };
+const findPhone = async () => { [phone] = await _android.devices(); assert.ok(phone, 'no hay un Android encendido'); phone.setDefaultTimeout(60_000); };
 const go = async (hash) => { await page.evaluate((next) => { location.hash = next; }, hash); await wait(500); };
 const become = async (person) => { await page.evaluate(async (who) => { (await import('/app/store.js')).service.become(who); }, person); await page.reload(); await ready(); await wait(300); };
 const hash = () => page.evaluate(() => location.hash);
@@ -46,8 +47,7 @@ const comeBack = () => until('regresa a la app', async () => {
 const noErrors = () => assert.deepEqual(page.errors, []);
 
 before(async () => {
-  await mkdir(PHOTOS, { recursive: true }); [phone] = await _android.devices(); assert.ok(phone, 'no hay un Android encendido');
-  phone.setDefaultTimeout(60_000); await launch();
+  await mkdir(PHOTOS, { recursive: true }); await findPhone(); await launch();
 });
 // Si un recorrido cerró la app o la dejó atrás, ese falla; los demás empiezan con la app abierta otra vez.
 beforeEach(async () => { if (page.isClosed() || (await inFront()) !== APP) await launch(); });
@@ -104,9 +104,11 @@ test('en la Tienda se paga en el navegador y, al volver a la app, el pedido ya e
   await become('cuenta'); await go('#tienda/pieza-2'); await page.click('[data-add]'); await wait(500); await photo('11-tienda'); await page.click('.barra-carrito'); await page.waitForSelector('.resumen'); await page.check('[value=recoger]');
   // El pedido es simulado, pero el salto a la página de Stripe y el regreso son los de verdad.
   await page.evaluate(async () => { const { service } = await import('/app/store.js'); const pay = service.payCart.bind(service); service.payCart = async (...order) => ({ ...await pay(...order), url: 'https://checkout.stripe.com/' }); });
-  // La página nunca cambia: Android abre el navegador. Playwright se queda esperando esa carga, así que aquí se pregunta directo a la página.
-  await photo('12-carrito'); await page.locator('[data-pay]').evaluate((button) => button.click()); await until('se abre el navegador para pagar', async () => { const app = await inFront(); return app && app !== APP; });
-  await comeBack(); await until('aparece el pedido al volver', () => page.evaluate(() => document.body.innerText.includes('Tu pedido es el 1001')), 25); await photo('13-pedido'); noErrors();
+  await photo('12-carrito');
+  // Mientras Playwright está conectado, la página cree que siempre está a la vista y no se entera de que la persona volvió. Se suelta y se conecta de nuevo al final.
+  await page.evaluate(() => { setTimeout(() => document.querySelector('[data-pay]').click(), 5000); }); await phone.close(); await findPhone();
+  await until('se abre el navegador para pagar', async () => { const app = await inFront(); return app && app !== APP; }); await wait(8000); await photo('13-pagar');
+  await comeBack(); await wait(6000); await photo('14-pedido'); await attach(); assert.match(await page.evaluate(() => document.body.innerText), /Tu pedido es el 1001/); noErrors();
 });
 test('se puede elegir una foto para compartir un trabajo', async () => {
   await become('cuenta'); await go('#comunidad/comparte'); const field = page.locator('input[type=file]').first(); await field.scrollIntoViewIfNeeded(); await field.click();

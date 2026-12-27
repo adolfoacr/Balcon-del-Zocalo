@@ -40,6 +40,16 @@ Haz todo primero en **modo de prueba**.
    - `charge.dispute.created`
 6. Copia el secreto de firma (`whsec_…`) y guárdalo en Supabase como `STRIPE_WEBHOOK_SECRET`.
 
+### Tienda
+
+La Tienda usa las mismas claves y el mismo webhook; no hay que agregar eventos.
+
+1. Ejecuta `supabase/tienda.sql` (ya va incluido en `activar.html`) y vuelve a instalar las funciones con el paso 4.
+2. En **Panel → Productos de la Tienda → Entregas** escribe cuánto cuesta el envío y actívalo. Mientras tanto solo se ofrece recoger en el restaurante.
+3. En **Panel → Productos de la Tienda** agrega cada pieza con su foto, su precio con IVA y cuántas hay.
+4. Compra algo con la tarjeta `4242 4242 4242 4242`. El pedido aparece en **Panel → Pedidos** con la etiqueta «De prueba» y no descuenta piezas.
+5. Para devolver un pago, ábrelo en Stripe desde el pedido y reembólsalo completo: el pedido cambia solo a «Reembolsado». Las piezas regresan a la venta si aún no se habían enviado o entregado.
+
 Cuando funcione, cambia las dos claves de Stripe por las reales y vuelve a crear el webhook en modo real.
 
 ## 5. Datos legales
@@ -66,7 +76,7 @@ Para cambiar los números: `work_limit` y `can_add_work_file` en `supabase/plata
 
 ## Qué protege los QR
 
-Por ahora están escondidos: servirán para dar descuentos en la Tienda.
+Dan descuentos en la Tienda. Se crean en **Panel → Descuentos con QR**.
 
 - Cada QR lleva un código distinto de 100 bits. La base guarda su huella, no el código.
 - El canje ocurre en una sola operación: si dos personas lo intentan al mismo tiempo, gana una.

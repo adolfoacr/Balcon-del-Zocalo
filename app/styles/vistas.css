@@ -16,7 +16,7 @@
 .dos-columnas{display:grid;grid-template-columns:1.7fr 1fr;gap:clamp(26px,5vw,64px);align-items:start}.dos-columnas>*{min-width:0}.dos-columnas aside h2{margin-bottom:10px}.mis-trabajos li{padding:16px 0;border-top:1px solid var(--borde)}.mis-trabajos b,.mis-trabajos span{display:block}.mis-trabajos span{color:var(--suave);font-size:var(--t-nota)}.mis-trabajos .acciones{margin-top:4px;gap:18px}blockquote{background:var(--elevado);padding:14px 18px;border-radius:var(--radio-chico);margin-top:10px}
 .cuenta{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.cuenta h2{margin-bottom:16px}.destacada{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 30px;align-items:center;background:var(--papel);color:var(--tinta)}.destacada h2{margin:0}.destacada .acciones{margin:0 0 0 auto}.destacada .boton{background:var(--tinta);color:var(--papel)}
 .accesos li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:10px 0;align-items:center}.accesos span{color:var(--suave)}.avisos{max-height:380px;overflow:auto}.avisos li+li{border-top:1px solid var(--borde)}.avisos a{display:block;padding:12px 0;text-decoration:none}.avisos b{display:block;line-height:1.3}.avisos p,.avisos span{color:var(--suave);font-size:var(--t-nota)}.avisos [data-nuevo] b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:9px;background:var(--dorado);margin-right:8px}
-.regalo-linea{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:26px;font-weight:700}.regalo-linea .icono{color:var(--dorado)}
+.regalo-linea{display:flex;gap:10px;align-items:center;margin-top:26px;font-weight:700}.regalo-linea .icono{color:var(--dorado)}.regalo-linea span{min-width:0;overflow-wrap:anywhere}
 .exito{display:grid;justify-items:center;text-align:center;gap:10px;padding:28px;margin-top:18px;border-radius:var(--radio);background:var(--papel);color:var(--tinta)}.exito>.icono{width:44px;height:44px}.exito .boton{background:var(--tinta);color:var(--papel);margin-top:8px}.visor{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--radio);background:#000}
 /* En el teléfono las cuatro categorías se ven sin deslizar; Favoritos queda como corazón. */
 @media(max-width:560px){.categorias{flex-wrap:wrap;gap:8px 6px}.categorias .chip{padding-inline:12px}.categorias .chip span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
@@ -25,3 +25,10 @@
 
 /* Las notas al pie de una lista o de un aviso respiran igual que el resto. */
 [data-list]+.suave{margin-top:18px}
+
+/* Localidad: elegirla y por qué algo va primero */
+.cercania{display:flex;gap:6px;align-items:flex-start;margin-top:8px;font-size:var(--t-nota);font-weight:700;line-height:1.35}.cercania,.receta .cercania{color:var(--dorado)}[data-tono=papel] :is(.cercania,.receta .cercania){color:#6d4e1c}.cercania .icono{width:1.1em;height:1.1em;margin-top:.12em}
+.cerca .foto{aspect-ratio:3/2}.cerca .receta h3{margin-top:14px}.cerca .titulo{margin-bottom:22px}.cerca .titulo .subtitulo{color:var(--suave)}.s-localidad{padding-block:clamp(28px,4vw,52px)}.s-localidad .invitacion .acciones{margin-top:0}
+.orden-local,.tu-localidad{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;color:var(--suave)}.orden-local{margin:-10px 0 20px}:is(.orden-local,.tu-localidad) span{max-width:calc(100% - 1.25em - 10px)}.orden-local .enlace,.tu-localidad .enlace{color:var(--texto)}
+.lugares{display:grid;gap:8px}.lugares:not(:empty){margin-top:14px}.lugares button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 16px;border-radius:var(--radio-chico);background:var(--panel);text-align:left;font-weight:700}.lugares small{display:block;font-weight:400;color:var(--suave)}@media(hover:hover){.lugares button:hover{background:var(--borde)}}
+.mi-localidad{margin-top:22px}.de-donde legend{font-weight:700;margin-bottom:7px}.de-donde [data-places]{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:7px}

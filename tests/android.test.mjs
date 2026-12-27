@@ -64,7 +64,7 @@ test('la app abre completa y nada queda debajo de la hora ni de los botones del 
   noErrors();
 });
 test('todas las pantallas abren sin desbordarse', async () => {
-  for (const [index, route] of ['#recetario', '#recetario/libro-kombucha', '#libro', '#comunidad', '#comunidad/foro', '#comunidad/comparte', '#medio', '#visitanos', '#conocer', '#cuenta', '#cuenta/crear', '#contacto', '#privacidad', '#terminos'].entries()) {
+  for (const [index, route] of ['#recetario', '#recetario/libro-kombucha', '#libro', '#tienda', '#tienda/pieza-1', '#comunidad', '#comunidad/foro', '#comunidad/comparte', '#medio', '#visitanos', '#conocer', '#cuenta', '#cuenta/crear', '#contacto', '#privacidad', '#terminos', '#borrar-cuenta'].entries()) {
     await go(route); const { extra, text } = await page.evaluate(() => ({ extra: document.documentElement.scrollWidth - innerWidth, text: document.querySelector('#contenido').innerText.trim().length }));
     assert.ok(extra <= 0, `${route} se pasa ${extra} px`); assert.ok(text > 20, `${route} salió vacía`); if (index % 2 === 0) await photo(`2-${route.slice(1).replace('/', '-')}`);
   }
@@ -99,6 +99,13 @@ test('el libro se guarda completo en el teléfono', async () => {
 test('decidir no guardar no es un error', async () => {
   await page.click('[data-download]'); await until('se abre la ventana de guardar', async () => /documentsui/i.test(await inFront() ?? '')); await wait(1000); await back(); await until('regresa a la app', async () => (await inFront()) === APP); await wait(500);
   assert.equal(await page.locator('.aviso-flotante[data-kind=error]').count(), 0); assert.ok(await page.locator('[data-download]').isEnabled());
+});
+test('en la Tienda se paga en el navegador y, al volver a la app, el pedido ya está', async () => {
+  await become('cuenta'); await go('#tienda/pieza-2'); await page.click('[data-add]'); await wait(500); await photo('11-tienda'); await page.click('.barra-carrito'); await page.waitForSelector('.resumen'); await page.check('[value=recoger]');
+  // El pedido es simulado, pero el salto a la página de Stripe y el regreso son los de verdad.
+  await page.evaluate(async () => { const { service } = await import('/app/store.js'); const pay = service.payCart.bind(service); service.payCart = async (...order) => ({ ...await pay(...order), url: 'https://checkout.stripe.com/' }); });
+  await photo('12-carrito'); await page.click('[data-pay]'); await until('se abre el navegador para pagar', async () => { const app = await inFront(); return app && app !== APP; });
+  await comeBack(); await page.getByText('Tu pedido es el 1001').waitFor({ timeout: 25_000 }); await photo('13-pedido'); noErrors();
 });
 test('se puede elegir una foto para compartir un trabajo', async () => {
   await become('cuenta'); await go('#comunidad/comparte'); const field = page.locator('input[type=file]').first(); await field.scrollIntoViewIfNeeded(); await field.click();

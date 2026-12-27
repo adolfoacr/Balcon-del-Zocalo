@@ -49,6 +49,8 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Para tomar la foto de un platillo o de un trabajo que quieras compartir.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Para encontrar tu municipio y mostrarte primero las recetas y notas de tu localidad. No se guarda ni se envía.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para elegir la foto de un platillo o de un trabajo que quieras compartir.</string>
 </dict>

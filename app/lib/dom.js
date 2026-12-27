@@ -82,7 +82,7 @@ export const withBusy = async (button, task) => {
 // Hay algo escrito sin enviar, o alguien está escribiendo: volver a dibujar la página se lo borraría.
 export const isTyping = () => Boolean(document.activeElement?.matches('input:not([type=radio],[type=checkbox],[type=range]), textarea')) || $$('form input:not([type=radio],[type=checkbox]), form textarea').some((field) => field.value !== field.defaultValue);
 export const formValues = (form) => Object.fromEntries(new FormData(form));
-export const copyText = async (text) => { await navigator.clipboard.writeText(text); toast('Copiado'); };
+export const copyText = async (text, message = 'Copiado') => { try { await navigator.clipboard.writeText(text); toast(message); } catch { toast('No pudimos copiarlo. Selecciónalo y cópialo a mano.', 'error'); } };
 let saveFile = async (name, file) => {
   const url = URL.createObjectURL(file);
   const link = Object.assign(document.createElement('a'), { href: url, download: name });

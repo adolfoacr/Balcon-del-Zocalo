@@ -11,14 +11,24 @@ import { shortNotice } from './legal.js';
 export const emptyState = (title, text, action = '') => html`<div class="vacio"><h3>${title}</h3><p>${text}</p>${action}</div>`;
 export const failure = (error) => (error.code === PENDING_ACTIVATION ? emptyState('Muy pronto', 'Estamos preparando este espacio. Vuelve en unos días.') : emptyState('No pudimos cargar esto', error.message, html`<button class="boton linea" type="button" data-retry>Intentar de nuevo</button>`));
 export const skeleton = (count = 3) => html`<div class="esqueleto" aria-hidden="true">${Array.from({ length: count }, () => html`<i></i>`)}</div>`;
-// Carga un bloque remoto con su espera, su error y su reintento.
+// Carga un bloque remoto con su espera, su error y su reintento. Si se pide otra vez antes de terminar, manda lo último que se pidió.
+const turns = new WeakMap();
 export const loadInto = async (box, task, view, count) => {
+  const turn = Symbol('carga'); turns.set(box, turn); const isLate = () => turns.get(box) !== turn;
   render(box, skeleton(count));
-  try { render(box, view(await task())); return true; } catch (error) {
+  try { const result = await task(); if (isLate()) return false; render(box, view(result)); return true; } catch (error) {
+    if (isLate()) return false;
     if (error.code !== PENDING_ACTIVATION) console.error(error);
     render(box, failure(error)); $('[data-retry]', box)?.addEventListener('click', () => loadInto(box, task, view, count));
     return false;
   }
+};
+// Listas largas, por partes. Se pide uno de más para saber si queda otra parte, y lo que ya estaba no se repite.
+const PAGE = 20;
+export const EMPTY_LIST = { items: [], asked: 0, hasMore: false };
+export const nextPage = async (list, fetchPage) => {
+  const found = await fetchPage({ take: PAGE + 1, skip: list.asked }); const shown = new Set(list.items.map((item) => item.id));
+  return { items: [...list.items, ...found.slice(0, PAGE).filter((item) => !shown.has(item.id))], asked: list.asked + PAGE, hasMore: found.length > PAGE };
 };
 export const requireAccount = async (reason) => {
   if (service.user) return true;

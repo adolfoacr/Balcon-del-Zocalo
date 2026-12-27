@@ -37,7 +37,7 @@ export const rulesPage = legalPage('Normas de la comunidad', () => html`
     <li>Fermentar y conservar implica riesgos. Di temperaturas, tiempos y cuidados, y no recomiendes prácticas peligrosas.</li>
     <li>No publiques anuncios ni enlaces engañosos, no te hagas pasar por alguien más y no compartas datos personales tuyos o de otros.</li>
   </ul>
-  <p>Un filtro revisa cada texto antes de publicarlo. Con el botón ⋯ de cada publicación puedes reportarla o bloquear a su autor. Lo que recibe tres reportes de personas distintas se oculta mientras lo revisa el equipo. Podemos borrar lo que incumpla estas normas y suspender a quien lo publicó.</p>
+  <p>Un filtro revisa cada texto antes de publicarlo. Además, cada trabajo que compartes se publica solo cuando alguien del equipo lo aprueba. Con el botón ⋯ de cada publicación puedes reportarla o bloquear a su autor. Lo que recibe tres reportes de personas distintas se oculta mientras lo revisa el equipo. Podemos borrar lo que incumpla estas normas y suspender a quien lo publicó.</p>
   <p>¿Alguien publicó tu trabajo o tu foto sin permiso, o hay un problema urgente? <a href="#contacto/comunidad">Escríbenos</a>. Si crees que borramos algo tuyo o suspendimos tu cuenta por error, también.</p>`, { dated: false });
 
 // ───── Aviso de privacidad ─────
@@ -84,7 +84,8 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
   <p>Las fotos de «En el medio» se cargan desde cada revista y el mapa, si lo abres, desde Google. Esos sitios reciben tu dirección IP, igual que cuando los visitas. Los enlaces a otros sitios, como las reservas en OpenTable, siguen las reglas de cada uno.</p>
 
   <h2>Lo que se guarda en tu teléfono o computadora</h2>
-  <p>La app guarda en tu dispositivo tu sesión, tus favoritos, tu carrito de la Tienda, el borrador del trabajo que estés escribiendo y una copia del contenido para abrir más rápido. No usamos cookies de publicidad ni de seguimiento. Puedes borrarlo desde los ajustes de tu navegador o quitando la app. La cámara solo se usa si escaneas un QR; la imagen no sale de tu dispositivo.</p>
+  <p>La app guarda en tu dispositivo tu sesión, tus favoritos, tu carrito de la Tienda, el borrador del trabajo que estés escribiendo, la localidad que elijas y una copia del contenido para abrir más rápido. No usamos cookies de publicidad ni de seguimiento. Puedes borrarlo desde los ajustes de tu navegador o quitando la app. La cámara solo se usa si escaneas un QR; la imagen no sale de tu dispositivo.</p>
+  <p>La localidad es opcional y solo sirve para mostrarte primero lo de tu tierra. No nos llega ni se liga a tu cuenta. Si tocas «Usar mi ubicación», tu teléfono te pide permiso y la app compara tu posición aproximada con una lista de municipios que ya trae; no la guarda ni la envía. Puedes cambiar o quitar tu localidad cuando quieras, al final de cualquier página.</p>
 
   <h2>Cuánto tiempo los guardamos</h2>
   <p>Mientras tengas cuenta. Puedes borrarla cuando quieras desde <a href="#cuenta">Mi cuenta</a>: se eliminan tu perfil, tus publicaciones, tus archivos y tus descuentos. Después de borrarla puede quedar esto:</p>

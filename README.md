@@ -23,7 +23,7 @@ Todo el contenido es gratis, también el libro y su descarga. Lo único que la a
 | `app/editor/` | Editor sobre la página: borrador, fotos, secciones y páginas |
 | `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, libro, pedidos y productos de la Tienda, descuentos, moderación, personas |
 | `app/services/` | Conexión con Supabase y su doble para la demostración, con los mismos métodos |
-| `data/` | Recetas del libro y noticias de las revistas |
+| `data/` | Recetas del libro, noticias de las revistas y municipios de México |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
 | `iphone/` | App de iPhone: lleva dentro esta misma app web y agrega cómo guardar archivos en el teléfono |
 | `.claude/skills/` | Skills de Claude para poner sonido a videos: `earshot`, `real-sfx` y `openverse-sfx`. No forman parte de la app |
@@ -34,15 +34,32 @@ Todo el contenido es gratis, también el libro y su descarga. Lo único que la a
 ## Reglas que no conviene romper
 
 - Un solo formato de textos: título en su cartel naranja, derecho y siempre lo más grande de su sección o tarjeta; debajo, subtítulo, texto y nota. Los tamaños están juntos al inicio de `app/styles/base.css` (`--t-…`) y una prueba lo comprueba en cada pantalla.
+<<<<<<< HEAD
 - El repositorio es público: ninguna clave secreta va aquí.
 - Los pagos se registran únicamente desde el servidor, después de comprobar la firma de Stripe.
 - La Tienda vende solo piezas físicas y se cobra con Stripe en la web, el iPhone y Android: Apple (regla 3.1.3(e)) y Google piden cobrar lo físico fuera de sus tiendas. Lo digital nunca va en la Tienda.
 - Los precios, las existencias y el total de un pedido los decide la base (`supabase/tienda.sql`), nunca el teléfono. Un pedido queda pagado solo con el aviso firmado de Stripe.
 - En las apps de teléfono solo se venden objetos físicos. Vender contenido (recetas, el libro, una suscripción) obligaría a usar los cobros de Apple y de Google.
 - Los QR de descuento (`features.offers` en `app/config.js`) se usan en la Tienda. Los que antes regalaban una suscripción o el libro avisan que ya todo es gratis.
+- Un trabajo de la comunidad se ve solo si su autor lo hizo público y un administrador lo aprobó. Toda función nueva que muestre trabajos debe pedir `visibility='public' and approval='approved' and not hidden`.
+=======
+- El repositorio es público: ninguna clave secreta ni receta de pago va aquí. Las recetas reservadas se guardan en la base y se entregan solo a quien tiene acceso.
+- Los permisos de suscripción se escriben únicamente desde el servidor.
+- Un trabajo de la comunidad se ve solo si su autor lo hizo público y un administrador lo aprobó. Toda función nueva que muestre trabajos debe pedir `visibility='public' and approval='approved' and not hidden`.
+- En el iPhone (`?canal=ios`) solo se vende con la compra de Apple: nada de Stripe, códigos QR ni enlaces a pagar en la web.
+- Un recibo de Apple da acceso únicamente después de comprobar su firma en el servidor.
+>>>>>>> origin/gh-pages
 - La dirección del sitio no está fija en el código. Al mudar de alojamiento se cambia `APP_URL` en Supabase y `SITIO` en `service-health.yml`.
 
 - Los archivos de `supabase/` no abren ni cierran transacciones: `activar.html` los junta en una sola, con `turno.sql` al principio, para que un error no deje la base a medias ni choque con quien usa la app.
+
+## Localidad
+
+Cada persona puede elegir su municipio o estado, a mano o con su ubicación, y ve primero lo de ahí. La elección vive solo en su dispositivo (`balcon-localidad`) y la posición no sale de él.
+
+`app/model/places.js` decide qué es de casa, en este orden: el lugar que marcó el equipo en la receta o la nota, el lugar que nombra el texto (así entran solas las notas de las revistas) y el ingrediente principal que se da en ese estado. Los lugares usan las claves de INEGI: dos cifras el estado, cinco el municipio.
+
+`data/municipios.json` sale del Censo 2020 de INEGI, tomado del paquete `catalogmx` 0.10.0 (BSD-2). Se descarga solo al buscar un lugar.
 
 ## Revistas
 

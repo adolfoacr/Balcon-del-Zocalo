@@ -188,9 +188,24 @@ test('los proyectos de ejemplo se leen completos y un administrador puede quitar
   await page.locator('[data-open-example]').first().click(); await page.locator('dialog').getByText('Siguiente paso').waitFor(); await page.keyboard.press('Escape');
   await page.locator('[data-remove-example]').first().click(); await page.locator('dialog').getByRole('button', { name: 'Quitar' }).click(); await toast(page, 'Ejemplo quitado'); await become(page, 'visitante'); await page.locator('[data-example]').first().waitFor(); assert.equal(await page.locator('[data-example]').count(), 3); await close(page);
 });
+const shareWork = async (page, title, visibility = 'public') => { await go(page, '#comunidad/comparte'); await page.fill('[name=title]', title); await page.fill('[name=summary]', 'Sobraban cáscaras de plátano cada semana.'); await page.fill('textarea[name=body]', `${title}. Cáscaras, agua y azúcar. Fermentar dos semanas, colar y dejar oxidar al aire un mes más.`); await page.check(`[name=visibility][value=${visibility}]`); await page.click('form .boton.dorado'); };
+const seesWork = async (page, person, title) => { await become(page, person); await go(page, '#comunidad'); await page.locator('.trabajos').waitFor(); return page.locator('.trabajo').getByText(title, { exact: true }).count(); };
+test('un trabajo no se ve en Comunidad hasta que un administrador lo aprueba, y puede retirarlo', async () => {
+  const page = await open('cuenta', '#comunidad'); await shareWork(page, 'Vinagre de plátano'); await toast(page, 'cuando el equipo lo apruebe.'); await page.locator('[data-mine]').getByText('Espera aprobación').waitFor();
+  for (const person of ['visitante', 'otra', 'cuenta', 'admin']) assert.equal(await seesWork(page, person, 'Vinagre de plátano'), 0, `${person} lo ve sin aprobar`);
+  await go(page, '#admin'); await page.getByText('1 trabajo por aprobar').click(); await page.getByText('Vinagre de plátano').click(); await page.getByRole('button', { name: 'Aprobar y publicar' }).click(); await toast(page, 'Trabajo publicado'); await page.getByText('No hay trabajos esperando').waitFor();
+  assert.equal(await seesWork(page, 'visitante', 'Vinagre de plátano'), 1);
+  await become(page, 'admin'); await go(page, '#admin/trabajos'); await page.getByText('Vinagre de plátano').click(); await page.fill('[name=note]', 'La foto no es tuya.'); await page.getByRole('button', { name: 'Retirar de Comunidad' }).click(); await toast(page, 'no se ve en Comunidad');
+  assert.equal(await seesWork(page, 'visitante', 'Vinagre de plátano'), 0); await become(page, 'cuenta'); await go(page, '#comunidad/comparte'); await page.locator('[data-mine]').getByText('La foto no es tuya.').waitFor(); assert.equal(await page.locator('[data-mine] [data-visibility]').count(), 0); await close(page);
+});
+test('los límites de trabajos avisan antes de subir archivos y conservan lo escrito', async () => {
+  const page = await open('cuenta', '#comunidad/comparte'); const uploads = await page.evaluate(async () => { const { service } = await import('/app/store.js'); globalThis.subidas = 0; service.uploadWork = async () => { globalThis.subidas += 1; return 'demo/archivo.pdf'; }; return globalThis.subidas; }); assert.equal(uploads, 0);
+  for (const title of ['Uno de prueba', 'Dos de prueba', 'Tres de prueba']) { await shareWork(page, title); await page.locator('[data-mine]').getByText(title).waitFor(); }
+  await page.setInputFiles('[name=files]', PIXEL); await page.evaluate(() => { console.error = () => null; }); await shareWork(page, 'Cuatro de prueba'); await toast(page, 'hasta tres trabajos al día'); assert.equal(await page.inputValue('[name=title]'), 'Cuatro de prueba'); assert.equal(await page.evaluate(() => globalThis.subidas), 0); await close(page);
+});
 test('un trabajo se envía, se responde y se borra', async () => {
-  const page = await open('cuenta', '#comunidad/comparte'); await page.fill('[name=title]', 'Vinagre de plátano'); await page.fill('[name=summary]', 'Sobraban cáscaras de plátano cada semana.'); await page.fill('textarea[name=body]', 'Cáscaras, agua y azúcar. Fermentar dos semanas, colar y dejar oxidar al aire un mes más.'); await page.click('form .boton.dorado'); await toast(page, 'Recibimos tu trabajo');
-  await become(page, 'admin'); await go(page, '#admin/trabajos'); await page.getByText('Vinagre de plátano').click(); await page.selectOption('dialog select', 'selected'); await page.fill('dialog textarea', 'Lo probamos en el laboratorio.'); await page.click('dialog form .boton'); await toast(page, 'Respuesta enviada');
+  const page = await open('cuenta', '#comunidad/comparte'); await shareWork(page, 'Vinagre de plátano', 'private'); await toast(page, 'Recibimos tu trabajo');
+  await become(page, 'admin'); await go(page, '#admin/trabajos'); await page.getByText('Vinagre de plátano').click(); await page.selectOption('dialog select', 'selected'); await page.fill('dialog textarea', 'Lo probamos en el laboratorio.'); await page.click('dialog [data-answer] .boton'); await toast(page, 'Respuesta enviada');
   await become(page, 'cuenta'); await go(page, '#comunidad/comparte'); await page.getByText('Lo probamos en el laboratorio.').waitFor(); await page.click('[data-mine] [data-delete]'); await page.locator('dialog').getByRole('button', { name: 'Borrar' }).click(); await page.getByText('Todavía no envías ninguno').waitFor(); await close(page);
 });
 test('la historia del proyecto y los créditos del libro están a la vista, en su orden', async () => {
@@ -211,7 +226,7 @@ for (const [name, viewport] of [['teléfono', PHONE], ['computadora', DESK]]) te
   await close(page);
 });
 test('Inicio es corto: un solo bloque de Comunidad, accesos a lo demás y carruseles sin botones a la vista', async () => {
-  const page = await open('visitante', '#inicio', PHONE); assert.deepEqual(await order(page), ['inicio-nuevo', 'inicio-quienes', 'inicio-secciones', 'inicio-comunidad']);
+  const page = await open('visitante', '#inicio', PHONE); assert.deepEqual(await order(page), ['inicio-nuevo', 'inicio-localidad', 'inicio-quienes', 'inicio-secciones', 'inicio-comunidad']);
   assert.deepEqual(await page.locator('#inicio-secciones .tarjeta').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), ['#recetario', '#libro', '#medio', '#visitanos']);
   for (const [name, hash] of [['Pregunta en el foro', '#comunidad/foro'], ['Descubre trabajos', '#comunidad'], ['Comparte el tuyo', '#comunidad/comparte'], ['Califica con estrellas', '#comunidad/resenas']]) { await page.locator('#inicio-comunidad').getByRole('link', { name }).tap(); await page.waitForFunction((target) => location.hash === target, hash); await page.locator('.pestanas [aria-current]').waitFor(); await go(page, '#inicio'); }
   for (const route of ['#inicio', '#visitanos', '#medio']) { await go(page, route); await page.locator('.controles-teclado').first().waitFor({ state: 'attached' }); const sizes = await page.locator('.controles-teclado button').evaluateAll((buttons) => buttons.map((button) => button.offsetWidth)); assert.ok(sizes.every((width) => width <= 1), route); }
@@ -307,6 +322,41 @@ test('cada formulario que pide datos lleva los textos legales a la vista', async
   await page.evaluate(async () => { const { cart } = await import('/app/cart.js'); cart.set('pieza-1', 1); }); await go(page, '#tienda/carrito');
   for (const [way, data] of [['envio', /tu teléfono y tu dirección para cobrar y enviar/], ['recoger', /tu correo y tu teléfono para cobrar y entregar/]]) { await page.check(`[value=${way}]`); assert.match(await page.locator('.resumen').innerText(), data, way); }
   await close(page);
+});
+
+// ───── Localidad ─────
+const ENSENADA = { latitude: 31.86, longitude: -116.6 };
+test('quien da su ubicación elige su localidad, ve primero lo de ahí y la posición no sale del teléfono', async () => {
+  const page = await open('visitante', '#inicio', PHONE); const context = page.context(); await context.grantPermissions(['geolocation']); await context.setGeolocation(ENSENADA);
+  const sent = []; page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`));
+  await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.locator('[data-locate]').tap(); await page.locator('.lugares button', { hasText: 'Ensenada, Baja California' }).tap();
+  await page.locator('#inicio-localidad').getByText('Ensenada, Baja California').waitFor(); assert.match(await page.locator('#inicio-localidad .cerca [data-live] a').first().innerText(), /Garum de atún[^]*Con atún, producto de Baja California/);
+  assert.deepEqual((await page.evaluate(titleProblems)).problems, []);
+  // Las revistas cambian cada hora: aquí se usa una inventada.
+  await page.evaluate(async () => { const item = (id, title) => ({ id, title, url: `https://revista.example/${id}`, excerpt: '', image: '', publishedAt: new Date().toISOString() }); (await import('/app/store.js')).state.media = { sources: [{ id: 'x', name: 'Revista', home: 'https://revista.example/', status: 'ok', lastOkAt: new Date().toISOString(), items: [item('a', 'Pan de Madrid'), item('b', 'Ostiones de Ensenada')] }] }; });
+  await go(page, '#medio'); await page.locator('.revista .lamina').first().getByText('Ostiones de Ensenada').waitFor(); await go(page, '#recetario'); await page.getByText('Primero, lo relacionado con Ensenada.').waitFor(); assert.equal(await page.locator('[data-recipe] h3').first().innerText(), 'Garum de atún'); assert.equal(await page.locator('[data-recipe]').count(), await page.evaluate(async () => (await import('/app/store.js')).allRecipes().length), 'lo demás sigue ahí');
+  assert.ok(sent.every((entry) => !/31\.86|116\.6/.test(entry)), 'nadie recibe la posición'); assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('balcon-localidad'))), { id: '02001', name: 'Ensenada' });
+  await page.reload(); await ready(page); await go(page, '#cuenta'); await page.locator('#pie').getByText('Ensenada, Baja California').waitFor(); await page.locator('#pie [data-choose-place]').tap(); await page.locator('[data-forget]').tap(); await go(page, '#inicio'); await page.locator('#inicio-localidad').getByText('¿De dónde eres?').waitFor(); await close(page);
+});
+test('sin permiso de ubicación la localidad se escribe, y quien no quiere elegirla no la vuelve a ver', async () => {
+  const page = await open('visitante', '#inicio', PHONE); await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.locator('[data-locate]').tap(); await page.getByText('No tenemos permiso para ver tu ubicación').waitFor();
+  await page.fill('dialog input', 'cancun'); await page.locator('.lugares button', { hasText: 'Cancún, Quintana Roo' }).tap(); await page.locator('#inicio-localidad').getByText('Cancún, Quintana Roo').waitFor(); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.fill('dialog input', 'ciudad de mexico'); await page.locator('.lugares button').first().tap(); await page.locator('#inicio-localidad').getByRole('link', { name: /Visítanos/ }).waitFor();
+  await page.locator('#inicio-localidad [data-choose-place]').tap(); await page.locator('[data-outside]').tap(); await page.locator('#inicio-localidad').waitFor({ state: 'detached' }); await page.reload(); await ready(page); assert.equal(await page.locator('#inicio-localidad').count(), 0); await close(page);
+});
+test('cambiar de localidad no borra lo que alguien está escribiendo', async () => {
+  const page = await open('cuenta', '#inicio', PHONE); await page.setViewportSize({ width: 320, height: 640 }); let turn = 0;
+  const move = async () => { const [query, label] = [['ensenada', 'Ensenada, Baja California'], ['cancun', 'Cancún, Quintana Roo']][turn++ % 2]; await page.locator('#pie [data-choose-place]').tap(); await page.fill('dialog input', query); await page.locator('.lugares button').first().tap(); await page.locator('#pie').getByText(label).waitFor(); return label; };
+  for (const [route, field] of [['#comunidad/foro/nuevo', 'textarea'], ['#contacto', 'textarea'], ['#cuenta', 'form [name=name]']]) {
+    await go(page, route); const box = page.locator(`#contenido ${field}`).first(); await box.fill('Algo a medio escribir'); const label = await move(); assert.equal(await box.inputValue(), 'Algo a medio escribir', route);
+    if (route === '#cuenta') await page.locator('.mi-localidad').getByText(label).waitFor();
+  }
+  await go(page, '#recetario'); const near = page.locator('.orden-local'); await near.waitFor(); const [icon, text] = await near.evaluate((node) => ['.icono', 'span'].map((part) => node.querySelector(part).getBoundingClientRect().toJSON())); assert.ok(icon.top < text.bottom && icon.bottom > text.top && icon.right <= text.left, 'el ícono va junto al texto'); await close(page);
+});
+test('el equipo marca de qué localidad es una receta y quien vive ahí la ve primero', async () => {
+  const page = await open('admin', '#admin/recetas/libro-kombucha'); await page.click('.de-donde [data-add]'); await page.fill('dialog input', 'ensenada'); await page.locator('.lugares button').first().click(); await page.locator('.de-donde').getByText('Ensenada, Baja California').waitFor(); await page.click('form .boton.dorado'); await toast(page, 'Receta publicada');
+  await become(page, 'visitante'); await page.evaluate(async () => { (await import('/app/store.js')).setHome({ id: '02001', name: 'Ensenada' }); }); await go(page, '#recetario'); const first = page.locator('[data-recipe]').first(); assert.match(await first.innerText(), /Kombucha[^]*De Ensenada/);
+  await become(page, 'admin'); await go(page, '#admin/recetas/libro-kombucha'); await page.click('.de-donde [data-remove]'); await page.click('form .boton.dorado'); await toast(page, 'Receta publicada'); assert.deepEqual((await site(page)).bookRecipes['libro-kombucha'].places, []); await close(page);
 });
 
 // ───── El contenido es gratis ─────

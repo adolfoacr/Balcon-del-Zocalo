@@ -17,7 +17,7 @@ Sin este paso nadie nuevo puede crear cuenta: el correo incluido de Supabase sol
 
 ## 3. Alojamiento
 
-GitHub Pages no permite usarse para vender. Antes de cobrar, muda el sitio a otro servicio (Cloudflare Pages o Netlify, por ejemplo) conectado a este repositorio. No hay que compilar: se publica la carpeta tal cual.
+GitHub Pages no permite usarse para vender. Antes de cobrar, muda el sitio a otro servicio (Cloudflare Pages o Netlify, por ejemplo) conectado a este repositorio. No hay que compilar: se publica la carpeta tal cual. El aviso de privacidad dice que GitHub aloja la página: al mudarla, cambia ese nombre en `app/views/legal.js`.
 
 ## 4. Pagos con Stripe
 

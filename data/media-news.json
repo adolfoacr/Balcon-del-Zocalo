@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-26T20:50:14Z",
+ "updatedAt": "2026-12-27T14:30:08Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-26T20:50:14Z",
+   "lastOkAt": "2026-12-27T14:30:08Z",
    "items": [
     {
      "id": "external-ab18c626470e07e0",
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T20:50:14Z",
+   "lastOkAt": "2026-12-27T14:30:08Z",
    "items": [
     {
      "id": "external-c9f4a3d4219ba3ee",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T20:50:14Z",
+   "lastOkAt": "2026-12-27T14:30:08Z",
    "items": [
     {
      "id": "external-e61b0367b9c1c745",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T20:50:14Z",
+   "lastOkAt": "2026-12-27T14:30:08Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

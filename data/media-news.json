@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-27T14:30:08Z",
+ "updatedAt": "2026-12-27T19:42:16Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,16 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-26T20:50:14Z",
+   "lastOkAt": "2026-12-27T19:42:16Z",
    "items": [
+    {
+     "id": "external-672a467e1feeb40d",
+     "title": "Por qué seguir a un cocinero de Linares en el Silicon Valley chino",
+     "url": "https://www.7canibales.com/opinion/por-que-seguir-a-un-cocinero-de-linares-en-el-silicon-valley-chino/",
+     "excerpt": "No hace ni una semana que ha abierto sus puertas en Shenzhen, el Silicon Valley chino, un restaurante de nombre Tangjin, algo así como «el puerto de los Tang», en referencia a la gran dinastía china y al apellido de la principal inversora. Es un espacio…",
+     "image": "",
+     "publishedAt": "2026-12-27T10:48:25Z"
+    },
     {
      "id": "external-d7d37e86ccf53e5b",
      "title": "Pablo del Río en Finca Paraíso: un cocinero obsesionado con Mendoza",
@@ -111,14 +119,6 @@
      "excerpt": "Del mestizaje cultural se habla poco durante las fiestas navideñas, pero es esto lo que hace mágico el fin de año. Basta asomarse a una olla de ponche –esa bebida caliente de frutas que no puede faltar en una posada— para encontrar siglos de historia y…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Quelites-con-mole-plato-tipico-de-Navidad-en-Mexico..webp",
      "publishedAt": "2026-12-23T06:03:18Z"
-    },
-    {
-     "id": "external-e1d77ce7f630bd0e",
-     "title": "Sergi Arola, embajador de los Mares del Sur en Austral",
-     "url": "https://www.7canibales.com/restaurantes/austral-sergi-arola/",
-     "excerpt": "Queda muy bonito, al hablar del recién inaugurado restaurante Austral, decir que supone “El regreso de Sergi Arola a Madrid”, tal y como ha sido definido por casi todos a la vez y en todas partes, cual si del bíblico hijo pródigo que retorna al hogar en pro…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/1.-Sergi-Arola-en-el-comedor-entre-motivos-etnicos-chilenos..webp",
-     "publishedAt": "2026-12-22T23:01:51Z"
     }
    ]
   },
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-27T14:30:08Z",
+   "lastOkAt": "2026-12-27T19:42:16Z",
    "items": [
+    {
+     "id": "external-996a41a156694d6b",
+     "title": "Dónde comer en San Luis Potosí: una ruta por mercados, fondas y restaurantes con historia",
+     "url": "https://grupoanimal.mx/gastronomia/donde-comer/donde-comer-san-luis-potosi-comida-tipica",
+     "excerpt": "Disfrutar de San Luis Potosí es conocer sus mercados, fondas y restaurantes. Sentarse a la mesa y aprovechar su gastronomía tradicional va mucho más allá que solo comer enchiladas potosinas. La capita",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/donde-comer-San-Luis-Potosi-comida-tipica.webp",
+     "publishedAt": "2026-12-27T12:00:41Z"
+    },
     {
      "id": "external-ab18c626470e07e0",
      "title": "Dónde comer barbacoa en Querétaro: 4 lugares para probarla según lo que buscas",
@@ -168,14 +176,6 @@
      "excerpt": "Grabado en la costa oriental de Canadá, Icebergs Hunters (Chasseurs D’Icebergs) es un documental que aborda una de las problemáticas medioambientales más relevantes de nuestra época y cómo el hombre a",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/documental-cazadores-de-icebergs.webp",
      "publishedAt": "2026-12-24T18:00:37Z"
-    },
-    {
-     "id": "external-65f7f3da71129e80",
-     "title": "Cerdo en salsa de ciruela, ponche y pozole: este será el menú de Navidad en El Torito 2026",
-     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/cerdo-en-salsa-de-ciruela-ponche-y-pozole-este-sera-el-menu-de-navidad-en-el-torito-2026",
-     "excerpt": "La cena de Navidad es una de esas tradiciones que suelen reunir a las familias alrededor de la mesa, con platillos que aparecen cada diciembre y recetas que pasan de una generación a otra. Sin embargo",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/menu-torito-navidad.webp",
-     "publishedAt": "2026-12-24T11:30:23Z"
     }
    ]
   },
@@ -184,8 +184,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-27T14:30:08Z",
+   "lastOkAt": "2026-12-27T19:42:16Z",
    "items": [
+    {
+     "id": "external-4e279736e96fa5a8",
+     "title": "El otro lado de la cocina: Tamaulipas",
+     "url": "https://www.saborearte.com.mx/el-otro-lado-de-la-cocina-tamaulipas/",
+     "excerpt": "México está lleno de platillos que cuentan historias: algunos nacieron de la necesidad, otros de la creatividad y muchos más de las costumbres que se transmiten de generación en generación. Sin embargo, no todos han logrado hacerse un lugar en el imaginario…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/IMG_20251207_133155-1024x578.jpg",
+     "publishedAt": "2026-12-27T18:41:48Z"
+    },
     {
      "id": "external-c9f4a3d4219ba3ee",
      "title": "Innovar desde nuestras raíces: así se cocina en una ciudad creativa",
@@ -225,14 +233,6 @@
      "excerpt": "Por Diego Martínez Desde una focaccia con carne curada y provolone, hasta una vitrina de pan recién horneado, es lo que Marne Panadería nos ofrece en su segunda sucursal, Café Marne, ubicada en la Roma. Con su propuesta gastronómica “Para todo el día”,…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/IMG_8424.jpg",
      "publishedAt": "2026-12-21T15:00:00Z"
-    },
-    {
-     "id": "external-f678cbb8d1d08c24",
-     "title": "Casa Fernanda, 15 años de cocina y tradición en Tepoztlán",
-     "url": "https://www.saborearte.com.mx/casa-fernanda-15-anos-de-cocina-y-tradicion-en-tepoztlan/",
-     "excerpt": "El mole, las tortillas hechas a mano y un pastel de quinceañera fueron parte de la celebración de Casa Fernanda. Para festejar sus primeros 15 años, el hotel recuperó una de las costumbres gastronómicas de los barrios de Tepoztlán. La preparación de la comida…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Casa-Fernanda-07-682x1024.jpeg",
-     "publishedAt": "2026-12-20T21:02:56Z"
     }
    ]
   },
@@ -241,8 +241,32 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-27T14:30:08Z",
+   "lastOkAt": "2026-12-27T19:42:16Z",
    "items": [
+    {
+     "id": "external-1d20c21a762dfdb9",
+     "title": "Kindred Resort: el nuevo hotel de lujo en Keystone, Colorado",
+     "url": "https://foodandtravel.mx/viajes/kindred-resort-el-nuevo-hotel-de-lujo-en-keystone-colorado/",
+     "excerpt": "Kindred Resort en Keystone, Colorado, es el nuevo hotel de lujo a pie de pista con estancias amplias, gastronomía alpina y concepto Campfire Luxury.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Kindred_Resort_2_destacada_1.jpg",
+     "publishedAt": "2026-12-27T12:01:28Z"
+    },
+    {
+     "id": "external-24de453cdc8a5bac",
+     "title": "De bebida medicinal a tradición navideña: el origen del ponche de huevo",
+     "url": "https://foodandtravel.mx/sabores/de-bebida-medicinal-a-tradicion-navidena-el-origen-del-ponche-de-huevo/",
+     "excerpt": "",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/ponche_de_huevo_destacada.jpg",
+     "publishedAt": "2026-12-27T12:01:27Z"
+    },
+    {
+     "id": "external-f497c39059ddf6c1",
+     "title": "Destinos para Año Nuevo: 5 ciudades ideales para recibir el 2027",
+     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/destinos-para-ano-nuevo-5-ciudades-ideales-para-recibir-el-2027/",
+     "excerpt": "Conoce los mejores destinos para Año nuevo y cómo se celebran alrededor del mundo. Opciones ideales para planear tu próximo viaje.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2025/12/destinos_Ano_Nuevo_destacada.jpg",
+     "publishedAt": "2026-12-27T12:01:26Z"
+    },
     {
      "id": "external-e61b0367b9c1c745",
      "title": "Haz check-in en El Cortés, el nuevo hotel de la Roma",
@@ -266,30 +290,6 @@
      "excerpt": "De Santa Cruz a La Bocana, descubre 15 restaurantes en Huatulco donde encontrarás cocina oaxaqueña, mariscos del Pacífico y propuestas internacionales para todos los antojos.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Restaurantes_Huatulco_destacada.jpg",
      "publishedAt": "2026-12-26T06:18:49Z"
-    },
-    {
-     "id": "external-c2a741f48f1a18c4",
-     "title": "¿Qué hay detrás de los tradicionales romeritos navideños?",
-     "url": "https://foodandtravel.mx/sabores/que-hay-detras-de-los-tradicionales-romeritos-navidenos/",
-     "excerpt": "Los romeritos son mucho más que un clásico navideño: conoce su origen prehispánico, cómo se cultivan y la historia detrás de su tradicional preparación con mole y camarones.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/romeritos_destacada.jpg",
-     "publishedAt": "2026-12-25T12:26:58Z"
-    },
-    {
-     "id": "external-39e3c78c22baa968",
-     "title": "Recalentado navideño: ¿por qué sabe mejor al día siguiente?",
-     "url": "https://foodandtravel.mx/sabores/recalentado-navideno-por-que-sabe-mejor-al-dia-siguiente/",
-     "excerpt": "El recalentado navideño tiene sus secretos: descubre por qué algunos platillos saben mejor al día siguiente y cómo calentarlos para disfrutar cada bocado.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/recalentado_destacada.jpg",
-     "publishedAt": "2026-12-25T12:17:09Z"
-    },
-    {
-     "id": "external-3fc64e7038006a8d",
-     "title": "Peñafiel y Bekeb: 4 recetas de mocktails de Fabiola Padilla para preparar en casa",
-     "url": "https://foodandtravel.mx/recetas/penafiel-y-bekeb-4-recetas-de-mocktails-de-fabiola-padilla-para-preparar-en-casa/",
-     "excerpt": "¿Se te antoja algo rico, fresco y con burbujas? Peñafiel Agua Mineral es el ingrediente perfecto para preparar mocktails deliciosos gracias a su burbuja duradera. La mixóloga Fabiola Padilla, de Bekeb, en San Miguel de Allende, creó cuatro recetas fáciles…",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Penafiel_Bekeb_mocktails_destacada_1.jpg",
-     "publishedAt": "2026-12-25T12:06:14Z"
     }
    ]
   },
@@ -297,7 +297,7 @@
    "id": "vatel",
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
-   "status": "ok",
+   "status": "sin_respuesta",
    "lastOkAt": "2026-12-27T14:30:08Z",
    "items": [
     {

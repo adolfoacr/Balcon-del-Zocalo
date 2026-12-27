@@ -198,7 +198,9 @@ begin
   insert into public.forum_replies(topic_id,author_id,body) values(p_topic,me,b) returning id into new_id;
   update public.forum_topics set reply_count=reply_count+1,last_activity=now() where id=p_topic;
   if topic.author_id<>me then
-    perform public.notify_safe('user',topic.author_id,'forum_reply',public.member_name(me)||' respondió a «'||left(topic.title,120)||'»',left(b,300),'#comunidad',me,'reply:'||new_id);
+    begin -- el aviso lleva al tema; si falla, la respuesta se publica igual
+      perform public.notify_internal('user',topic.author_id,'forum_reply',public.member_name(me)||' respondió a «'||left(topic.title,120)||'»',left(b,300),'#comunidad',jsonb_build_object('topic',p_topic),me,'reply:'||new_id);
+    exception when others then null; end;
   end if;
   return new_id;
 end $$;

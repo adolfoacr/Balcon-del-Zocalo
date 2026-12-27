@@ -2,7 +2,7 @@
 import { readItem, writeItem, removeItem } from '../lib/idb.js';
 import { debounce } from '../lib/dom.js';
 import { config } from '../config.js';
-import { state, publishSite } from '../store.js';
+import { state, publishSite, reloadDocument } from '../store.js';
 import { siteProblems, readSite, withTitles } from '../model/site.js';
 
 const KEY = config.demo ? 'borrador-demo' : 'borrador';
@@ -35,10 +35,14 @@ export class Draft {
   async discard() { await removeItem(KEY); this.hasChanges = false; }
 }
 // Guarda y publica un cambio puntual del panel (una receta, una nota) sin perder el borrador de diseño que esté abierto.
+// Si otra persona publicó mientras tanto, el cambio se aplica sobre lo último publicado: no se pierde lo de nadie.
 export const saveContent = async (change) => {
-  const next = structuredClone(readSite(state.document)); change(next);
-  const [problem] = siteProblems(next); if (problem) throw new Error(problem);
-  const draft = await readDraft(); const wasCurrent = draft?.revision === state.revision;
-  await publishSite(next);
+  const draft = await readDraft();
+  const apply = async () => {
+    const next = structuredClone(readSite(state.document)); change(next);
+    const [problem] = siteProblems(next); if (problem) throw new Error(problem);
+    const wasCurrent = draft?.revision === state.revision; await publishSite(next); return wasCurrent;
+  };
+  const wasCurrent = await apply().catch(async (error) => { if (error.code !== 'revision_conflict') throw error; await reloadDocument(); return apply(); });
   if (draft && wasCurrent) { change(draft.site); await storeDraft(draft.site, state.revision); }
 };

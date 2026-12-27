@@ -17,6 +17,7 @@ import { emptyState } from './views/live.js';
 import { PEOPLE } from './services/demo.js';
 import { drawPhoneBar, markCurrent } from './phone-bar.js';
 import { keepUpdated } from './updates.js';
+import { openEntry, rememberHeight, scrollToHeight, startHeights } from './scroll.js';
 
 // Lo que se ve en estas páginas no depende de quién entró.
 const SAME_FOR_ALL = ['medio', 'visitanos', 'conocer', 'nota', 'canjear', 'normas', 'privacidad', 'terminos'];
@@ -49,7 +50,7 @@ const drawView = (view, params) => { render(main, html`<div class="vista">${view
 export const drawPage = ({ keepScroll = false } = {}) => {
   const { page: requested, params } = routeParts();
   if (LEGACY_ROUTES[requested]) { location.replace(`#${[LEGACY_ROUTES[requested], ...params].join('/')}`); return; }
-  stopPage(); if (!keepScroll) scrollTo(0, 0);
+  const height = keepScroll ? scrollY : openEntry(); stopPage();
   let title = '';
   if (requested === 'recetario' && params[0] && params[0] !== 'categoria') { title = recipePage.title(params); drawView(recipePage, params); } else if (requested === 'libro' && params[0] === 'leer') { title = readerPage.title(); drawView(readerPage, params); } else if (PAGES[requested]) { title = PAGES[requested].title(params); drawView(PAGES[requested], params); } else {
     const sections = pageSections(state.site, requested);
@@ -57,7 +58,7 @@ export const drawPage = ({ keepScroll = false } = {}) => {
   }
   document.title = requested === 'inicio' ? `${config.appName} · Investigación y desarrollo` : `${title} · ${config.appName}`;
   document.body.dataset.ruta = requested; document.body.classList.toggle('leyendo', requested === 'libro' && params[0] === 'leer');
-  markCurrent(requested);
+  markCurrent(requested); cleanups.push(scrollToHeight(height));
   if (currentRoute && currentRoute !== location.hash) { main.focus({ preventScroll: true }); }
   currentRoute = location.hash; dispatchEvent(new CustomEvent('pagina', { detail: { page: requested, params } }));
 };
@@ -110,10 +111,10 @@ const start = async () => {
   const { fresh, hasCopy } = await content;
   // Sin copia guardada se espera a la versión publicada para no mostrar contenido que cambia enseguida.
   if (!hasCopy) await Promise.race([fresh, new Promise((resolve) => { setTimeout(resolve, 2500); })]);
-  drawFrame(); listenFrame(); listenFavorites(); drawPage(); document.body.classList.remove('cargando');
+  startHeights(); drawFrame(); listenFrame(); listenFavorites(); drawPage(); document.body.classList.remove('cargando');
   const previewing = new URLSearchParams(location.search).has('borrador'); if (previewing) { document.body.classList.add('vista-previa'); await showDraft(); return; }
   addEventListener('editar', startEditor);
-  addEventListener('hashchange', () => { if (!state.editing) $$('dialog[open]').forEach((dialog) => dialog.close()); service.notice = ''; service.issue = ''; drawPage(); }); addEventListener('online', reconnect); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
+  addEventListener('hashchange', () => { rememberHeight(); if (!state.editing) $$('dialog[open]').forEach((dialog) => dialog.close()); service.notice = ''; service.issue = ''; drawPage(); }); addEventListener('online', reconnect); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });
   fresh.then((changed) => { if (changed && !state.editing) { drawFrame(); if (!isTyping()) drawPage({ keepScroll: true }); } if (state.offline) toast('Sin conexión con el servicio: ves la última copia guardada.', 'error'); });
   await session; await loadAccount(); if (config.features.apple) startAppStore();
   if (service.user || service.issue) showAccount();

@@ -51,6 +51,7 @@ node --experimental-strip-types --test tests/pagos.test.mjs tests/apple.test.mjs
 python3 -m unittest discover -s tests -p 'test_media_feed.py'
 bash tests/sql/correr.sh                 # necesita PostgreSQL
 node --test tests/navegador.test.mjs     # necesita Playwright con Chromium
+node --test tests/condiciones.test.mjs   # internet lento, toques rápidos, varias cuentas
 ```
 
 ## Componentes de terceros

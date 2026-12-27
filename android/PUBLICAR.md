@@ -12,7 +12,7 @@ En [play.google.com/console/signup](https://play.google.com/console/signup).
 | Prueba obligatoria | No | 12 personas usando la app 14 días seguidos, y después hasta 7 días de revisión |
 | Se ve en Play Store | Nombre, correo y teléfono de la empresa | Nombre elegido y un correo |
 
-El D-U-N-S es gratuito y puede tardar hasta 30 días; en México lo da [CIAL Dun & Bradstreet](https://es.cialdnb.com/duns-number), que ofrece entrega en 48 a 72 horas con costo. Es el mismo que pide Apple para una cuenta de empresa. La razón social y el domicilio deben escribirse exactamente igual en los dos lados.
+El D-U-N-S es un solo número y sirve para Google y para Apple. Búscalo o pídelo gratis en el [buscador de Apple](https://developer.apple.com/enroll/duns-lookup/): calculan hasta cinco días hábiles, aunque la emisora puede tardar hasta 30 días. [CIAL Dun & Bradstreet](https://es.cialdnb.com/duns-number), que lo emite en México, ofrece entrega en 48 a 72 horas con costo. La razón social y el domicilio deben escribirse exactamente igual en los dos lados.
 
 Fuentes: [datos para abrir la cuenta](https://support.google.com/googleplay/android-developer/answer/13628312?hl=es-419) y [prueba de 14 días](https://support.google.com/googleplay/android-developer/answer/14151465?hl=es-419).
 

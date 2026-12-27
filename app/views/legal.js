@@ -154,3 +154,19 @@ export const termsPage = legalPage('Términos de uso', () => html`
 
   <h2>Cambios y ley aplicable</h2>
   <p>Si cambiamos estos términos, publicaremos aquí la nueva versión con su fecha. Se aplican las leyes de México. Si no resolvemos tu queja, puedes acudir a la Procuraduría Federal del Consumidor (Profeco).</p>`);
+
+// ───── Borrar la cuenta ─────
+// Google Play pide una dirección web donde se explique, sin tener que instalar la app. Se escribe en Play Console: …/#borrar-cuenta
+export const deletionPage = legalPage('Borrar tu cuenta', () => html`
+  <p>Puedes borrar tu cuenta de ${config.appName} cuando quieras, desde la app o desde esta página web.</p>
+  <h2>Cómo se hace</h2>
+  <ol>
+    <li>Entra a <a href="#cuenta">Mi cuenta</a> con tu correo y tu contraseña.</li>
+    <li>Toca «Borrar mi cuenta».</li>
+    <li>Escribe ELIMINAR y confirma. Se borra en ese momento y no se puede deshacer.</li>
+  </ol>
+  <p>Si ya no puedes entrar, pídelo desde <a href="#contacto/cuenta">Contacto</a> con el correo de tu cuenta y la borramos por ti.</p>
+  <h2>Qué se borra y qué queda</h2>
+  <p>Se borran tu perfil, tus publicaciones, tus archivos y tus descuentos.</p>
+  <p>Si compraste en la Tienda, tus pedidos se conservan con sus datos de entrega, ya sin ligarlos a una cuenta, para entregarlos, atender devoluciones y cumplir las leyes fiscales.</p>
+  <p>Lo demás que puede quedar, y por cuánto tiempo, está en el <a href="#privacidad">aviso de privacidad</a>, en «Cuánto tiempo los guardamos».</p>`, { dated: false });

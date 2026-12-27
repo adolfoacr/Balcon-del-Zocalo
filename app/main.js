@@ -14,20 +14,21 @@ import { accountPage } from './views/account.js';
 import { redeemPage } from './views/redeem.js';
 import { listenPlace, placeButton } from './views/place.js';
 import { contactPage } from './views/info.js';
-import { rulesPage, privacyPage, termsPage } from './views/legal.js';
+import { rulesPage, privacyPage, termsPage, deletionPage } from './views/legal.js';
 import { emptyState } from './views/live.js';
 import { PEOPLE } from './services/demo.js';
 import { drawPhoneBar, markCurrent } from './phone-bar.js';
 import { keepUpdated } from './updates.js';
+import { startAndroid } from './services/android.js';
 import { startDownloads } from './services/descargas.js';
 import { openEntry, rememberHeight, scrollToHeight, startHeights } from './scroll.js';
 
 // Lo que se ve en estas páginas no depende de quién entró.
-const SAME_FOR_ALL = ['medio', 'visitanos', 'conocer', 'nota', 'canjear', 'normas', 'privacidad', 'terminos'];
+const SAME_FOR_ALL = ['medio', 'visitanos', 'conocer', 'nota', 'canjear', 'normas', 'privacidad', 'terminos', 'borrar-cuenta'];
 const LEGACY_ROUTES = { noticias: 'inicio', novedades: 'medio', planes: 'recetario', comparte: 'comunidad', 'section-fbc97490-7ba': 'visitanos', recuperar: 'cuenta/recuperar', 'nueva-clave': 'cuenta/nueva-clave' };
 const modules = { recetario: mountRecipeBook, libro: mountBook, comunidad: mountCommunity, tienda: mountShop };
 const adminPage = { title: () => 'Panel', render: () => html`<div class="ancho pagina" data-admin></div>`, mount: async (root, params) => (await import('./admin/panel.js')).mountPanel($('[data-admin]', root), params) };
-const PAGES = { cuenta: accountPage, contacto: contactPage, normas: rulesPage, privacidad: privacyPage, terminos: termsPage, canjear: redeemPage, admin: adminPage, nota: notePage };
+const PAGES = { cuenta: accountPage, contacto: contactPage, normas: rulesPage, privacidad: privacyPage, terminos: termsPage, 'borrar-cuenta': deletionPage, canjear: redeemPage, admin: adminPage, nota: notePage };
 
 const main = $('#contenido');
 let cleanups = []; let currentRoute = '';
@@ -122,4 +123,4 @@ const start = async () => {
   await session; await loadAccount();
   if (service.user || service.issue) showAccount();
 };
-start(); startDownloads(); keepUpdated();
+start(); startAndroid(); startDownloads(); keepUpdated();

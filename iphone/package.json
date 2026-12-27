@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Convierte la app web de I+D Balcón en la app de iPhone",
   "scripts": {
-    "preparar": "node preparar.mjs && cap sync ios"
+    "preparar": "node ../scripts/preparar-app.mjs iphone && cap sync ios"
   },
   "dependencies": {
     "@capacitor/core": "9.2.0",

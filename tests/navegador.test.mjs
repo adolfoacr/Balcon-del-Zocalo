@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { ROOT, PHONE, DESK, PIXEL, browser, base, open, ready, become, go, close, toast, edit, act, order, swipe, site, TYPES } from './apoyo-navegador.mjs';
 
-const ROUTES = ['#inicio', '#conocer', '#recetario', '#recetario/libro-kombucha', '#libro', '#tienda', '#tienda/pieza-1', '#tienda/carrito', '#tienda/gracias/x', '#comunidad', '#comunidad/foro', '#comunidad/foro/t-1', '#comunidad/comparte', '#medio', '#visitanos', '#canjear', '#cuenta', '#cuenta/crear', '#contacto', '#normas', '#privacidad', '#terminos'];
+const ROUTES = ['#inicio', '#conocer', '#recetario', '#recetario/libro-kombucha', '#libro', '#tienda', '#tienda/pieza-1', '#tienda/carrito', '#tienda/gracias/x', '#comunidad', '#comunidad/foro', '#comunidad/foro/t-1', '#comunidad/comparte', '#medio', '#visitanos', '#canjear', '#cuenta', '#cuenta/crear', '#contacto', '#normas', '#privacidad', '#terminos', '#borrar-cuenta'];
 for (const [name, viewport] of [['teléfono', PHONE], ['teléfono chico', { width: 340, height: 640 }], ['tableta', { width: 820, height: 1100 }], ['computadora', DESK]]) test(`ninguna pantalla se desborda en ${name}`, async () => {
   const page = await open('visitante', '#inicio', viewport);
   for (const route of ROUTES) { await go(page, route); const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${route} se pasa ${extra} px`); }

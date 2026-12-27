@@ -64,7 +64,7 @@ Riesgo conocido: Apple a veces objeta que se pida cuenta antes de comprar (regla
 ```sh
 cd iphone && npm ci          # Node 24
 npm run preparar             # copia la app web y sincroniza el proyecto de Xcode
-node preparar.mjs --demo     # con datos simulados, para las pruebas
+node ../scripts/preparar-app.mjs iphone --demo   # con datos simulados, para las pruebas
 ```
 
 `www/` se genera: los cambios se hacen en la app web. `ios/App/Pruebas` recorre la app dentro de un iPhone simulado y corre en cada cambio (`.github/workflows/iphone.yml`).

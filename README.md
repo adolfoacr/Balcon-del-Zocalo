@@ -10,6 +10,7 @@ Todo el contenido es gratis, también el libro y su descarga. Lo único que la a
 - **Ver la versión de iPhone en el navegador:** `index.html?demo=1&canal=ios`.
 - **Activar foro, correos y pagos:** [ACTIVAR.md](ACTIVAR.md)
 - **Publicar en la App Store:** [iphone/PUBLICAR.md](iphone/PUBLICAR.md)
+- **Publicar en Play Store:** [android/PUBLICAR.md](android/PUBLICAR.md)
 
 ## Dónde está cada cosa
 
@@ -26,6 +27,7 @@ Todo el contenido es gratis, también el libro y su descarga. Lo único que la a
 | `data/` | Recetas del libro, noticias de las revistas y municipios de México |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
 | `iphone/` | App de iPhone: lleva dentro esta misma app web y agrega cómo guardar archivos en el teléfono |
+| `android/` | App de Android: lleva dentro la misma app web. `app/services/android.js` conecta el botón de regresar y compartir |
 | `.claude/skills/` | Skills de Claude para poner sonido a videos: `earshot`, `real-sfx` y `openverse-sfx`. No forman parte de la app |
 | `assets/marca/` | Logo e íconos. Para cambiar de logo se reemplazan estos archivos o se sube uno desde el panel |
 

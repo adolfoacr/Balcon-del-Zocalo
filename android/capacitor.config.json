@@ -1,0 +1,11 @@
+{
+  "appId": "com.balcondelzocalo.idbalcon",
+  "appName": "I+D Balcón",
+  "webDir": "www",
+  "backgroundColor": "#1c1b1a",
+  "android": { "minWebViewVersion": 108 },
+  "server": { "errorPath": "actualizar.html" },
+  "plugins": {
+    "SystemBars": { "style": "DARK" }
+  }
+}

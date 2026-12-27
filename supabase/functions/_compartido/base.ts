@@ -23,11 +23,11 @@ export const signedInUser = async (request: Request): Promise<User | null> => {
   return response.ok ? await response.json() : null;
 };
 
-// Dentro de la app de iPhone las páginas no vienen de una dirección web, sino de esta.
-const IPHONE_ORIGIN = 'capacitor://localhost';
+// Dentro de las apps de iPhone y Android las páginas no vienen de una dirección web, sino de estas.
+const PHONE_ORIGINS = ['capacitor://localhost', 'https://localhost'];
 export const allowedOrigins = () => env('APP_URL').split(',').map((url) => url.trim()).filter(Boolean);
 export const corsHeaders = (origin: string) => ({
-  'Access-Control-Allow-Origin': origin === IPHONE_ORIGIN || allowedOrigins().some((url) => new URL(url).origin === origin) ? origin : 'null',
+  'Access-Control-Allow-Origin': PHONE_ORIGINS.includes(origin) || allowedOrigins().some((url) => new URL(url).origin === origin) ? origin : 'null',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   Vary: 'Origin',

@@ -1,5 +1,5 @@
 // Estado compartido de la app y las operaciones que lo cambian.
-import { config } from './config.js';
+import { config, appURL } from './config.js';
 import { SupabaseService } from './services/supabase.js';
 import { DemoService } from './services/demo.js';
 import { PENDING_ACTIVATION } from './services/errors.js';
@@ -13,7 +13,7 @@ const HOME_KEY = 'balcon-localidad';
 export const service = config.demo ? new DemoService(() => new SupabaseService(config.service).published()) : new SupabaseService(config.service);
 export const state = { document: null, revision: 0, site: null, account: null, bookRecipes: [], media: null, editing: false, offline: false, home: null };
 
-const readJSON = async (path) => { const response = await fetch(path, { cache: 'no-cache' }); if (!response.ok) throw new Error(`No se pudo leer ${path}`); return response.json(); };
+const readJSON = async (path, signal) => { const response = await fetch(path, { cache: 'no-cache', signal }); if (!response.ok) throw new Error(`No se pudo leer ${path}`); return response.json(); };
 const readLocal = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 const writeLocal = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* sin espacio */ } };
 
@@ -46,7 +46,11 @@ export const loadContent = async () => {
   await recipes;
   return { hasCopy: Boolean(cached), fresh };
 };
-export const loadMedia = async () => { state.media ??= await readJSON('data/media-news.json').catch(() => ({ sources: [] })); return state.media; };
+const NEWS = 'data/media-news.json';
+const NEWS_WAIT_MS = 5000;
+// Las apps de teléfono llevan dentro las noticias del día en que se armaron: las de hoy se piden a la web y, si no contesta pronto, valen esas.
+const readNews = () => (config.service.web ? readJSON(appURL() + NEWS, AbortSignal.timeout(NEWS_WAIT_MS)).catch(() => readJSON(NEWS)) : readJSON(NEWS));
+export const loadMedia = async () => { state.media ??= await readNews().catch(() => ({ sources: [] })); return state.media; };
 
 let examples = null;
 // Los proyectos de ejemplo que ya tenía la galería: se ven mientras un administrador no los quite.

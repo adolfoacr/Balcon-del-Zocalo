@@ -2,9 +2,10 @@
 import { html, $, $$, render, lines, timeAgo, formatDate, withBusy, toast, formValues, openDialog, linkAttributes, confirmDialog } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { compressImage, photo } from '../lib/image.js';
-import { service, state, exampleWorks } from '../store.js';
+import { service, state, home, exampleWorks } from '../store.js';
+import { localFirst, workCloseness } from '../model/places.js';
 import { PENDING_ACTIVATION, toServiceError } from '../services/errors.js';
-import { loadInto, nextPage, EMPTY_LIST, requireAccount, emptyState, mountReviews, topicRow, openContentMenu, checkLanguage, TOPIC_CATEGORIES } from './live.js';
+import { loadInto, nextPage, EMPTY_LIST, requireAccount, emptyState, mountReviews, topicRow, openContentMenu, checkLanguage, nearNote, TOPIC_CATEGORIES } from './live.js';
 
 export const KIND_LABEL = { research: 'Investigación', development: 'Receta' };
 const TABS = [['trabajos', 'Trabajos', '#comunidad'], ['foro', 'Foro', '#comunidad/foro'], ['comparte', 'Comparte tu trabajo', '#comunidad/comparte'], ['resenas', 'Reseñas', '#comunidad/resenas']];
@@ -26,7 +27,7 @@ export const showWorkPhotos = (list) => $$('[data-work-photo]', list).forEach(as
   try { frame.append(Object.assign(new Image(), { src: await service.workFile(frame.dataset.workPhoto), alt: '' })); } catch { frame.hidden = true; }
 });
 const workCard = (work) => html`<article class="trabajo" data-work="${work.id}"><div class="autor"><b>${work.author_name}</b><span>${timeAgo(work.created_at)}</span>${work.selected && html`<span class="fijo">Elegido por el laboratorio</span>`}<button type="button" class="redondo chico" data-menu aria-label="Opciones de ${work.title}">${icon('mas')}</button></div>
-  <button type="button" class="trabajo-abrir" data-open>${firstPhoto(work) && html`<span class="foto" data-work-photo="${firstPhoto(work)}"></span>`}<h3 class="cartel">${work.title}</h3><p class="tipo">${KIND_LABEL[work.kind]}</p><p>${work.summary}</p></button>
+  <button type="button" class="trabajo-abrir" data-open>${firstPhoto(work) && html`<span class="foto" data-work-photo="${firstPhoto(work)}"></span>`}<h3 class="cartel">${work.title}</h3><p class="tipo">${KIND_LABEL[work.kind]}</p>${nearNote(workCloseness(home(), work))}<p>${work.summary}</p></button>
   <div class="trabajo-pie"><button type="button" data-mark="like" aria-pressed="${work.liked}" aria-label="Me gusta">${icon('corazon')}<span>${work.likes || ''}</span></button><button type="button" data-mark="save" aria-pressed="${work.saved}" aria-label="Guardar">${icon('guardar')}</button></div></article>`;
 const exampleCard = (work) => html`<article class="trabajo" data-example="${work.id}"><div class="autor"><b>${work.author_name}</b><span class="por-confirmar">Ejemplo</span>${service.isAdmin && html`<button type="button" class="redondo chico" data-remove-example aria-label="Quitar ${work.title} de la galería">${icon('basura')}</button>`}</div>
   <button type="button" class="trabajo-abrir" data-open-example>${photo(work.image)}<h3 class="cartel">${work.title}</h3><p class="tipo">${KIND_LABEL[work.kind]}</p><p>${work.summary}</p></button></article>`;
@@ -48,7 +49,7 @@ const mountWorks = (box) => {
   const view = () => { const visible = works.items.filter((work) => !(state.site.hiddenWorks ?? []).includes(work.id)); return visible.length || examples.length ? html`<div class="trabajos">${visible.map(workCard)}${examples.map(exampleCard)}</div>${works.hasMore && html`<p class="acciones"><button type="button" class="boton linea" data-more>Ver más</button></p>`}` : filter === 'liked' || filter === 'saved' ? emptyState(filter === 'liked' ? 'Aún no marcas trabajos' : 'Aún no guardas trabajos', 'Usa los iconos de cada trabajo para encontrarlos aquí.') : emptyState('Todavía no hay trabajos públicos', 'Comparte el tuyo y abre la conversación.', html`<a class="boton dorado" href="#comunidad/comparte">Compartir mi trabajo</a>`); };
   const findExamples = async () => (['recent', 'popular'].includes(filter) ? (await exampleWorks()).filter((work) => !kind || work.kind === kind) : []);
   const firstPage = async () => { const samples = await findExamples(); return [samples, await nextPage(EMPTY_LIST, fetchPage).catch((error) => { if (error.code === PENDING_ACTIVATION && samples.length) return EMPTY_LIST; throw error; })]; };
-  const load = async () => { if (await loadInto(list, firstPage, ([samples, first]) => { examples = samples; works = first; return view(); })) showWorkPhotos(list); };
+  const load = async () => { if (await loadInto(list, firstPage, ([samples, first]) => { examples = samples; works = filter === 'recent' ? { ...first, items: localFirst(first.items, (work) => workCloseness(home(), work)) } : first; return view(); })) showWorkPhotos(list); };
   const loadMore = async () => { const before = works; const longer = await nextPage(before, fetchPage); if (works !== before) return; works = longer; render(list, view()); showWorkPhotos(list); }; // si mientras tanto se cambió de filtro, ya no toca
   // Se marca al instante; si no se pudo guardar, vuelve a como estaba.
   const drawMark = (button, work, key) => { button.setAttribute('aria-pressed', work[key]); if (key === 'liked') $('span', button).textContent = work.likes || ''; };

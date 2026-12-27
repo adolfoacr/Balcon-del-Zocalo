@@ -66,9 +66,9 @@ declare who text; k text := case new.kind when 'research' then 'investigación' 
 begin
  select left(coalesce(nullif(trim(raw_user_meta_data->>'full_name'),''),'Participante'),100) into who from auth.users where id=new.author_id;
  perform public.notify_internal('user',new.author_id,'work_received','Gracias por compartir «'||left(new.title,150)||'»',
-  'Recibimos tu '||k||'. Si tu proyecto es seleccionado, te contactaremos de forma privada para asegurar tu participación.','#comparte',
+  'Recibimos tu '||k||'. Si pediste publicarlo, aparecerá en Comunidad cuando el equipo lo apruebe. Si tu proyecto es seleccionado, te contactaremos de forma privada para asegurar tu participación.','#comparte',
   jsonb_build_object('work_id',new.id,'title',left(new.title,160),'kind',new.kind,'name',who),null,'work:'||new.id);
- perform public.notify_internal('admins',null,'work_new','Nueva propuesta: «'||left(new.title,150)||'»',who||' envió '||case new.kind when 'research' then 'una ' else 'un ' end||k||'. Encuentra la propuesta en Trabajos recibidos.','#admin',
+ perform public.notify_internal('admins',null,'work_new','Nueva propuesta: «'||left(new.title,150)||'»',who||' envió '||case new.kind when 'research' then 'una ' else 'un ' end||k||'. Revísala en Trabajos recibidos; no se publica hasta que la apruebes.','#admin',
   jsonb_build_object('work_id',new.id),new.author_id,'work-admin:'||new.id);
  return new;
 exception when others then return new;
@@ -88,8 +88,8 @@ begin
   perform public.notify_internal('admins',null,'work_status','Propuesta actualizada: «'||left(new.title,140)||'»','Nuevo estado: '||label||'.','#admin',
    jsonb_build_object('work_id',new.id),new.reviewed_by,'review-admin:'||new.id||':'||stamp);
  end if;
- if to_jsonb(new)->>'visibility'='public' and to_jsonb(old)->>'visibility' is distinct from 'public' and old.created_at<now() then
-  perform public.notify_internal('admins',null,'work_public','Una propuesta ahora es pública: «'||left(new.title,140)||'»','Ya aparece en la galería de la comunidad.','#comparte',
+ if to_jsonb(new)->>'visibility'='public' and to_jsonb(old)->>'visibility' is distinct from 'public' and to_jsonb(new)->>'approval'='pending' and old.created_at<now() then
+  perform public.notify_internal('admins',null,'work_public','Piden publicar una propuesta: «'||left(new.title,140)||'»','Era privada. Apruébala o recházala en Trabajos recibidos.','#admin',
    jsonb_build_object('work_id',new.id),new.author_id,null);
  end if;
  return new;

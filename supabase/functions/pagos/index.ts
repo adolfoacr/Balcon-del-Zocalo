@@ -1,6 +1,7 @@
-// Pagos desde la web: abrir Stripe Checkout, abrir el portal del cliente y cancelar antes de borrar la cuenta.
+// Cobros con Stripe. Ya no se venden suscripciones ni el libro: queda cancelar lo que siga vivo antes de borrar la cuenta.
+// `customerFor` y `couponFor` son para la Tienda.
 // Secretos: STRIPE_SECRET_KEY y APP_URL (dirección pública de la app; admite varias separadas por coma).
-import { allowedOrigins, corsHeaders, database, env, signedInUser, type User } from '../_compartido/base.ts';
+import { corsHeaders, database, env, signedInUser, type User } from '../_compartido/base.ts';
 import { applySubscription, stripe } from '../_compartido/stripe.ts';
 
 const customerFor = async (user: User, knownCustomer: string | null): Promise<string> => {
@@ -22,42 +23,6 @@ const couponFor = async (discount: { code_id: string; benefit: string; amount: n
   return id;
 };
 
-const openCheckout = async (user: User, productId: string, returnTo: string) => {
-  const context = await database('stripe_checkout_context', { p_user: user.id, p_product: productId });
-  if (context.error) return { error: context.error };
-  const customer = await customerFor(user, context.customer_id);
-  const isSubscription = context.kind !== 'item';
-  const metadata = { user_id: user.id, product_id: context.id, discount_id: context.discount?.code_id ?? '' };
-  const session = await stripe('POST', 'checkout/sessions', {
-    mode: isSubscription ? 'subscription' : 'payment',
-    customer,
-    client_reference_id: user.id,
-    locale: 'es-419',
-    success_url: `${returnTo}#cuenta/pago-listo`,
-    cancel_url: `${returnTo}#planes`,
-    line_items: [{
-      quantity: 1,
-      price_data: {
-        currency: context.currency,
-        unit_amount: context.price_cents,
-        product_data: { name: context.name },
-        ...(isSubscription ? { recurring: { interval: context.kind } } : {}),
-      },
-    }],
-    ...(context.discount ? { discounts: [{ coupon: await couponFor(context.discount, context.currency) }] } : {}),
-    metadata,
-    ...(isSubscription ? { subscription_data: { metadata } } : { payment_intent_data: { metadata } }),
-  });
-  return { url: session.url };
-};
-
-const openPortal = async (user: User, returnTo: string) => {
-  const customer = await database('stripe_customer_of', { p_user: user.id });
-  if (!customer) return { error: 'no_customer' };
-  const session = await stripe('POST', 'billing_portal/sessions', { customer, return_url: `${returnTo}#cuenta` });
-  return { url: session.url };
-};
-
 const cancelNow = async (user: User) => {
   const customer = await database('stripe_customer_of', { p_user: user.id });
   if (!customer) return { ok: true };
@@ -77,11 +42,8 @@ export const handle = async (request: Request): Promise<Response> => {
   if (!env('STRIPE_SECRET_KEY') || !env('APP_URL')) return reply({ error: 'not_configured' }, 503);
   const user = await signedInUser(request);
   if (!user?.email_confirmed_at) return reply({ error: 'confirmed_account_required' }, 401);
-  const returnTo = allowedOrigins().find((url) => new URL(url).origin === origin) ?? allowedOrigins()[0];
   try {
-    const { action, product } = await request.json();
-    if (action === 'checkout') return reply(await openCheckout(user, String(product ?? ''), returnTo));
-    if (action === 'portal') return reply(await openPortal(user, returnTo));
+    const { action } = await request.json();
     if (action === 'cancel') return reply(await cancelNow(user));
     return reply({ error: 'unknown_action' }, 400);
   } catch (error) {

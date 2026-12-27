@@ -209,10 +209,7 @@ begin
       raise exception 'invalid_attachment' using errcode='22023';
     end if;
   end loop;
-  perform pg_advisory_xact_lock(hashtextextended(account_id::text,0));
-  if (select count(*) from public.work_submissions where author_id=account_id and created_at>now()-interval '1 day')>=5 then
-    raise exception 'daily_submission_limit' using errcode='22023';
-  end if;
+  -- Los límites de envío y la aprobación los exige el disparador guard_work, en plataforma.sql.
   insert into public.work_submissions(author_id,title,kind,summary,body,reference_url,attachment_paths)
   values(account_id,trim(work_title),work_kind,trim(work_summary),trim(work_body),work_reference,work_attachments)
   returning id into new_id;

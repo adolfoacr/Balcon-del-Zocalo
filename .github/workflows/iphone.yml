@@ -1,6 +1,6 @@
 name: App de iPhone
 
-# Arma la app y compra dentro de ella con la tienda simulada de Xcode. No necesita cuenta de Apple ni cobra.
+# Arma la app y la recorre en un iPhone simulado. No necesita cuenta de Apple.
 on:
   pull_request:
     paths: ['iphone/**', 'app/**', 'index.html', '.github/workflows/iphone.yml']
@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  compras:
-    name: Compras simuladas y versión para la App Store
+  recorrido:
+    name: Recorrido en el iPhone y versión para la App Store
     runs-on: xcode-27
     timeout-minutes: 45
     defaults:
@@ -39,13 +39,8 @@ jobs:
       # Se enciende después de armar: encendido compite por el procesador mientras se arma.
       - name: Encender el iPhone
         run: xcrun simctl bootstatus "$IPHONE" -b
-      - name: Dejar lista la tienda simulada
-        run: xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -only-testing:Pruebas/PrepararTienda 2>&1 | grep -E 'Tienda simulada|error:|Test Case' || true
-      - name: Comprar, renovar, cancelar y recuperar
-        run: set -o pipefail; xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -only-testing:Pruebas/ComprasTests -resultBundlePath resultado.xcresult 2>&1 | grep -vE '^\s*$|IDETestOperations' | tail -400
-      - name: Mostrar lo que dijo la tienda simulada
-        if: failure()
-        run: xcrun simctl spawn "$IPHONE" log show --last 20m --style compact --predicate 'process == "storekitd" OR subsystem == "com.apple.storekit"' | grep -iE 'error|fail|octane|config|sandbox' | tail -120
+      - name: Recorrer la app y guardar el libro
+        run: set -o pipefail; xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -destination "id=$IPHONE" -derivedDataPath build -only-testing:Pruebas/RecorridoTests -resultBundlePath resultado.xcresult 2>&1 | grep -vE '^\s*$|IDETestOperations' | tail -400
       - name: Guardar las capturas
         if: always()
         run: mkdir -p capturas && cp /tmp/id-balcon-*.png capturas/ 2>/dev/null || true
@@ -66,7 +61,7 @@ jobs:
             iphone/capturas
             iphone/resultado.xcresult
           if-no-files-found: ignore
-      # Va en la misma Mac que las compras: así basta con que GitHub preste una.
+      # Va en la misma Mac que el recorrido: así basta con que GitHub preste una.
       - name: Armar la versión para la App Store, sin firmar
         run: npm run preparar && xcodebuild archive -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath build/app.xcarchive -derivedDataPath build/datos CODE_SIGNING_ALLOWED=NO -quiet
       - name: Comprobar nombre, identificador y que no lleve la demostración

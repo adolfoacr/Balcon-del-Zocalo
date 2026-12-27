@@ -2,7 +2,7 @@
 import { html, $, $$, render, timeAgo, paragraphs, openDialog, confirmDialog, withBusy, toast, formValues } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
-import { service, state, home, allRecipes, favorites, canOpen } from '../store.js';
+import { service, state, home, allRecipes, favorites } from '../store.js';
 import { localFirst, noteCloseness, recipeCloseness } from '../model/places.js';
 import { PENDING_ACTIVATION } from '../services/errors.js';
 import { forbiddenWord } from '../services/filter.js';
@@ -60,7 +60,7 @@ export const openContentMenu = async (kind, item, afterChange) => {
   }
   if (action === 'delete' && !await confirmDialog('¿Borrar esta publicación?', kind === 'topic' ? 'También se borran sus respuestas. No se puede recuperar.' : 'No se puede recuperar.', 'Borrar')) return;
   await withBusy(null, async () => {
-    if (action === 'delete') await service.rpc('delete_content', { p_kind: kind, p_id: item.id }); else await service.rpc('admin_moderate', { p_kind: kind, p_id: item.id, p_action: action });
+    if (action === 'delete' && kind === 'work') await service.deleteWork(item); else if (action === 'delete') await service.rpc('delete_content', { p_kind: kind, p_id: item.id }); else await service.rpc('admin_moderate', { p_kind: kind, p_id: item.id, p_action: action });
     toast(action === 'delete' ? 'Publicación borrada' : 'Listo'); afterChange(action);
   });
 };
@@ -76,7 +76,6 @@ export const nearNote = ({ note }) => note && html`<p class="cercania">${icon('l
 // ───── Recetas ─────
 export const recipeCard = (recipe) => html`<article class="receta ${recipe.cutout && 'recortada'}" data-recipe="${recipe.id}"><a href="#recetario/${recipe.id}">
   ${photo(recipe.image, { fallbackLabel: recipe.name, attributes: '' })}<h3 class="cartel">${recipe.name}</h3><p>${recipe.categories.join(' · ')}</p>${nearNote(recipeCloseness(home(), recipe))}</a>
-  ${recipe.access === 'suscripcion' && html`<span class="sello">${icon(canOpen(recipe) ? 'listo' : 'candado')}Suscripción</span>`}
   <button type="button" class="redondo favorito" data-favorite="${recipe.id}" aria-pressed="${favorites().has(recipe.id)}" aria-label="Guardar ${recipe.name} en favoritos">${icon('corazon')}</button></article>`;
 export const recipeRow = ({ category, amount }) => { const list = localFirst(allRecipes().filter((recipe) => category === 'Todos' || recipe.categories.includes(category)), (recipe) => recipeCloseness(home(), recipe)).slice(0, amount); return list.length ? html`<div class="fila-recetas">${list.map(recipeCard)}</div>` : emptyState('Todavía no hay recetas aquí', 'Elige otra categoría o agrega una receta desde el panel.'); };
 

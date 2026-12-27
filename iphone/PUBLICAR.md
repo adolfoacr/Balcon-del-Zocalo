@@ -46,14 +46,18 @@ Instala la app desde TestFlight. Revisa que se pueda entrar a la cuenta, leer el
 - Pon la dirección de la página de privacidad (la de la app, terminada en `#privacidad`).
 - En **App Privacy** declara lo mismo que el aviso de privacidad y `PrivacyInfo.xcprivacy`. Todo va ligado a la identidad y nada se usa para rastrear:
   - Correo electrónico: funcionamiento de la app y publicidad o marketing propio (el boletín).
-  - Nombre, identificador de usuario, historial de compras, fotos o videos, atención al cliente y otro contenido del usuario: funcionamiento de la app.
+  - Nombre, dirección física y número de teléfono (los pedidos de la Tienda), identificador de usuario, historial de compras, fotos o videos, atención al cliente y otro contenido del usuario: funcionamiento de la app.
   - Ubicación: no se declara. La posición se usa solo dentro del teléfono para encontrar el municipio, y la localidad elegida tampoco sale de él.
 - Da a los revisores un correo y una contraseña de una cuenta de prueba ya confirmada.
 - En las notas explica qué se vende. Texto sugerido:
 
-> All content in the app, including the recipes and the book, is free and available without an account. An account is only needed to take part in the community, and it can be deleted from Mi cuenta. The app does not sell digital goods or subscriptions.
+> All content in the app, including the recipes and the book, is free and available without an account. An account is only needed to take part in the community or to buy from the Tienda section, and it can be deleted from Mi cuenta. The app does not sell digital goods or subscriptions.
 
-Cuando la Tienda esté abierta, agrega a las notas que solo vende piezas físicas, que se envían o se recogen, y que por eso se pagan con Stripe.
+> The Tienda section sells physical collectibles (ceramics, figurines) that are shipped or picked up at our restaurant, so it uses card payments through Stripe instead of In-App Purchase, as required by guideline 3.1.3(e). It contains no digital goods.
+
+- Ten productos reales dados de alta en la Tienda antes de enviar: Apple rechaza secciones vacías o de ejemplo (regla 2.1).
+
+Riesgo conocido: Apple a veces objeta que se pida cuenta antes de comprar (regla 5.1.1). La explicación anterior es la respuesta; si no la aceptan, habría que permitir comprar primero y crear la cuenta después.
 
 ## Para quien programe
 

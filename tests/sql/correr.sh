@@ -5,8 +5,9 @@ cd "$(dirname "$0")/../.."
 base="balcon_prueba_$$"; createdb "$base"; trap 'dropdb --if-exists --force "$base"' EXIT
 sql() { psql -X -q -v ON_ERROR_STOP=1 -d "$base" "$@"; }
 sql -f tests/sql/supabase-simulado.sql
-for archivo in setup upgrade-public-work upgrade-work-delete notifications plataforma plataforma; do sql -f "supabase/$archivo.sql" 2>&1 | grep -v NOTICE || true; done
+for archivo in setup upgrade-public-work upgrade-work-delete notifications plataforma tienda plataforma tienda; do sql -f "supabase/$archivo.sql" 2>&1 | grep -v NOTICE || true; done
 sql -f tests/sql/plataforma.test.sql 2>&1 | grep -E 'FALLA|ERROR|TODO BIEN|ok:' | sed 's/.*NOTICE:  //'
+sql -f tests/sql/tienda.test.sql 2>&1 | grep -E 'FALLA|ERROR|TODO BIEN|ok:' | sed 's/.*NOTICE:  //'
 # Lo que publica el editor cumple las reglas de la base.
 node --input-type=module -e "import{readSite,writeDocument}from'./app/model/site.js';const j=JSON.stringify(writeDocument(null,readSite(null)));console.log('select set_config(\$\$test.uid\$\$,\$\$00000000-0000-0000-0000-00000000000a\$\$,false); select public.publish_site((select revision from public.cms_site where id=1),\$doc\$'+j+'\$doc\$::jsonb)->>\$\$revision\$\$;')" | sql -At >/dev/null && echo "ok: el editor publica en la base"
 # Veinte cuentas intentan el mismo QR al mismo tiempo: solo una puede ganar.

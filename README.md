@@ -1,10 +1,10 @@
 # I+D Balcón
 
-App web de investigación y desarrollo de Balcón del Zócalo: recetario, libro, comunidad, «En el medio» y panel de administración.
+App web de investigación y desarrollo de Balcón del Zócalo: recetario, libro, Tienda, comunidad, «En el medio» y panel de administración.
 
 Es un sitio estático sin compilación: lo que está en el repositorio es lo que se publica. Las cuentas, el contenido y los permisos viven en Supabase; los pagos, en Stripe.
 
-Todo el contenido es gratis, también el libro y su descarga. Lo único que la app va a cobrar son piezas físicas de colección, en la Tienda.
+Todo el contenido es gratis, también el libro y su descarga. Lo único que la app cobra son piezas físicas de colección, en la Tienda.
 
 - **Probar sin tocar nada real:** abre `index.html?demo=1`. Arriba se elige entre visitante, dos cuentas y administrador.
 - **Ver la versión de iPhone en el navegador:** `index.html?demo=1&canal=ios`.
@@ -18,9 +18,10 @@ Todo el contenido es gratis, también el libro y su descarga. Lo único que la a
 | `app/main.js` | Arranque y navegación |
 | `app/sections.js` | Tipos de sección. Agregar uno aquí lo hace aparecer en la página y en el editor |
 | `app/model/site.js` | Forma del contenido, valores iniciales y paso desde el formato anterior |
-| `app/views/` | Recetario, libro, comunidad, cuenta y textos legales (`legal.js`) |
+| `app/cart.js` | Carrito de la Tienda, guardado en el dispositivo |
+| `app/views/` | Recetario, libro, Tienda, comunidad, cuenta y textos legales (`legal.js`) |
 | `app/editor/` | Editor sobre la página: borrador, fotos, secciones y páginas |
-| `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, libro, moderación, personas |
+| `app/admin/` | Panel: fotos de «Lo nuevo», recetas, notas, libro, pedidos y productos de la Tienda, descuentos, moderación, personas |
 | `app/services/` | Conexión con Supabase y su doble para la demostración, con los mismos métodos |
 | `data/` | Recetas del libro, noticias de las revistas y municipios de México |
 | `supabase/` | Base de datos (`.sql`) y pagos (`functions/`) |
@@ -33,11 +34,21 @@ Todo el contenido es gratis, también el libro y su descarga. Lo único que la a
 ## Reglas que no conviene romper
 
 - Un solo formato de textos: título en su cartel naranja, derecho y siempre lo más grande de su sección o tarjeta; debajo, subtítulo, texto y nota. Los tamaños están juntos al inicio de `app/styles/base.css` (`--t-…`) y una prueba lo comprueba en cada pantalla.
+<<<<<<< HEAD
 - El repositorio es público: ninguna clave secreta va aquí.
 - Los pagos se registran únicamente desde el servidor, después de comprobar la firma de Stripe.
+- La Tienda vende solo piezas físicas y se cobra con Stripe en la web, el iPhone y Android: Apple (regla 3.1.3(e)) y Google piden cobrar lo físico fuera de sus tiendas. Lo digital nunca va en la Tienda.
+- Los precios, las existencias y el total de un pedido los decide la base (`supabase/tienda.sql`), nunca el teléfono. Un pedido queda pagado solo con el aviso firmado de Stripe.
 - En las apps de teléfono solo se venden objetos físicos. Vender contenido (recetas, el libro, una suscripción) obligaría a usar los cobros de Apple y de Google.
-- Los QR de descuento están escondidos con `features.offers` en `app/config.js` hasta que la Tienda pueda aplicarlos. Sus datos siguen en la base.
+- Los QR de descuento (`features.offers` en `app/config.js`) se usan en la Tienda. Los que antes regalaban una suscripción o el libro avisan que ya todo es gratis.
 - Un trabajo de la comunidad se ve solo si su autor lo hizo público y un administrador lo aprobó. Toda función nueva que muestre trabajos debe pedir `visibility='public' and approval='approved' and not hidden`.
+=======
+- El repositorio es público: ninguna clave secreta ni receta de pago va aquí. Las recetas reservadas se guardan en la base y se entregan solo a quien tiene acceso.
+- Los permisos de suscripción se escriben únicamente desde el servidor.
+- Un trabajo de la comunidad se ve solo si su autor lo hizo público y un administrador lo aprobó. Toda función nueva que muestre trabajos debe pedir `visibility='public' and approval='approved' and not hidden`.
+- En el iPhone (`?canal=ios`) solo se vende con la compra de Apple: nada de Stripe, códigos QR ni enlaces a pagar en la web.
+- Un recibo de Apple da acceso únicamente después de comprobar su firma en el servidor.
+>>>>>>> origin/gh-pages
 - La dirección del sitio no está fija en el código. Al mudar de alojamiento se cambia `APP_URL` en Supabase y `SITIO` en `service-health.yml`.
 
 - Los archivos de `supabase/` no abren ni cierran transacciones: `activar.html` los junta en una sola, con `turno.sql` al principio, para que un error no deje la base a medias ni choque con quien usa la app.

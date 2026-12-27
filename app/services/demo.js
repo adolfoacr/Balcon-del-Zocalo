@@ -2,6 +2,7 @@
 // Repite las reglas de supabase/plataforma.sql para poder probarlas con distintas cuentas.
 import { forbiddenWord } from './filter.js';
 import { toServiceError } from './errors.js';
+import { buyInDemo, shopHandlers, shopSeed } from './demo-tienda.js';
 
 const KEY = 'bz-demo-5';
 const DAY = 86400000;
@@ -15,6 +16,7 @@ export const PEOPLE = {
   admin: { id: 'u-admin', email: 'admin@demo.mx', name: 'Checo (demo)', confirmed: true, role: { owner: true, chef: true } },
 };
 const seed = () => ({
+  ...shopSeed(),
   person: 'visitante', document: null, revision: 0, revisions: [], names: {}, banned: [], sentWorks: [], blocks: [], reports: [], words: [], marks: [], offers: [], codes: [], attempts: [], newsletter: [], messages: [], notifications: [],
   topics: [
     { id: 't-1', author_id: 'u-beto', category: 'tecnicas', title: '¿A qué temperatura secan la cáscara de piña?', body: 'Tema de ejemplo de la demostración. Busco que no pierda aroma.', pinned: false, locked: false, hidden: false, created_at: ago(2) },
@@ -32,7 +34,7 @@ export class DemoService {
   // `readPublished` lee, sin sesión, lo que ya está publicado: la demostración empieza con el contenido real.
   constructor(readPublished) {
     this.readPublished = readPublished; this.configured = true; this.isDemo = true; this.notice = ''; this.issue = '';
-    try { this.data = JSON.parse(localStorage.getItem(KEY)) ?? seed(); } catch { this.data = seed(); }
+    try { this.data = { ...seed(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { this.data = seed(); }
   }
   #save() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch { throw toServiceError(400, { message: 'demo_lleno' }); } }
   get user() { return PEOPLE[this.data.person]; }
@@ -69,6 +71,7 @@ export class DemoService {
   async upload(file) { if (file.type === 'application/pdf') return 'assets/books/libro-bz-20261110.pdf'; const bitmap = await createImageBitmap(file); const ratio = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height)); const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width * ratio, height: bitmap.height * ratio }); canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height); return canvas.toDataURL('image/webp', 0.7); }
   async uploadWork() { return 'demo/archivo.pdf'; }
   async workFile() { return 'assets/books/libro-bz-20261110.pdf'; }
+  async payCart(items, delivery) { const order = buyInDemo(this.#shop, items, delivery); this.#save(); return { url: `${location.pathname}${location.search}#tienda/gracias/${order.id}`, order: order.id }; }
   async deleteAccount() { const me = this.user.id; for (const key of ['topics', 'replies', 'reviews', 'works']) this.data[key] = this.data[key].filter((item) => item.author_id !== me); this.become('visitante'); }
 
   #name(userId) { return this.data.names[userId] ?? Object.values(PEOPLE).find((person) => person?.id === userId)?.name ?? 'Participante'; }
@@ -93,7 +96,9 @@ export class DemoService {
     if (name.startsWith('admin_') && !this.isAdmin) fail('admin_required');
     const result = handler(args); this.#save(); return structuredClone(result ?? null);
   }
+  #shop = { data: () => this.data, user: () => this.user, member: () => this.#member(), isAdmin: () => this.isAdmin, fail };
   #handlers = {
+    ...shopHandlers(this.#shop),
     forum_list: ({ p_category: category, p_take: take = 20, p_skip: skip = 0 }) => this.data.topics.filter((topic) => this.#visible(topic) && (!category || topic.category === category))
       .map((topic) => { const replies = this.data.replies.filter((reply) => reply.topic_id === topic.id); return { ...this.#post(topic), reply_count: replies.length, last_activity: replies.at(-1)?.created_at ?? topic.created_at }; })
       .sort((a, b) => b.pinned - a.pinned || b.last_activity.localeCompare(a.last_activity)).slice(skip, skip + take),

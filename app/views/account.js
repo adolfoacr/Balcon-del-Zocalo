@@ -5,6 +5,7 @@ import { service, state, loadAccount } from '../store.js';
 import { config } from '../config.js';
 import { checkLanguage, loadInto, skeleton } from './live.js';
 import { shortNotice } from './legal.js';
+import { mountMyOrders } from './tienda.js';
 import { homeBlock } from './place.js';
 
 const MIN_PASSWORD = 12;
@@ -17,11 +18,12 @@ const FORMS = {
 };
 const goBack = () => { const target = sessionStorage.getItem('balcon-volver'); sessionStorage.removeItem('balcon-volver'); location.hash = target && !target.startsWith('#cuenta') ? target : '#cuenta'; };
 
-const discountsSection = (discounts) => html`<section class="tarjeta-suelta"><h2>Mis descuentos</h2>${discounts.length ? discounts.map((item) => html`<p class="regalo-linea">${icon('regalo')}${item.name}: ${item.benefit === 'porcentaje' ? `${item.amount} %` : money(item.amount)} de descuento en tu próxima compra</p>`) : html`<p class="suave">No tienes descuentos por usar.</p>`}<div class="acciones"><a class="boton linea" href="#canjear">Canjear un código</a></div></section>`;
+const discountsSection = (discounts) => html`<section class="tarjeta-suelta"><h2>Mis descuentos</h2>${discounts.length ? discounts.map((item) => html`<p class="regalo-linea">${icon('regalo')}<span>${item.name}: ${item.benefit === 'porcentaje' ? `${item.amount} %` : money(item.amount)} de descuento en tu próximo pedido de la Tienda</span></p>`) : html`<p class="suave">No tienes descuentos por usar.</p>`}<div class="acciones"><a class="boton linea" href="#canjear">Canjear un código</a></div></section>`;
 const profile = (account) => html`<header class="titulo"><h1>Hola, ${account.name}</h1><div class="bajada"><p>${service.user.email}</p></div></header>
   ${account.suspended && html`<p class="error">Tu cuenta está suspendida y no puede publicar. <a href="#contacto/cuenta">Escríbenos</a> si crees que es un error.</p>`}
   <div class="cuenta">${service.isAdmin && html`<section class="tarjeta-suelta destacada"><h2>Administración</h2><p>Edita la app y cuida la comunidad.</p><div class="acciones"><a class="boton dorado" href="#admin">Abrir el panel</a></div></section>`}
   ${config.features.offers && discountsSection(account.discounts)}
+  <section class="tarjeta-suelta" data-orders hidden></section>
   <section class="tarjeta-suelta"><h2>Avisos</h2><div data-notices></div></section>
   <section class="tarjeta-suelta"><h2>Mis datos</h2><form class="formulario" data-form="name"><label>Nombre que verán los demás<input name="name" value="${account.name}" required minlength="2" maxlength="60"></label><div class="acciones"><button class="boton linea">Guardar nombre</button></div></form><div class="mi-localidad">${homeBlock()}</div><div data-blocks></div></section>
   <section class="tarjeta-suelta"><h2>Sesión</h2><div class="acciones"><button type="button" class="boton linea" data-logout>${icon('salir')}Cerrar sesión</button><button type="button" class="enlace peligro" data-delete-account>Borrar mi cuenta</button></div></section></div>`;
@@ -46,6 +48,7 @@ export const accountPage = {
       const unblock = event.target.closest('[data-unblock]'); if (unblock) withBusy(unblock, async () => { await service.rpc('unblock_author', { p_block: unblock.dataset.unblock }); unblock.closest('li').remove(); });
     });
     root.addEventListener('submit', (event) => { event.preventDefault(); const form = event.target; service.notice = ''; service.issue = ''; withBusy($('.boton', form), () => SUBMIT[form.dataset.form](formValues(form), form)); });
+    const orders = $('[data-orders]', root); if (orders) mountMyOrders(orders);
     const notices = $('[data-notices]', root); if (notices) mountNotices(notices);
     const blocks = $('[data-blocks]', root); if (blocks) service.rpc('my_blocks').then((list) => list.length && render(blocks, html`<h3>Personas bloqueadas</h3><ul class="accesos">${list.map((item) => html`<li><b>${item.name}</b><button type="button" class="enlace" data-unblock="${item.id}">Desbloquear</button></li>`)}</ul>`)).catch(() => null);
   },
@@ -61,4 +64,4 @@ const LEGACY_LINKS = { '#comparte': '#comunidad/comparte', '#novedades': '#medio
 // Una respuesta del foro lleva a su tema; los avisos anteriores a ese dato, al foro.
 const noticeLink = ({ kind, link, data }) => (kind === 'forum_reply' ? `#comunidad/foro${data?.topic ? `/${data.topic}` : ''}` : LEGACY_LINKS[link] ?? (link || '#cuenta'));
 const mountNotices = (box) => loadInto(box, async () => { const list = await service.rpc('my_notifications', { take: 15 }); if (list.some((item) => !item.is_read)) service.rpc('mark_notifications_read', { notification_ids: null }).catch(() => null); return list; }, (list) => (list.length ? html`<ul class="avisos">${list.map((item) => html`<li ${!item.is_read && 'data-nuevo'}><a href="${noticeLink(item)}"><b>${item.title}</b>${item.body && html`<p>${lines(item.body)}</p>`}<span>${timeAgo(item.created_at)}</span></a></li>`)}</ul>` : html`<p class="suave">No tienes avisos.</p>`), 1);
-const deleteAccount = () => openDialog(html`<h2>Borrar mi cuenta</h2><p>Se borran tu perfil, tus trabajos, temas, respuestas y reseña. No se puede deshacer.</p><form class="formulario"><label>Escribe ELIMINAR para confirmar<input name="confirm" required pattern="ELIMINAR" autocomplete="off"></label><div class="acciones"><button class="boton peligro">Borrar mi cuenta</button><button type="button" class="boton linea" data-close>Cancelar</button></div></form>`, { className: 'chica', onOpen: (dialog, close) => $('form', dialog).addEventListener('submit', (event) => { event.preventDefault(); withBusy($('.boton', dialog), async () => { await service.deleteAccount(); state.account = null; close(); toast('Tu cuenta se borró'); location.hash = '#inicio'; dispatchEvent(new Event('sesion')); }); }) });
+const deleteAccount = () => openDialog(html`<h2>Borrar mi cuenta</h2><p>Se borran tu perfil, tus trabajos, temas, respuestas y reseña. Tus pedidos de la Tienda se conservan para poder entregarlos. No se puede deshacer.</p><form class="formulario"><label>Escribe ELIMINAR para confirmar<input name="confirm" required pattern="ELIMINAR" autocomplete="off"></label><div class="acciones"><button class="boton peligro">Borrar mi cuenta</button><button type="button" class="boton linea" data-close>Cancelar</button></div></form>`, { className: 'chica', onOpen: (dialog, close) => $('form', dialog).addEventListener('submit', (event) => { event.preventDefault(); withBusy($('.boton', dialog), async () => { await service.deleteAccount(); state.account = null; close(); toast('Tu cuenta se borró'); location.hash = '#inicio'; dispatchEvent(new Event('sesion')); }); }) });

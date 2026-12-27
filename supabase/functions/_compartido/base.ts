@@ -1,4 +1,4 @@
-// Lo que comparten los cobros de Stripe y los de Apple: secretos, base de datos, sesión y permisos de origen.
+// Lo que comparten las funciones de cobro: secretos, base de datos, sesión y permisos de origen.
 type Json = Record<string, any>;
 export type User = { id: string; email: string; email_confirmed_at?: string };
 

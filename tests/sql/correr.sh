@@ -14,6 +14,9 @@ sql -c "insert into auth.users(id,email,email_confirmed_at) select ('11111111-00
 codigo=$(sql -At -c "select set_config('test.uid','00000000-0000-0000-0000-00000000000a',false);" -c "select public.admin_create_offer('Carrera','suscripcion',12,'','',now()+interval '1 day',1)#>>'{codes,0,code}'" | tail -1)
 for n in $(seq 1 20); do sql -At -c "select set_config('test.uid','11111111-0000-0000-0000-$(printf %012d "$n")',false);" -c "select public.redeem_offer('$codigo')->>'ok'" | tail -1 & done | sort | uniq -c | tee /tmp/carrera.$$
 grep -qE '^ *1 true' /tmp/carrera.$$ && echo "ok: veinte canjes simultáneos, un solo ganador"
+# Diez envíos simultáneos de la misma cuenta: solo entran tres.
+for n in $(seq 1 10); do sql -c "select set_config('test.uid','11111111-0000-0000-0000-000000000001',false);" -c "select public.submit_work_with_visibility('Trabajo $n','research',repeat('Motivo ',5),repeat('Prueba $n ',9),'','{}','public')" >/dev/null 2>&1 & done; wait
+[ "$(sql -At -c "select count(*) from public.work_submissions where author_id='11111111-0000-0000-0000-000000000001'")" = 3 ] && echo "ok: diez envíos simultáneos, entran tres" || { echo "FALLA: los envíos simultáneos se saltan el límite"; exit 1; }
 # Lo que copia activar.html se puede volver a ejecutar mientras seis personas publican desde el panel, y si falla no deja nada a medias.
 codigo=$(node --input-type=module -e "import{readFileSync as leer}from'node:fs';const archivos=leer('activar.html','utf8').match(/FILES = \[(.*?)\]/)[1].match(/\w[\w-]*/g);console.log(['begin;',...archivos.map((a)=>leer('supabase/'+a+'.sql','utf8')),'commit;'].join('\n\n'))")
 if grep -qE '^(begin|commit);' supabase/*.sql; then echo "FALLA: un archivo de supabase/ abre o cierra su propia transacción"; exit 1; fi

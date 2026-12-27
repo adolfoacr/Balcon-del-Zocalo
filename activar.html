@@ -11,12 +11,11 @@ body{margin:0;background:#1c1b1a;color:#f3efe2;font:17px/1.6 system-ui,sans-seri
 </head>
 <body>
 <main>
-<h1>Activa el foro, las reseñas y los QR</h1>
+<h1>Activa el foro y las reseñas</h1>
 <p class="suave">Se hace una vez y toma unos dos minutos. No borra cuentas, recetas ni trabajos. Si lo ejecutas dos veces no pasa nada.</p>
 <section><h2>1. Copia el código</h2><div class="fila"><button class="boton" id="copiar">Copiar el código</button></div><p id="estado" role="status"></p></section>
 <section><h2>2. Pégalo en Supabase</h2><p>Se abre una hoja en blanco. Pega el código y pulsa <b>Run</b>. Si Supabase avisa que la consulta es destructiva, es porque reemplaza funciones por su versión nueva: confirma. Al terminar debe decir <b>Success</b>. Si sale un error, tu base queda como estaba: vuelve a pulsar <b>Run</b>.</p><div class="fila"><a class="boton linea" id="abrir" target="_blank" rel="noopener">Abrir Supabase</a></div></section>
-<section><h2>3. Comprueba</h2><p>Abre la app: donde decía «Muy pronto» ya aparecen el foro y las reseñas. Entra con tu cuenta de administrador y crea tu primer QR en <b>Ofertas y descuentos</b>.</p><div class="fila"><a class="boton linea" href="index.html#comunidad/foro">Abrir el foro</a><a class="boton linea" href="index.html#admin/ofertas">Crear un QR</a></div></section>
-<p class="suave">Para cobrar con Stripe sigue la guía ACTIVAR.md del repositorio.</p>
+<section><h2>3. Comprueba</h2><p>Abre la app: donde decía «Muy pronto» ya aparecen el foro y las reseñas.</p><div class="fila"><a class="boton linea" href="index.html#comunidad/foro">Abrir el foro</a></div></section>
 </main>
 <script type="module">
 // Todo va en una sola transacción: si algo falla, la base queda como estaba.

@@ -92,7 +92,7 @@ test('el libro se lee dentro de la app', async () => {
   await wait(1200); await photo('4-lector'); const top = await page.evaluate(() => document.querySelector('.lector header a').getBoundingClientRect().top); assert.ok(top >= 0); await back(); noErrors();
 });
 test('el libro se guarda completo en el teléfono', async () => {
-  await become('admin'); await go('#libro'); await shell('rm -f "/sdcard/Download/Del descarte al descubrimiento.pdf"'); await page.click('[data-download]');
+  await become('visitante'); await go('#libro'); await shell('rm -f "/sdcard/Download/Del descarte al descubrimiento.pdf"'); await page.click('[data-download]');
   await until('se abre la ventana de guardar', async () => /documentsui/i.test(await inFront() ?? '')); await wait(1000); await photo('5-guardar'); await until('se toca Guardar', () => tapSystem(/^(save|guardar)$/i));
   await page.getByText('Descarga lista').waitFor(); await until('el archivo está completo', async () => Number(await shell('stat -c %s "/sdcard/Download/Del descarte al descubrimiento.pdf"')) > BOOK_BYTES); noErrors();
 });

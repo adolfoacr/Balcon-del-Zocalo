@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-27T19:42:16Z",
+ "updatedAt": "2026-12-27T23:48:13Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,14 +70,30 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-27T19:42:16Z",
+   "lastOkAt": "2026-12-27T23:48:13Z",
    "items": [
     {
-     "id": "external-672a467e1feeb40d",
-     "title": "Por qué seguir a un cocinero de Linares en el Silicon Valley chino",
-     "url": "https://www.7canibales.com/opinion/por-que-seguir-a-un-cocinero-de-linares-en-el-silicon-valley-chino/",
-     "excerpt": "No hace ni una semana que ha abierto sus puertas en Shenzhen, el Silicon Valley chino, un restaurante de nombre Tangjin, algo así como «el puerto de los Tang», en referencia a la gran dinastía china y al apellido de la principal inversora. Es un espacio…",
-     "image": "",
+     "id": "external-b976a4bc963a4cae",
+     "title": "Arola vuelve a Madrid",
+     "url": "https://www.7canibales.com/opinion/arola-vuelve-a-madrid/",
+     "excerpt": "En 1997, hace casi treinta años, desembarcaba en Madrid un joven cocinero catalán que procedía de El Bulli de Ferrán Adrià. Nacía La Broche, un pequeño restaurante en la calle de Doctor Fleming donde Sergi Arola revolucionó el panorama de la hasta entonces…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/1.-Sergi-Arola-en-el-comedor-entre-motivos-etnicos-chilenos..webp",
+     "publishedAt": "2026-12-27T23:05:42Z"
+    },
+    {
+     "id": "external-441cb2f58058699d",
+     "title": "El Espigón y Los Montes de Galicia: Treinta años acercando el mar a Madrid",
+     "url": "https://www.7canibales.com/mundo-canibal/el-espigon-y-los-montes-de-galicia-madrid/",
+     "excerpt": "A veces, con algunos restaurantes, pasa lo mismo que con algunas personas: por esos incontrolables e insondables caprichos del destino, sus vidas discurren paralelas. Más que llamativo al respecto es el caso de los veteranos comedores madrileños El Espigón y…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/5.-Lenguado.webp",
+     "publishedAt": "2026-12-27T23:00:00Z"
+    },
+    {
+     "id": "external-731a0e8002a3c6a8",
+     "title": "Por qué seguir a un cocinero de Andújar en el Silicon Valley chino",
+     "url": "https://www.7canibales.com/restaurantes/borja-silicon-valley-chino/",
+     "excerpt": "El nombre de su chef ejecutivo y socio, sin embargo, no suena nada asiático. Se trata de Borja Sánchez Montoya, nacido en Andújar, un joven cocinero que ha dedicado buena parte de su vida profesional a comprender Asia y sus cocinas y que ahora se propone…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/COCINERO-BORJA-ANDUJAR.webp",
      "publishedAt": "2026-12-27T10:48:25Z"
     },
     {
@@ -103,22 +119,6 @@
      "excerpt": "No es cocina de asombros la de Raül Balam en Moments. Es, con elegancia, la del hedonismo vestido de gran producto, de temporada dinámica (de cuatro menús anuales ha pasado a dos: frío/calor, adecuándose al cambio climático y transitando en cada una el vaivén…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Raul-Balam.webp",
      "publishedAt": "2026-12-23T23:01:48Z"
-    },
-    {
-     "id": "external-4520ac253f9e8491",
-     "title": "Madrid Fusión celebra sus 25 años con una cumbre de la élite de la cocina mundial",
-     "url": "https://www.7canibales.com/noticias/madrid-fusion-celebra-sus-25-anos/",
-     "excerpt": "Madrid Fusión Alimentos de España celebrará su 25 aniversario del 1 al 3 de febrero con una convocatoria histórica que reúne a la mayoría de los cocineros que han protagonizado las grandes transformaciones de la gastronomía contemporánea. Una nómina que…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/MF2027_PONENTES_INTERNACIONALES-01.webp",
-     "publishedAt": "2026-12-23T15:28:54Z"
-    },
-    {
-     "id": "external-3a016c4d7032e307",
-     "title": "Navidad en México: un ponche de culturas",
-     "url": "https://www.7canibales.com/mundo-canibal/navidad-en-mexico/",
-     "excerpt": "Del mestizaje cultural se habla poco durante las fiestas navideñas, pero es esto lo que hace mágico el fin de año. Basta asomarse a una olla de ponche –esa bebida caliente de frutas que no puede faltar en una posada— para encontrar siglos de historia y…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Quelites-con-mole-plato-tipico-de-Navidad-en-Mexico..webp",
-     "publishedAt": "2026-12-23T06:03:18Z"
     }
    ]
   },
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-27T19:42:16Z",
+   "lastOkAt": "2026-12-27T23:48:13Z",
    "items": [
     {
      "id": "external-996a41a156694d6b",
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-27T19:42:16Z",
+   "lastOkAt": "2026-12-27T23:48:13Z",
    "items": [
     {
      "id": "external-4e279736e96fa5a8",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-27T19:42:16Z",
+   "lastOkAt": "2026-12-27T23:48:13Z",
    "items": [
     {
      "id": "external-1d20c21a762dfdb9",
@@ -268,6 +268,14 @@
      "publishedAt": "2026-12-27T12:01:26Z"
     },
     {
+     "id": "external-563530fe077df794",
+     "title": "Actividades de invierno en Alberta: 10 experiencias al aire libre para vivir Canadá",
+     "url": "https://foodandtravel.mx/canada-invierno/actividades-de-invierno-en-alberta-10-experiencias-al-aire-libre-para-vivir-canada/",
+     "excerpt": "Desde deslizarte por lagos congelados hasta recorrer bosques nevados en bicicleta o relajarte en aguas termales rodeadas de montañas, Alberta ofrece muchas experiencias para descubrir el invierno canadiense de una manera diferente.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/11/actividades_invierno_Alberta_destacada.jpg",
+     "publishedAt": "2026-12-27T12:01:10Z"
+    },
+    {
      "id": "external-e61b0367b9c1c745",
      "title": "Haz check-in en El Cortés, el nuevo hotel de la Roma",
      "url": "https://foodandtravel.mx/viajes/haz-check-in-en-el-cortes-el-nuevo-hotel-de-la-roma/",
@@ -282,14 +290,6 @@
      "excerpt": "Viajar a Europa en 2027 traerá nuevos gastos y requisitos para los turistas. Conoce qué ciudades aumentarán sus tasas turísticas, cuánto podrías pagar por hospedaje y qué cambios habrá en los controles fronterizos antes de organizar tu próximo viaje.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Europa_2027_destacada.jpg",
      "publishedAt": "2026-12-26T06:43:58Z"
-    },
-    {
-     "id": "external-93f4ca43af441885",
-     "title": "Dónde comer en Huatulco: 15 restaurantes que merecen una visita en tu viaje",
-     "url": "https://foodandtravel.mx/sabores/donde-comer-en-huatulco-15-restaurantes-que-merecen-una-visita-en-tu-viaje/",
-     "excerpt": "De Santa Cruz a La Bocana, descubre 15 restaurantes en Huatulco donde encontrarás cocina oaxaqueña, mariscos del Pacífico y propuestas internacionales para todos los antojos.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Restaurantes_Huatulco_destacada.jpg",
-     "publishedAt": "2026-12-26T06:18:49Z"
     }
    ]
   },
@@ -297,8 +297,8 @@
    "id": "vatel",
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
-   "status": "sin_respuesta",
-   "lastOkAt": "2026-12-27T14:30:08Z",
+   "status": "ok",
+   "lastOkAt": "2026-12-27T23:48:13Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

@@ -27,24 +27,23 @@ const applied = (fn) => calls.filter((call) => call.url.endsWith(`/rpc/${fn}`)).
 
 test('sin sesión no se abre un pago', async () => {
   start({ '/auth/v1/user': { __status: 401 } });
-  assert.equal((await post({ action: 'checkout', product: 'suscripcion-anual' })).status, 401);
+  assert.equal((await post({ action: 'cancel' })).status, 401);
 });
-test('la suscripción anual cobra el precio de la base con un cupón de un solo uso', async () => {
-  start({ ...user, stripe_checkout_context: { id: 'suscripcion-anual', kind: 'year', name: 'Anual', price_cents: 99900, currency: 'mxn', customer_id: null, discount: { code_id: 'c1', benefit: 'porcentaje', amount: 20 } }, '/customers': { id: 'cus_1' }, '/coupons': {}, 'checkout/sessions': { url: 'https://checkout.stripe.com/x' } });
-  const response = await post({ action: 'checkout', product: 'suscripcion-anual', price: 1 });
-  assert.equal((await response.json()).url, 'https://checkout.stripe.com/x');
-  const session = decodeURIComponent(calls.find((call) => call.url.endsWith('checkout/sessions')).body);
-  assert.match(session, /mode=subscription/); assert.match(session, /\[unit_amount\]=99900/); assert.match(session, /\[interval\]=year/); assert.match(session, /\[coupon\]=bz-c1/);
-  assert.match(calls.find((call) => call.url.endsWith('/coupons')).body, /max_redemptions=1/);
-});
-test('un producto sin precio no llega a Stripe', async () => {
-  start({ ...user, stripe_checkout_context: { error: 'price_missing' } });
-  assert.equal((await (await post({ action: 'checkout', product: 'libro-pdf' })).json()).error, 'price_missing');
+test('ya no se venden suscripciones ni el libro, aunque alguien lo pida a mano', async () => {
+  start(user);
+  for (const body of [{ action: 'checkout', product: 'suscripcion-anual' }, { action: 'checkout', product: 'libro-pdf' }, { action: 'portal' }]) {
+    const response = await post(body); assert.equal(response.status, 400); assert.equal((await response.json()).error, 'unknown_action');
+  }
   assert.ok(!calls.some((call) => call.url.includes('api.stripe.com')));
+});
+test('antes de borrar la cuenta se cancela la suscripción que siga viva', async () => {
+  start({ ...user, stripe_customer_of: 'cus_1', 'subscriptions?customer=cus_1': { data: [{ id: 'sub_1', status: 'active' }] }, 'subscriptions/sub_1': { id: 'sub_1', status: 'canceled', current_period_end: 2_000_000_000, metadata: { user_id: 'u1' } } });
+  assert.deepEqual(await (await post({ action: 'cancel' })).json(), { ok: true });
+  assert.ok(calls.some((call) => call.method === 'DELETE' && call.url.endsWith('/subscriptions/sub_1'))); assert.equal(applied('stripe_apply')[0].p_revoked, true);
 });
 test('otra página no recibe permiso para llamar a los pagos', async () => {
   start({ ...user, stripe_customer_of: null });
-  assert.equal((await post({ action: 'portal' }, 'https://otra.com')).headers.get('Access-Control-Allow-Origin'), 'null');
+  assert.equal((await post({ action: 'cancel' }, 'https://otra.com')).headers.get('Access-Control-Allow-Origin'), 'null');
 });
 test('un aviso con firma falsa o vieja se rechaza', async () => {
   start({});
@@ -53,7 +52,7 @@ test('un aviso con firma falsa o vieja se rechaza', async () => {
   assert.equal((await signed(event, 'whsec_prueba', Math.floor(Date.now() / 1000) - 900)).status, 400);
   assert.equal(calls.length, 0);
 });
-test('pago confirmado de la suscripción da acceso y gasta el descuento', async () => {
+test('un aviso de una suscripción anterior todavía se anota', async () => {
   start({ 'checkout/sessions/cs_1': { id: 'cs_1', mode: 'subscription', payment_status: 'paid', subscription: 'sub_1', metadata: { discount_id: 'c1' } }, 'subscriptions/sub_1': { id: 'sub_1', status: 'active', current_period_end: 2_000_000_000, metadata: { user_id: 'u1' } } });
   assert.equal((await signed({ id: 'evt', type: 'checkout.session.completed', data: { object: { id: 'cs_1' } } })).status, 200);
   const [row] = applied('stripe_apply');

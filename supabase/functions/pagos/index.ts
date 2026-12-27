@@ -1,4 +1,5 @@
-// Pagos con Stripe: abrir la página de pago de la web y la de la Tienda (en todas las versiones de la app), abrir el portal del cliente y cancelar antes de borrar la cuenta.
+// Cobros con Stripe: abrir la página de pago de la Tienda (en todas las versiones de la app) y cancelar lo que siga vivo antes de borrar la cuenta.
+// Ya no se venden suscripciones ni el libro.
 // Secretos: STRIPE_SECRET_KEY y APP_URL (dirección pública de la app; admite varias separadas por coma).
 import { allowedOrigins, corsHeaders, database, env, signedInUser, type User } from '../_compartido/base.ts';
 import { applySubscription, stripe } from '../_compartido/stripe.ts';
@@ -20,35 +21,6 @@ const couponFor = async (discount: { code_id: string; benefit: string; amount: n
     if ((error as any).code !== 'resource_already_exists') throw error;
   }
   return id;
-};
-
-const openCheckout = async (user: User, productId: string, returnTo: string) => {
-  const context = await database('stripe_checkout_context', { p_user: user.id, p_product: productId });
-  if (context.error) return { error: context.error };
-  const customer = await customerFor(user, context.customer_id);
-  const isSubscription = context.kind !== 'item';
-  const metadata = { user_id: user.id, product_id: context.id, discount_id: context.discount?.code_id ?? '' };
-  const session = await stripe('POST', 'checkout/sessions', {
-    mode: isSubscription ? 'subscription' : 'payment',
-    customer,
-    client_reference_id: user.id,
-    locale: 'es-419',
-    success_url: `${returnTo}#cuenta/pago-listo`,
-    cancel_url: `${returnTo}#planes`,
-    line_items: [{
-      quantity: 1,
-      price_data: {
-        currency: context.currency,
-        unit_amount: context.price_cents,
-        product_data: { name: context.name },
-        ...(isSubscription ? { recurring: { interval: context.kind } } : {}),
-      },
-    }],
-    ...(context.discount ? { discounts: [{ coupon: await couponFor(context.discount, context.currency) }] } : {}),
-    metadata,
-    ...(isSubscription ? { subscription_data: { metadata } } : { payment_intent_data: { metadata } }),
-  });
-  return { url: session.url };
 };
 
 // Lo que esta persona dejó sin pagar se cierra antes de abrir otra página de pago: así no paga dos veces ni aparta piezas de más.
@@ -103,13 +75,6 @@ const openShopCheckout = async (user: User, items: unknown, delivery: string, re
   }
 };
 
-const openPortal = async (user: User, returnTo: string) => {
-  const customer = await database('stripe_customer_of', { p_user: user.id });
-  if (!customer) return { error: 'no_customer' };
-  const session = await stripe('POST', 'billing_portal/sessions', { customer, return_url: `${returnTo}#cuenta` });
-  return { url: session.url };
-};
-
 const cancelNow = async (user: User) => {
   const customer = await database('stripe_customer_of', { p_user: user.id });
   if (!customer) return { ok: true };
@@ -132,11 +97,9 @@ export const handle = async (request: Request): Promise<Response> => {
   const website = allowedOrigins().find((url) => new URL(url).origin === origin);
   const returnTo = website ?? allowedOrigins()[0];
   try {
-    const { action, product, items, delivery } = await request.json();
-    if (action === 'checkout') return reply(await openCheckout(user, String(product ?? ''), returnTo));
+    const { action, items, delivery } = await request.json();
     // Desde la app del teléfono se paga en el navegador, que no tiene su carrito: ahí se regresa a la Tienda.
     if (action === 'tienda') return reply(await openShopCheckout(user, items ?? null, String(delivery ?? ''), returnTo, website ? 'tienda/carrito' : 'tienda'));
-    if (action === 'portal') return reply(await openPortal(user, returnTo));
     if (action === 'cancel') return reply(await cancelNow(user));
     return reply({ error: 'unknown_action' }, 400);
   } catch (error) {

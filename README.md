@@ -40,6 +40,7 @@ Todo el contenido es gratis, también el libro y su descarga. Lo único que la a
 - Los precios, las existencias y el total de un pedido los decide la base (`supabase/tienda.sql`), nunca el teléfono. Un pedido queda pagado solo con el aviso firmado de Stripe.
 - En las apps de teléfono solo se venden objetos físicos. Vender contenido (recetas, el libro, una suscripción) obligaría a usar los cobros de Apple y de Google.
 - Los QR de descuento (`features.offers` en `app/config.js`) se usan en la Tienda. Los que antes regalaban una suscripción o el libro avisan que ya todo es gratis.
+- Un trabajo de la comunidad se ve solo si su autor lo hizo público y un administrador lo aprobó. Toda función nueva que muestre trabajos debe pedir `visibility='public' and approval='approved' and not hidden`.
 - La dirección del sitio no está fija en el código. Al mudar de alojamiento se cambia `APP_URL` en Supabase y `SITIO` en `service-health.yml`.
 
 - Los archivos de `supabase/` no abren ni cierran transacciones: `activar.html` los junta en una sola, con `turno.sql` al principio, para que un error no deje la base a medias ni choque con quien usa la app.

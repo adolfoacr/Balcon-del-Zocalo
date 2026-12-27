@@ -6,6 +6,8 @@ Cada paso funciona por separado. Mientras falte uno, la app muestra «Muy pronto
 
 Abre `activar.html` en el sitio publicado, copia el código y pégalo en Supabase. No borra nada.
 
+El mismo código activa la aprobación de «Comparte tu trabajo»: ningún trabajo se ve en Comunidad hasta que un administrador lo aprueba en **Panel → Trabajos recibidos**. Los que ya estaban publicados también pasan a esperar aprobación.
+
 ## 2. Correos de registro
 
 Sin este paso nadie nuevo puede crear cuenta: el correo incluido de Supabase solo entrega al equipo del proyecto, dos por hora.
@@ -60,6 +62,17 @@ El aviso de privacidad y los términos dicen «Texto preliminar» mientras falte
 Los textos están en `app/views/legal.js`. Si cambia qué datos se guardan, quién los recibe o cómo se cobra, hay que cambiarlos también, junto con la fecha `updated` de `app/config.js`. Conviene que un abogado los revise antes de cobrar.
 
 Las claves secretas se escriben solo en Supabase, Stripe y GitHub Secrets. Nunca en un archivo del repositorio.
+
+## Qué limita los trabajos
+
+Lo exige la base de datos, aunque alguien no use la app:
+
+- 3 trabajos al día, 10 cada 30 días y 3 esperando aprobación por cuenta. Borrar uno no devuelve el lugar. El equipo no tiene límite, pero sus trabajos también esperan aprobación.
+- 3 archivos por trabajo, de 10 MB cada uno; 12 archivos al día y 100 MB por cuenta.
+- No se aceptan trabajos repetidos, con palabras prohibidas ni de cuentas suspendidas.
+- Un archivo ya enviado no se puede reemplazar: así nadie cambia la foto después de la aprobación.
+
+Para cambiar los números: `work_limit` y `can_add_work_file` en `supabase/plataforma.sql`, y los textos de `app/services/errors.js` y `app/views/community.js`.
 
 ## Qué protege los QR
 

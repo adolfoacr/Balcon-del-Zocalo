@@ -310,9 +310,17 @@ test('los textos legales avisan qué datos del responsable faltan y dejan de avi
   for (const route of ['#privacidad', '#terminos']) { await go(page, route); assert.equal(await page.locator('.por-completar').count(), 0, route); const text = await page.locator('.prosa').innerText(); for (const value of ['Empresa de Prueba, S.A. de C.V.', 'Calle de Prueba 1', '55 0000 0000', 'prueba@ejemplo.com']) assert.ok(text.includes(value), `${route}: ${value}`); }
   await close(page);
 });
+test('los textos legales dicen días hábiles, como la ley, y qué pasa con una cuenta suspendida', async () => {
+  const page = await open(); await go(page, '#privacidad'); const privacy = await page.locator('.prosa').innerText();
+  assert.doesNotMatch(privacy, /\b(15|20) días(?! hábiles)/); assert.match(privacy, /el equipo lo aprueba/); assert.match(privacy, /en la web y en sus apps para teléfono/);
+  await go(page, '#terminos'); assert.match(await page.locator('.prosa').innerText(), /cuenta suspendida.*ni hacer pedidos nuevos.*cinco días hábiles/s);
+  await close(page);
+});
 test('cada formulario que pide datos lleva los textos legales a la vista', async () => {
   const page = await open();
   for (const route of ['#cuenta/crear', '#contacto', '#medio']) { await go(page, route); const notice = page.locator('form p.suave', { has: page.locator('a[href="#privacidad"]') }); await notice.waitFor(); assert.match(await notice.innerText(), /con domicilio en .*Para limitar su uso/s, route); }
+  await page.evaluate(async () => { const { cart } = await import('/app/cart.js'); cart.set('pieza-1', 1); }); await go(page, '#tienda/carrito');
+  for (const [way, data] of [['envio', /tu teléfono y tu dirección para cobrar y enviar/], ['recoger', /tu correo y tu teléfono para cobrar y entregar/]]) { await page.check(`[value=${way}]`); assert.match(await page.locator('.resumen').innerText(), data, way); }
   await close(page);
 });
 

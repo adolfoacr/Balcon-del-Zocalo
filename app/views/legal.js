@@ -1,6 +1,6 @@
 // Textos legales: normas de la comunidad, aviso de privacidad, términos de uso y avisos cortos de los formularios.
 // Describen lo que la app hace de verdad: si cambia qué se guarda, quién lo recibe o cómo se cobra, cambian aquí también.
-// Bases: Ley Federal de Protección de Datos Personales en Posesión de los Particulares (2025), arts. 14 a 16 y 21 a 34;
+// Bases: Ley Federal de Protección de Datos Personales en Posesión de los Particulares (2025), arts. 2 (los días son hábiles), 14 a 16 y 21 a 40;
 // Ley Federal de Protección al Consumidor, arts. 7 Bis, 53, 56 y 76 Bis; reglas 1.2, 3.1.3(e) y 5.1.1 de la App Store.
 import { html } from '../lib/dom.js';
 import { state } from '../store.js';
@@ -43,7 +43,7 @@ export const rulesPage = legalPage('Normas de la comunidad', () => html`
 // ───── Aviso de privacidad ─────
 export const privacyPage = legalPage('Aviso de privacidad', () => html`
   <h2>Quién es responsable de tus datos</h2>
-  <p>${companyName()}, con domicilio en ${companyAddress()}, es responsable de los datos personales que se usan en ${config.appName}, en la web y en el iPhone. Para cualquier asunto sobre tus datos, escríbenos desde ${contactWays()}.</p>
+  <p>${companyName()}, con domicilio en ${companyAddress()}, es responsable de los datos personales que se usan en ${config.appName}, en la web y en sus apps para teléfono. Para cualquier asunto sobre tus datos, escríbenos desde ${contactWays()}.</p>
 
   <h2>Qué datos usamos</h2>
   <ul>
@@ -70,13 +70,13 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
   <p>Solo si tú lo pides, usamos tu correo para mandarte el boletín. No es necesario para usar la app. No vendemos tus datos, no mostramos publicidad de terceros y no te seguimos en otras apps o sitios.</p>
 
   <h2>Qué ven los demás</h2>
-  <p>Tu nombre y lo que publicas en el foro, en Reseñas o como trabajo público lo puede ver cualquier persona, incluso sin cuenta. Los trabajos que marcas «Solo el laboratorio» los ven únicamente tú y el equipo. Tu correo nunca se muestra a otros usuarios; el equipo que administra la app sí puede verlo.</p>
+  <p>Tu nombre y lo que publicas en el foro o en Reseñas lo puede ver cualquier persona, incluso sin cuenta. Un trabajo público se ve igual cuando el equipo lo aprueba; mientras tanto, solo lo ven tú y el equipo. Los trabajos que marcas «Solo el laboratorio» los ven únicamente tú y el equipo. Tu correo nunca se muestra a otros usuarios; el equipo que administra la app sí puede verlo.</p>
 
   <h2>Con quién los compartimos</h2>
   <ul>
     <li><b>Supabase</b> guarda las cuentas, el contenido y los archivos, y <b>GitHub</b> aloja la página web.</li>
     <li><b>Un servicio de correo</b> envía los mensajes de confirmación y de recuperación de contraseña.</li>
-    <li><b>Stripe</b> cobra lo que compras en la Tienda. Recibe tu correo, el número de tu cuenta y los datos de pago y de entrega que escribes en su página.</li>
+    <li><b>Stripe</b> cobra lo que compras en la Tienda. Recibe tu correo, el número de tu cuenta y los datos de pago y de entrega que escribes en su página. El número de tu tarjeta va directo a Stripe, cifrado: la app no lo ve ni lo guarda.</li>
     <li><b>La paquetería</b> que lleva tu pedido recibe tu nombre, tu dirección y tu teléfono.</li>
     <li><b>Autoridades</b>, solo cuando la ley nos obligue.</li>
   </ul>
@@ -106,7 +106,7 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
     <li>Un documento que acredite tu identidad o la de quien te representa. Te diremos por correo cómo enviarlo; no lo pongas en el formulario.</li>
     <li>Qué derecho quieres ejercer y sobre qué datos.</li>
   </ul>
-  <p>Te respondemos en un máximo de 20 días y, si procede, lo hacemos en los 15 días siguientes. La ley permite ampliar cada plazo una sola vez, y te explicaríamos por qué. Si no estás de acuerdo con la respuesta, tienes 15 días para acudir a la Secretaría Anticorrupción y Buen Gobierno, la autoridad en datos personales.</p>
+  <p>Te respondemos en un máximo de 20 días hábiles y, si procede, lo hacemos en los 15 días hábiles siguientes. La ley permite ampliar cada plazo una sola vez, y te explicaríamos por qué. Si no estás de acuerdo con la respuesta, tienes 15 días hábiles para acudir a la Secretaría Anticorrupción y Buen Gobierno, la autoridad en datos personales.</p>
 
   <h2>Menores de edad</h2>
   <p>Si tienes menos de 18 años, usa la app con permiso de tu madre, padre o tutor. Si crees que un menor nos dio sus datos sin ese permiso, avísanos y los borramos.</p>
@@ -118,10 +118,10 @@ export const privacyPage = legalPage('Aviso de privacidad', () => html`
 // La Tienda vende piezas físicas y se cobra igual en todas las versiones.
 const shopTerms = () => html`
   <h2>Tienda</h2>
-  <p>En la Tienda vendemos piezas físicas. El precio que ves es el de cada pieza, en pesos mexicanos y con impuestos. Si pides envío, su costo aparece en el carrito antes de pagar. Se paga con tarjeta en la página de Stripe y tu pedido queda hecho cuando se confirma el pago.</p>
+  <p>En la Tienda vendemos piezas físicas. El precio que ves es el de cada pieza, en pesos mexicanos y con impuestos. Si pides envío, su costo aparece en el carrito antes de pagar. Se paga con tarjeta en la página de Stripe, por una conexión cifrada: la app no ve ni guarda el número de tu tarjeta. Tu pedido queda hecho cuando se confirma el pago.</p>
   <p>Enviamos solo dentro de México. Cada pieza dice si se puede enviar, recoger o las dos cosas, y en el carrito ves el tiempo estimado o el lugar. Si vas a recoger, espera el aviso de que tu pedido está listo. Si una pieza se agota mientras pagas, te avisamos y te devolvemos lo que pagaste por ella.</p>
-  <p>Tienes cinco días hábiles desde que recibes tu pedido para arrepentirte. Escríbenos desde <a href="#contacto/cuenta">Contacto</a> con tu número de pedido y devuélvelo sin usar y bien empacado. El envío de regreso corre por tu cuenta y te devolvemos el precio de las piezas a la misma tarjeta.</p>
-  <p>Si algo llega roto, defectuoso o no es lo que pediste, escríbenos. En ese caso nosotros pagamos los envíos y tú eliges si lo cambiamos o te devolvemos todo lo que pagaste.</p>`;
+  <p>Tienes cinco días hábiles desde que recibes tu pedido para arrepentirte. Escríbenos desde <a href="#contacto/cuenta">Contacto</a> con tu número de pedido y devuélvelo sin usar y bien empacado. El envío de regreso corre por tu cuenta y te devolvemos lo que pagaste por las piezas a la misma tarjeta.</p>
+  <p>Si algo llega roto, defectuoso o no es lo que pediste, escríbenos. En ese caso nosotros pagamos los envíos y tú eliges si lo cambiamos o te devolvemos todo lo que pagaste, además de la bonificación que marque la ley.</p>`;
 // Los códigos solo dan descuentos en la Tienda.
 const discountTerms = () => html`
   <h2>Descuentos</h2>
@@ -137,8 +137,8 @@ export const termsPage = legalPage('Términos de uso', () => html`
   <p>Puedes borrarla cuando quieras desde <a href="#cuenta">Mi cuenta</a>.</p>
 
   <h2>Tu contenido</h2>
-  <p>Lo que compartes sigue siendo tuyo. Al hacerlo público, nos permites guardarlo y mostrarlo dentro de la app, sin costo, mientras lo dejes ahí. Puedes borrarlo o hacerlo privado cuando quieras. Para usarlo en un libro, en un menú o en cualquier otro lugar, te pediríamos permiso aparte.</p>
-  <p>Confirmas que es tuyo o que tienes permiso para compartirlo, y que cumple las <a href="#normas">normas de la comunidad</a>. Podemos borrar lo que no las cumpla y suspender la cuenta. Suspenderla te impide publicar, no leer el contenido.</p>
+  <p>Lo que compartes sigue siendo tuyo. Al enviarlo, nos permites guardarlo y revisarlo y, si es público, mostrarlo dentro de la app, sin costo, mientras lo dejes ahí. Los trabajos públicos aparecen cuando el equipo los aprueba. Puedes borrar lo tuyo cuando quieras, y un trabajo también lo puedes hacer privado. Para usarlo en un libro, en un menú o en cualquier otro lugar, te pediríamos permiso aparte.</p>
+  <p>Confirmas que es tuyo o que tienes permiso para compartirlo, y que cumple las <a href="#normas">normas de la comunidad</a>. Podemos borrar lo que no las cumpla y suspender la cuenta. Con la cuenta suspendida puedes leer el contenido, pero no publicar, canjear códigos ni hacer pedidos nuevos. Los pedidos que ya pagaste se entregan igual.</p>
 
   ${shopTerms()}
   ${config.features.offers && discountTerms()}

@@ -7,6 +7,7 @@ import { service, state } from '../store.js';
 import { appURL } from '../config.js';
 import { cart, MAX_PER_PIECE } from '../cart.js';
 import { emptyState, loadInto, requireAccount } from './live.js';
+import { shortNotice } from './legal.js';
 
 // ───── Catálogo ─────
 const FRESH_FOR = 60_000;
@@ -158,7 +159,7 @@ const cartView = ({ settings, products }) => {
   return html`<h1>Tu carrito</h1><div class="carrito"><ul class="lineas-carrito">${rows.map((row) => cartRow(row, delivery))}</ul>
     <section class="tarjeta-suelta resumen"><h2>Resumen</h2>${options.length ? html`<fieldset class="opciones"><legend>¿Cómo lo recibes?</legend>${options.map((id) => html`<label><input type="radio" name="delivery" value="${id}" ${id === delivery && 'checked'}><span><b>${DELIVERY[id]}</b><small>${id === 'envio' ? html`Solo en México. ${settings.shipping_text}${freeFrom(settings)}` : settings.pickup_text}</small></span></label>`)}</fieldset>` : html`<p class="error">Por ahora no estamos entregando pedidos. Vuelve pronto.</p>`}
       <dl class="cuentas"><div><dt>Piezas</dt><dd>${money(subtotal)}</dd></div>${delivery === 'envio' && html`<div><dt>Envío</dt><dd>${shipping ? money(shipping) : 'Gratis'}</dd></div>`}<div class="total"><dt>Total</dt><dd>${money(subtotal + shipping)}</dd></div></dl>${discountNote()}
-      <button type="button" class="boton dorado" data-pay data-delivery="${delivery}" ${blocked && 'disabled'}>Pagar con tarjeta</button><p class="suave">El pago se hace en la página segura de Stripe${delivery === 'envio' && ', donde también escribes tu dirección'}. Precios con IVA. Lee las <a href="#terminos">condiciones de compra y devolución</a>.</p></section></div>`;
+      <button type="button" class="boton dorado" data-pay data-delivery="${delivery}" ${blocked && 'disabled'}>Pagar con tarjeta</button><p class="suave">El pago se hace en la página segura de Stripe${delivery === 'envio' && ', donde también escribes tu dirección'}. Precios con IVA. Lee las <a href="#terminos">condiciones de compra y devolución</a>.</p>${shortNotice(delivery === 'envio' ? 'tu nombre, tu correo, tu teléfono y tu dirección para cobrar y enviar tu pedido' : 'tu nombre, tu correo y tu teléfono para cobrar y entregar tu pedido')}</section></div>`;
 };
 // Quien paga desde la app del teléfono lo hace en el navegador: al volver se pregunta si el pedido ya quedó.
 const finishPaying = async () => {

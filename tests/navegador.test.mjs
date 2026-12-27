@@ -1,50 +1,11 @@
 // Recorridos completos en un navegador real, con la demostración (no toca la base).
 // Correr: node --test tests/navegador.test.mjs   Requiere Playwright con Chromium.
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const { chromium } = createRequire(import.meta.url)('playwright');
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
-const PHONE = { width: 390, height: 844 }; const DESK = { width: 1360, height: 860 };
-const PIXEL = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR4nGP4z8AARwzEcQCukw/x0F8jngAAAABJRU5ErkJggg==', 'base64') };
-let server; let browser; let base;
-
-before(async () => {
-  server = createServer(async (request, response) => { try { const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)); const file = join(ROOT, path === '/' ? 'index.html' : path); const body = await readFile(file); response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }); response.end(body); } catch { response.writeHead(404); response.end(); } });
-  await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); }); base = `http://127.0.0.1:${server.address().port}/index.html?demo=1`; browser = await chromium.launch();
-});
-after(async () => { await browser?.close(); server?.close(); });
-
-// Abre la demostración como `person` y falla si la página lanza un error de programación.
-const open = async (person = 'visitante', hash = '#inicio', viewport = DESK) => {
-  const context = await browser.newContext({ viewport, reducedMotion: 'reduce', hasTouch: viewport === PHONE, acceptDownloads: true }); const page = await context.newPage(); page.errors = []; await context.route(/^https:/, (route) => route.abort()); // las fotos de las revistas no se piden en las pruebas
-  page.on('pageerror', (error) => page.errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error' && !/Failed to load|ERR_|net::/.test(message.text())) page.errors.push(message.text()); });
-  page.setDefaultTimeout(6000); await page.goto(base); await ready(page);
-  if (person !== 'visitante') await become(page, person);
-  await go(page, hash); return page;
-};
-const ready = (page) => page.waitForSelector('body:not(.cargando) #contenido > *');
-const become = async (page, person) => { await page.evaluate(async (who) => { (await import('/app/store.js')).service.become(who); }, person); await page.reload(); await ready(page); await page.waitForTimeout(150); };
-const go = async (page, hash) => { await page.evaluate((next) => { location.hash = next; }, hash); await page.waitForTimeout(250); };
-const close = async (page) => { assert.deepEqual(page.errors, []); await page.context().close(); };
-const toast = (page, text) => page.getByText(text).first().waitFor();
-const edit = async (page) => { await page.evaluate(() => dispatchEvent(new Event('editar'))); await page.waitForSelector('.ed-superior'); await page.waitForSelector('.ed-barra', { state: 'attached' }); };
-const act = async (page, section, name) => { await page.locator(`#${section}`).scrollIntoViewIfNeeded(); await page.locator(`#${section}`).hover({ position: { x: 200, y: 60 } }); await page.locator(`#${section} .ed-barra [data-act=${name}]`).click(); };
-const order = (page) => page.$$eval('[data-section]', (nodes) => nodes.map((node) => node.dataset.section));
-// Desliza con el dedo de verdad: `distance` negativa va hacia la izquierda. Con `hold` deja el dedo puesto.
-const swipe = async (page, selector, distance, { hold = false } = {}) => {
-  const touch = await page.context().newCDPSession(page); const box = await page.locator(selector).first().boundingBox(); const x = box.x + box.width / 2; const y = Math.max(box.y, 0) + 120;
-  const send = (type, at) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x: at, y }] });
-  await send('touchStart', x); for (let step = 1; step <= 5; step += 1) await send('touchMove', x + (distance * step) / 5);
-  if (!hold) await send('touchEnd'); return () => send('touchEnd');
-};
-const site = (page) => page.evaluate(async () => structuredClone((await import('/app/store.js')).state.site));
+import { ROOT, PHONE, DESK, PIXEL, browser, base, open, ready, become, go, close, toast, edit, act, order, swipe, site, TYPES } from './apoyo-navegador.mjs';
 
 const ROUTES = ['#inicio', '#conocer', '#recetario', '#recetario/libro-kombucha', '#libro', '#comunidad', '#comunidad/foro', '#comunidad/foro/t-1', '#comunidad/comparte', '#medio', '#visitanos', '#planes', '#canjear', '#cuenta', '#cuenta/crear', '#contacto', '#normas', '#privacidad', '#terminos'];
 for (const [name, viewport] of [['teléfono', PHONE], ['teléfono chico', { width: 340, height: 640 }], ['tableta', { width: 820, height: 1100 }], ['computadora', DESK]]) test(`ninguna pantalla se desborda en ${name}`, async () => {

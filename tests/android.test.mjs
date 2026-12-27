@@ -104,7 +104,8 @@ test('en la Tienda se paga en el navegador y, al volver a la app, el pedido ya e
   await become('cuenta'); await go('#tienda/pieza-2'); await page.click('[data-add]'); await wait(500); await photo('11-tienda'); await page.click('.barra-carrito'); await page.waitForSelector('.resumen'); await page.check('[value=recoger]');
   // El pedido es simulado, pero el salto a la página de Stripe y el regreso son los de verdad.
   await page.evaluate(async () => { const { service } = await import('/app/store.js'); const pay = service.payCart.bind(service); service.payCart = async (...order) => ({ ...await pay(...order), url: 'https://checkout.stripe.com/' }); });
-  await photo('12-carrito'); await page.click('[data-pay]'); await until('se abre el navegador para pagar', async () => { const app = await inFront(); return app && app !== APP; });
+  // La página nunca cambia: Android abre el navegador. Por eso no se espera a que termine de cargar.
+  await photo('12-carrito'); await page.locator('[data-pay]').evaluate((button) => button.click()); await until('se abre el navegador para pagar', async () => { const app = await inFront(); return app && app !== APP; });
   await comeBack(); await page.getByText('Tu pedido es el 1001').waitFor({ timeout: 25_000 }); await photo('13-pedido'); noErrors();
 });
 test('se puede elegir una foto para compartir un trabajo', async () => {

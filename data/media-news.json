@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-27T23:48:13Z",
+ "updatedAt": "2026-12-28T17:43:38Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,24 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-27T23:48:13Z",
+   "lastOkAt": "2026-12-28T17:43:38Z",
    "items": [
+    {
+     "id": "external-7d451c5b621396e5",
+     "title": "En busca del mejor bocadillo de Pastrami en Madrid Fusión 2027",
+     "url": "https://www.7canibales.com/noticias/mejor-bocadillo-pastrami-madrid-fusion/",
+     "excerpt": "Durante la Cumbre Internacional de Gastronomía Madrid Fusión Alimentos de España 2027, seis finalistas elegidos previamente elaborarán sus recetas delante de un jurado profesional. La gran final tendrá lugar el martes 2 de febrero de 2027. Este certamen nace…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/PASTRAMI-MADRID-FUSION.webp",
+     "publishedAt": "2026-12-28T08:30:42Z"
+    },
+    {
+     "id": "external-31c112691f4eb614",
+     "title": "Roux: la cocina de un chef, la cava de un coleccionista",
+     "url": "https://www.7canibales.com/restaurantes/roux-cocina-cava/",
+     "excerpt": "Hay restaurantes en Buenos Aires a los que se podría ir exclusivamente por la carta de vinos. Roux está en esa lista. Su eclecticismo hace que uno pueda pedir un pinot de las sierras cordobesas, un blanco de crianza biológica argentino, un madeira de…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Martin-el-chef-de-Roux-es-tambien-coleccionista-de-vinos..webp",
+     "publishedAt": "2026-12-28T06:20:42Z"
+    },
     {
      "id": "external-b976a4bc963a4cae",
      "title": "Arola vuelve a Madrid",
@@ -103,22 +119,6 @@
      "excerpt": "Esta nota debería comenzar explicando que Pablo del Río es porteño: nació en Buenos Aires, trabajó en Buenos Aires, tuvo incluso su primer restaurante propio en Buenos Aires. Pero allá, en ese turbulento cambio de siglo, tras la explosiva crisis que vivió…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Pablo-del-Rio-destacada..webp",
      "publishedAt": "2026-12-25T06:35:35Z"
-    },
-    {
-     "id": "external-5acffc84e6a28a4c",
-     "title": "Empanada de cecina, queso de cabra y pimientos",
-     "url": "https://www.7canibales.com/recetas/empanada-cecina-queso-pimientos/",
-     "excerpt": "He aquí una receta sencilla, apetecible y perfecta para intercalar con los grandes banquetes de las fiestas navideñas. El contraste entre la cremosidad del queso de cabra, el toque ahumado de la cecina y el dulzor de los pimientos asados y su mermelada…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/EMPANADA.webp",
-     "publishedAt": "2026-12-24T23:01:38Z"
-    },
-    {
-     "id": "external-47addd813f5213c7",
-     "title": "Moments, el confort de la alta cocina",
-     "url": "https://www.7canibales.com/restaurantes/moments-2/",
-     "excerpt": "No es cocina de asombros la de Raül Balam en Moments. Es, con elegancia, la del hedonismo vestido de gran producto, de temporada dinámica (de cuatro menús anuales ha pasado a dos: frío/calor, adecuándose al cambio climático y transitando en cada una el vaivén…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Raul-Balam.webp",
-     "publishedAt": "2026-12-23T23:01:48Z"
     }
    ]
   },
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-27T23:48:13Z",
+   "lastOkAt": "2026-12-28T17:43:38Z",
    "items": [
+    {
+     "id": "external-a7b11a76151504e2",
+     "title": "El gran mito del detox: ¿funcionan realmente para limpiar tu cuerpo?",
+     "url": "https://grupoanimal.mx/gastronomia/tips/que-es-detox-limpieza-cuerpo",
+     "excerpt": "Con la llegada del 2027 muchos son los propósitos que giran en torno a una buena alimentación y con ello surge la palabra detox, ¿qué es y realmente funciona? Esto es lo que dicen algunos expertos. En",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/dieta-detox-limpiar-cuerpo.webp",
+     "publishedAt": "2026-12-28T10:00:29Z"
+    },
     {
      "id": "external-996a41a156694d6b",
      "title": "Dónde comer en San Luis Potosí: una ruta por mercados, fondas y restaurantes con historia",
@@ -168,14 +176,6 @@
      "excerpt": "Congelar alimentos es una gran forma de siempre tener qué comer en casa y además, evitar el desperdicio de alimentos. Preparas varios platillos en un solo día, porcionas y congelas, así de simple pued",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/congelar-alimentos-cistal-plastico.webp",
      "publishedAt": "2026-12-25T10:00:39Z"
-    },
-    {
-     "id": "external-6854a535187da332",
-     "title": "“Cazadores de Icebergs”: el documental que expone una triste realidad sobre el cambio climático",
-     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/documental-cazadores-icebergs-cambio-climatico",
-     "excerpt": "Grabado en la costa oriental de Canadá, Icebergs Hunters (Chasseurs D’Icebergs) es un documental que aborda una de las problemáticas medioambientales más relevantes de nuestra época y cómo el hombre a",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/documental-cazadores-de-icebergs.webp",
-     "publishedAt": "2026-12-24T18:00:37Z"
     }
    ]
   },
@@ -184,8 +184,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-27T23:48:13Z",
+   "lastOkAt": "2026-12-28T17:43:38Z",
    "items": [
+    {
+     "id": "external-8eeb34e5076ff263",
+     "title": "La Universidad Panamericana presentó la Escuela de Negocios en Hospitalidad y Alimentos",
+     "url": "https://www.saborearte.com.mx/la-universidad-panamericana-presento-la-escuela-de-negocios-en-hospitalidad-y-alimentos/",
+     "excerpt": "Por Ayumi Blanco El pasado 12 de noviembre de 2026, la Universidad Panamericana (UP) presentó la Escuela de Negocios en Hospitalidad y Alimentos (ENOA), una evolución de su oferta académica, que amplía su visión y fortalece el enfoque para formar…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/UP-60-anos.jpg",
+     "publishedAt": "2026-12-28T15:00:00Z"
+    },
     {
      "id": "external-4e279736e96fa5a8",
      "title": "El otro lado de la cocina: Tamaulipas",
@@ -225,14 +233,6 @@
      "excerpt": "Cuando pensamos en la Navidad, es común imaginar árboles decorados, luces de colores, ponche caliente y grandes cenas familiares. También es frecuente asociarla con el frío, aunque en buena parte de México las temperaturas de diciembre permiten celebrar las…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/55132499690_e7f8abdedc_k.jpg",
      "publishedAt": "2026-12-22T17:16:21Z"
-    },
-    {
-     "id": "external-6a629c5180b7ac12",
-     "title": "Café Marne, el plan perfecto a cualquier hora",
-     "url": "https://www.saborearte.com.mx/cafe-marne-el-plan-perfecto-a-cualquier-hora/",
-     "excerpt": "Por Diego Martínez Desde una focaccia con carne curada y provolone, hasta una vitrina de pan recién horneado, es lo que Marne Panadería nos ofrece en su segunda sucursal, Café Marne, ubicada en la Roma. Con su propuesta gastronómica “Para todo el día”,…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/IMG_8424.jpg",
-     "publishedAt": "2026-12-21T15:00:00Z"
     }
    ]
   },
@@ -241,8 +241,32 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-27T23:48:13Z",
+   "lastOkAt": "2026-12-28T17:43:38Z",
    "items": [
+    {
+     "id": "external-5b5c55a7e065ce33",
+     "title": "Un brindis con sabor a México: descubre los destilados de The Lost Explorer",
+     "url": "https://foodandtravel.mx/sabores/un-brindis-con-sabor-a-mexico-conoce-los-destilados-de-the-lost-explorer/",
+     "excerpt": "Conoce The Lost Explorer, sus tequilas y mezcales mexicanos para darle un toque especial a tus brindis de Año Nuevo.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/mezcal_Lost_Explorer_destacada.jpg",
+     "publishedAt": "2026-12-28T12:01:41Z"
+    },
+    {
+     "id": "external-e283b8a9a0f7e76a",
+     "title": "Alimentos para la resaca: qué comer después de una gran fiesta",
+     "url": "https://foodandtravel.mx/sabores/alimentos-para-la-resaca-que-comer-despues-de-una-gran-fiesta/",
+     "excerpt": "Conoce qué alimentos para la resaca pueden aportar nutrientes y líquidos después de una noche de copas, qué bebidas elegir para hidratarte y cuáles son los remedios populares que no tienen respaldo científico.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/alimentos_para_resaca_destacada.jpg",
+     "publishedAt": "2026-12-28T12:01:23Z"
+    },
+    {
+     "id": "external-af3745a54ab6b54a",
+     "title": "Qué hacer en Ica, Perú: anota estos 5 planes entre naturaleza y cultura",
+     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/que-hacer-en-ica-peru-anota-estos-5-planes-entre-naturaleza-y-cultura/",
+     "excerpt": "Explora esta región no tan conocida de ese país sudamericano y déjate sorprender por su maravillosa naturaleza, parajes insólitos, cultura antigua y su destilado más famoso. ¡Apúntalos!",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Ica_Peru_destacada.jpg",
+     "publishedAt": "2026-12-28T12:01:07Z"
+    },
     {
      "id": "external-1d20c21a762dfdb9",
      "title": "Kindred Resort: el nuevo hotel de lujo en Keystone, Colorado",
@@ -266,30 +290,6 @@
      "excerpt": "Conoce los mejores destinos para Año nuevo y cómo se celebran alrededor del mundo. Opciones ideales para planear tu próximo viaje.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2025/12/destinos_Ano_Nuevo_destacada.jpg",
      "publishedAt": "2026-12-27T12:01:26Z"
-    },
-    {
-     "id": "external-563530fe077df794",
-     "title": "Actividades de invierno en Alberta: 10 experiencias al aire libre para vivir Canadá",
-     "url": "https://foodandtravel.mx/canada-invierno/actividades-de-invierno-en-alberta-10-experiencias-al-aire-libre-para-vivir-canada/",
-     "excerpt": "Desde deslizarte por lagos congelados hasta recorrer bosques nevados en bicicleta o relajarte en aguas termales rodeadas de montañas, Alberta ofrece muchas experiencias para descubrir el invierno canadiense de una manera diferente.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/11/actividades_invierno_Alberta_destacada.jpg",
-     "publishedAt": "2026-12-27T12:01:10Z"
-    },
-    {
-     "id": "external-e61b0367b9c1c745",
-     "title": "Haz check-in en El Cortés, el nuevo hotel de la Roma",
-     "url": "https://foodandtravel.mx/viajes/haz-check-in-en-el-cortes-el-nuevo-hotel-de-la-roma/",
-     "excerpt": "Con apenas 15 habitaciones, sello Relais & Châteaux y la cocina de Lotti, este hotel boutique transforma una casona de aire afrancesado en un refugio de lujo sereno y amenidades de autor.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/El_Cortes_destacada.jpg",
-     "publishedAt": "2026-12-26T06:45:21Z"
-    },
-    {
-     "id": "external-920cbdba9208442d",
-     "title": "Las nuevas tasas turísticas que tendrás que pagar al viajar a Europa en 2027",
-     "url": "https://foodandtravel.mx/noticias/las-nuevas-tasas-turisticas-que-tendras-que-pagar-al-viajar-a-europa-en-2027/",
-     "excerpt": "Viajar a Europa en 2027 traerá nuevos gastos y requisitos para los turistas. Conoce qué ciudades aumentarán sus tasas turísticas, cuánto podrías pagar por hospedaje y qué cambios habrá en los controles fronterizos antes de organizar tu próximo viaje.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Europa_2027_destacada.jpg",
-     "publishedAt": "2026-12-26T06:43:58Z"
     }
    ]
   },
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-27T23:48:13Z",
+   "lastOkAt": "2026-12-28T17:43:38Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

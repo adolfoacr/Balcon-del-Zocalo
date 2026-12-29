@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-29T01:50:00Z",
+ "updatedAt": "2026-12-29T09:28:33Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,16 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T01:50:00Z",
+   "lastOkAt": "2026-12-29T09:28:33Z",
    "items": [
+    {
+     "id": "external-8521b910d0542440",
+     "title": "Madrid Fusión The Wine Edition Wines from Spain repasa 25 años de vino español y reivindica su lugar entre los grandes del mundo",
+     "url": "https://www.7canibales.com/noticias/madrid-fusion-the-wine-edition-wines-from-spain-2027/",
+     "excerpt": "Madrid Fusión The Wine Edition Wines from Spain vuelve del 1 al 3 de febrero de 2027 a los pabellones 12 y 14 de IFEMA MADRID, en el marco de Madrid Fusión Alimentos de España, que celebra su 25 aniversario. La séptima edición del congreso del vino aprovecha…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/the-wine-edition.webp",
+     "publishedAt": "2026-12-29T09:04:46Z"
+    },
     {
      "id": "external-36c770dbff513fbc",
      "title": "El desencanto",
@@ -111,14 +119,6 @@
      "excerpt": "En 1997, hace casi treinta años, desembarcaba en Madrid un joven cocinero catalán que procedía de El Bulli de Ferrán Adrià. Nacía La Broche, un pequeño restaurante en la calle de Doctor Fleming donde Sergi Arola revolucionó el panorama de la hasta entonces…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/1.-Sergi-Arola-en-el-comedor-entre-motivos-etnicos-chilenos..webp",
      "publishedAt": "2026-12-27T23:05:42Z"
-    },
-    {
-     "id": "external-441cb2f58058699d",
-     "title": "El Espigón y Los Montes de Galicia: Treinta años acercando el mar a Madrid",
-     "url": "https://www.7canibales.com/mundo-canibal/el-espigon-y-los-montes-de-galicia-madrid/",
-     "excerpt": "A veces, con algunos restaurantes, pasa lo mismo que con algunas personas: por esos incontrolables e insondables caprichos del destino, sus vidas discurren paralelas. Más que llamativo al respecto es el caso de los veteranos comedores madrileños El Espigón y…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/5.-Lenguado.webp",
-     "publishedAt": "2026-12-27T23:00:00Z"
     }
    ]
   },
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-29T01:50:00Z",
+   "lastOkAt": "2026-12-29T09:28:33Z",
    "items": [
     {
      "id": "external-cc96c63993ee050d",
@@ -136,14 +136,6 @@
      "excerpt": "Si lo que buscas es despedir el 2026 fuera de casa y no sabes dónde, nos dimos a la tarea de recopilar restaurantes que tendrán paquetes, música en vivo y actividades especiales para darle la bienveni",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/cena-de-fin-de-ano.webp",
      "publishedAt": "2026-12-28T18:00:24Z"
-    },
-    {
-     "id": "external-2f03114a8cf851e7",
-     "title": "No cometas esta práctica común a la hora de desinfectar las uvas, sigue los consejos de expertos",
-     "url": "https://grupoanimal.mx/gastronomia/tips/desinfectar-uvas-consejos-expertos",
-     "excerpt": "Lavar correctamente los alimentos nos asegura no llegar al doctor con una infección estomacal o algo mas grave, por ello es importante saber lavar y desinfectar correctamente lo que llega hasta nuestr",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/lavar-desinfectar-uvas.webp",
-     "publishedAt": "2026-12-28T17:00:27Z"
     },
     {
      "id": "external-dbf1a2adec0b3284",
@@ -184,8 +176,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T01:50:00Z",
+   "lastOkAt": "2026-12-29T09:28:33Z",
    "items": [
+    {
+     "id": "external-565df1fac134f13d",
+     "title": "Cuando la alta gastronomía sale del restaurante",
+     "url": "https://www.saborearte.com.mx/cuando-la-alta-gastronomia-sale-del-restaurante/",
+     "excerpt": "En una de esas comidas en las que cada tiempo se acompaña con un vino distinto, es muy probable que, al llegar el segundo, aún nos quede un poco del primero. Algunos, incluso, procuramos dejar un último trago para descubrir qué tan bien le va al platillo que…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/MEIKO-MILLESIME-3.png",
+     "publishedAt": "2026-12-29T03:38:57Z"
+    },
     {
      "id": "external-8eeb34e5076ff263",
      "title": "La Universidad Panamericana presentó la Escuela de Negocios en Hospitalidad y Alimentos",
@@ -225,14 +225,6 @@
      "excerpt": "Por Ana del Castillo Cuando preguntas en Mexicali ¿cuál es su comida típica? Nadie menciona tacos ni mole; la respuesta natural es la comida china, asumida con la misma cotidianidad con la que se habla de lo que se cocina en casa. Cantón, con escala en México…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Canton-11-1024x769.jpg",
      "publishedAt": "2026-12-23T17:59:00Z"
-    },
-    {
-     "id": "external-427e186930413982",
-     "title": "Navidad bajo el sol",
-     "url": "https://www.saborearte.com.mx/navidad-bajo-el-sol/",
-     "excerpt": "Cuando pensamos en la Navidad, es común imaginar árboles decorados, luces de colores, ponche caliente y grandes cenas familiares. También es frecuente asociarla con el frío, aunque en buena parte de México las temperaturas de diciembre permiten celebrar las…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/55132499690_e7f8abdedc_k.jpg",
-     "publishedAt": "2026-12-22T17:16:21Z"
     }
    ]
   },
@@ -241,7 +233,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T01:50:00Z",
+   "lastOkAt": "2026-12-29T09:28:33Z",
    "items": [
     {
      "id": "external-5b5c55a7e065ce33",
@@ -298,7 +290,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T01:50:00Z",
+   "lastOkAt": "2026-12-29T09:28:33Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

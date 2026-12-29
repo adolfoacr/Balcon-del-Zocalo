@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-29T09:28:33Z",
+ "updatedAt": "2026-12-29T17:57:06Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T09:28:33Z",
+   "lastOkAt": "2026-12-29T17:57:06Z",
    "items": [
     {
      "id": "external-8521b910d0542440",
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-29T09:28:33Z",
+   "lastOkAt": "2026-12-29T17:57:06Z",
    "items": [
+    {
+     "id": "external-8f03ecdb457ae3d7",
+     "title": "Dónde probar las mejores Roscas de Reyes en CDMX este 2027: opciones tradicionales, rellenas o gourmet",
+     "url": "https://grupoanimal.mx/gastronomia/donde-comer/rosca-de-reyes-guia-cdmx-2027",
+     "excerpt": "Junto con el pan de muerto, la Rosca de Reyes es una de las temporadas más esperadas de quienes amamos el pan. No importa si te gustan tradicionales, rellenas o con el toque gourmet, hay para todos. P",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/rosca-reyes-2027.webp",
+     "publishedAt": "2026-12-29T10:00:22Z"
+    },
     {
      "id": "external-cc96c63993ee050d",
      "title": "Dónde cenar el 31 de diciembre en CDMX: precios, menú y ubicaciones para darle la bienvenida al 2027",
@@ -136,6 +144,14 @@
      "excerpt": "Si lo que buscas es despedir el 2026 fuera de casa y no sabes dónde, nos dimos a la tarea de recopilar restaurantes que tendrán paquetes, música en vivo y actividades especiales para darle la bienveni",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/cena-de-fin-de-ano.webp",
      "publishedAt": "2026-12-28T18:00:24Z"
+    },
+    {
+     "id": "external-2f03114a8cf851e7",
+     "title": "No cometas esta práctica común a la hora de desinfectar las uvas, sigue los consejos de expertos",
+     "url": "https://grupoanimal.mx/gastronomia/tips/desinfectar-uvas-consejos-expertos",
+     "excerpt": "Lavar correctamente los alimentos nos asegura no llegar al doctor con una infección estomacal o algo mas grave, por ello es importante saber lavar y desinfectar correctamente lo que llega hasta nuestr",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/lavar-desinfectar-uvas.webp",
+     "publishedAt": "2026-12-28T17:00:27Z"
     },
     {
      "id": "external-dbf1a2adec0b3284",
@@ -160,14 +176,6 @@
      "excerpt": "Disfrutar de San Luis Potosí es conocer sus mercados, fondas y restaurantes. Sentarse a la mesa y aprovechar su gastronomía tradicional va mucho más allá que solo comer enchiladas potosinas. La capita",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/donde-comer-San-Luis-Potosi-comida-tipica.webp",
      "publishedAt": "2026-12-27T12:00:41Z"
-    },
-    {
-     "id": "external-ab18c626470e07e0",
-     "title": "Dónde comer barbacoa en Querétaro: 4 lugares para probarla según lo que buscas",
-     "url": "https://grupoanimal.mx/gastronomia/donde-comer/donde-comer-barbacoa-queretaro",
-     "excerpt": "El Bajío resguarda una de las grandes tradiciones culinarias de México, la preparación de barbacoa no es para todos y muchos le atribuyen específicamente su éxito a Hidalgo. Pero lo que pocos conocen",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/restaurantes-barbacoa-queretaro.webp",
-     "publishedAt": "2026-12-26T12:00:52Z"
     }
    ]
   },
@@ -176,8 +184,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T09:28:33Z",
+   "lastOkAt": "2026-12-29T17:57:06Z",
    "items": [
+    {
+     "id": "external-693a99715c69d574",
+     "title": "Tendencias de consumo para el futuro próximo",
+     "url": "https://www.saborearte.com.mx/tendencias-de-consumo-para-el-futuro-proximo/",
+     "excerpt": "Por Ayumi Blanco Las tendencias Fusion Party, Clean Label, New Way e IA & Tech anticipan cambios en los patrones de comportamiento de los consumidores, con bases en la sostenibilidad y la tecnología. La demanda del mercado actual pone la lupa sobre el…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/11/Tranquilidad.jpg",
+     "publishedAt": "2026-12-29T15:00:00Z"
+    },
     {
      "id": "external-565df1fac134f13d",
      "title": "Cuando la alta gastronomía sale del restaurante",
@@ -217,14 +233,6 @@
      "excerpt": "En el centro de Salamanca, Guanajuato, las tardes transcurren entre los portales, las bancas del jardín y los puestos de comida. Sus templos conservan parte de la historia de la ciudad, mientras que el pozole verde, las tortas panteoneras y la nieve de pasta…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Salamanca-Guanajuato-5-1024x576.jpg",
      "publishedAt": "2026-12-25T15:00:00Z"
-    },
-    {
-     "id": "external-bb51ce4f005be91f",
-     "title": "Cantón Mexicali: la mesa que pide compañía",
-     "url": "https://www.saborearte.com.mx/canton-mexicali-la-mesa-que-pide-compania/",
-     "excerpt": "Por Ana del Castillo Cuando preguntas en Mexicali ¿cuál es su comida típica? Nadie menciona tacos ni mole; la respuesta natural es la comida china, asumida con la misma cotidianidad con la que se habla de lo que se cocina en casa. Cantón, con escala en México…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Canton-11-1024x769.jpg",
-     "publishedAt": "2026-12-23T17:59:00Z"
     }
    ]
   },
@@ -233,8 +241,32 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T09:28:33Z",
+   "lastOkAt": "2026-12-29T17:57:06Z",
    "items": [
+    {
+     "id": "external-98c68e32dbf7a063",
+     "title": "Experiencias en la naturaleza que harán inolvidable tu viaje a la Columbia Británica, Canadá",
+     "url": "https://foodandtravel.mx/canada-invierno/experiencias-en-la-naturaleza-que-haran-inolvidable-tu-viaje-a-la-columbia-britanica-canada/",
+     "excerpt": "Descubre 5 experiencias en la naturaleza para disfrutar el invierno en Columbia Británica, Canadá. ¡Inspírate para tu próximo viaje!",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/11/experiencias_Columbia_Britanica_destacada.jpg",
+     "publishedAt": "2026-12-29T15:36:18Z"
+    },
+    {
+     "id": "external-c7470400b8d2a73c",
+     "title": "¿Qué hacer en Mérida? Gastronomía, tradiciones y festivales para los próximos meses",
+     "url": "https://foodandtravel.mx/viajes/que-hacer-en-merida-gastronomia-tradiciones-y-festivales-para-los-proximos-meses/",
+     "excerpt": "La capital yucateca prepara una temporada de celebraciones que invita a descubrir su riqueza cultural, recorrer sus barrios históricos y disfrutar de una de las cocinas más emblemáticas de México.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/10/agenda_Merida_destacada_2.jpg",
+     "publishedAt": "2026-12-29T14:30:06Z"
+    },
+    {
+     "id": "external-55133b7eccc0fc8d",
+     "title": "El lujo de salir esquiando: 5 hoteles ski-in/ski-out de ensueño",
+     "url": "https://foodandtravel.mx/viajes/el-lujo-de-salir-esquiando-5-hoteles-ski-in-ski-out-de-ensueno/",
+     "excerpt": "Sal a esquiar desde la puerta de tu habitación y vuelve directo a experiencias de après-ski, alta gastronomía y bienestar en esta selección de refugios en la montaña.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/ski_in_ski_out_destacada.jpg",
+     "publishedAt": "2026-12-29T14:30:05Z"
+    },
     {
      "id": "external-5b5c55a7e065ce33",
      "title": "Un brindis con sabor a México: descubre los destilados de The Lost Explorer",
@@ -258,30 +290,6 @@
      "excerpt": "Explora esta región no tan conocida de ese país sudamericano y déjate sorprender por su maravillosa naturaleza, parajes insólitos, cultura antigua y su destilado más famoso. ¡Apúntalos!",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Ica_Peru_destacada.jpg",
      "publishedAt": "2026-12-28T12:01:07Z"
-    },
-    {
-     "id": "external-1d20c21a762dfdb9",
-     "title": "Kindred Resort: el nuevo hotel de lujo en Keystone, Colorado",
-     "url": "https://foodandtravel.mx/viajes/kindred-resort-el-nuevo-hotel-de-lujo-en-keystone-colorado/",
-     "excerpt": "Kindred Resort en Keystone, Colorado, es el nuevo hotel de lujo a pie de pista con estancias amplias, gastronomía alpina y concepto Campfire Luxury.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Kindred_Resort_2_destacada_1.jpg",
-     "publishedAt": "2026-12-27T12:01:28Z"
-    },
-    {
-     "id": "external-24de453cdc8a5bac",
-     "title": "De bebida medicinal a tradición navideña: el origen del ponche de huevo",
-     "url": "https://foodandtravel.mx/sabores/de-bebida-medicinal-a-tradicion-navidena-el-origen-del-ponche-de-huevo/",
-     "excerpt": "",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/ponche_de_huevo_destacada.jpg",
-     "publishedAt": "2026-12-27T12:01:27Z"
-    },
-    {
-     "id": "external-f497c39059ddf6c1",
-     "title": "Destinos para Año Nuevo: 5 ciudades ideales para recibir el 2027",
-     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/destinos-para-ano-nuevo-5-ciudades-ideales-para-recibir-el-2027/",
-     "excerpt": "Conoce los mejores destinos para Año nuevo y cómo se celebran alrededor del mundo. Opciones ideales para planear tu próximo viaje.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2025/12/destinos_Ano_Nuevo_destacada.jpg",
-     "publishedAt": "2026-12-27T12:01:26Z"
     }
    ]
   },
@@ -290,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T09:28:33Z",
+   "lastOkAt": "2026-12-29T17:57:06Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

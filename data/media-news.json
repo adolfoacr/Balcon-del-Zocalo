@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-28T17:43:38Z",
+ "updatedAt": "2026-12-29T01:50:00Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,24 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-28T17:43:38Z",
+   "lastOkAt": "2026-12-29T01:50:00Z",
    "items": [
+    {
+     "id": "external-36c770dbff513fbc",
+     "title": "El desencanto",
+     "url": "https://www.7canibales.com/opinion/el-desencanto/",
+     "excerpt": "Parecía que el idilio iba a durar siempre. Organizabas la semana en torno a aquella comida, siempre en la misma mesa junto a la ventana, por la que iban desfilando distintos acompañantes a los que te hacía ilusión enseñarles tu restaurante favorito. La…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2023/05/32521_un_camarero_de_guadalajara_podria_alzarse_con_el_premio_en_este_concurso_que_reconoce_a_los_mejores_profesionales_de_la_hosteleria_espanola_-300x173-copia.jpeg",
+     "publishedAt": "2026-12-28T23:01:01Z"
+    },
+    {
+     "id": "external-36823421b69343c7",
+     "title": "Nitrógeno líquido: cuando la cocina del frío se puso de largo en Madrid Fusión",
+     "url": "https://www.7canibales.com/mundo-canibal/nitrogeno-liquido-madrid-fusion/",
+     "excerpt": "Con las gradas a rebosar, en presencia de centenares de congresistas, el 13 de enero de 2004 el cocinero Heston Blumenthal, propietario del restaurante The Fat Duck, desvelaba las aplicaciones del nitrógeno líquido en el auditorio de Madrid Fusión. En…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Heston-Blumenthal..webp",
+     "publishedAt": "2026-12-28T23:00:00Z"
+    },
     {
      "id": "external-7d451c5b621396e5",
      "title": "En busca del mejor bocadillo de Pastrami en Madrid Fusión 2027",
@@ -103,22 +119,6 @@
      "excerpt": "A veces, con algunos restaurantes, pasa lo mismo que con algunas personas: por esos incontrolables e insondables caprichos del destino, sus vidas discurren paralelas. Más que llamativo al respecto es el caso de los veteranos comedores madrileños El Espigón y…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/5.-Lenguado.webp",
      "publishedAt": "2026-12-27T23:00:00Z"
-    },
-    {
-     "id": "external-731a0e8002a3c6a8",
-     "title": "Por qué seguir a un cocinero de Andújar en el Silicon Valley chino",
-     "url": "https://www.7canibales.com/restaurantes/borja-silicon-valley-chino/",
-     "excerpt": "El nombre de su chef ejecutivo y socio, sin embargo, no suena nada asiático. Se trata de Borja Sánchez Montoya, nacido en Andújar, un joven cocinero que ha dedicado buena parte de su vida profesional a comprender Asia y sus cocinas y que ahora se propone…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/COCINERO-BORJA-ANDUJAR.webp",
-     "publishedAt": "2026-12-27T10:48:25Z"
-    },
-    {
-     "id": "external-d7d37e86ccf53e5b",
-     "title": "Pablo del Río en Finca Paraíso: un cocinero obsesionado con Mendoza",
-     "url": "https://www.7canibales.com/mundo-canibal/pablo-del-rio/",
-     "excerpt": "Esta nota debería comenzar explicando que Pablo del Río es porteño: nació en Buenos Aires, trabajó en Buenos Aires, tuvo incluso su primer restaurante propio en Buenos Aires. Pero allá, en ese turbulento cambio de siglo, tras la explosiva crisis que vivió…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Pablo-del-Rio-destacada..webp",
-     "publishedAt": "2026-12-25T06:35:35Z"
     }
    ]
   },
@@ -127,8 +127,32 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-28T17:43:38Z",
+   "lastOkAt": "2026-12-29T01:50:00Z",
    "items": [
+    {
+     "id": "external-cc96c63993ee050d",
+     "title": "Dónde cenar el 31 de diciembre en CDMX: precios, menú y ubicaciones para darle la bienvenida al 2027",
+     "url": "https://grupoanimal.mx/gastronomia/donde-comer/donde-cenar-31-diciembre-cdmx-2026",
+     "excerpt": "Si lo que buscas es despedir el 2026 fuera de casa y no sabes dónde, nos dimos a la tarea de recopilar restaurantes que tendrán paquetes, música en vivo y actividades especiales para darle la bienveni",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/cena-de-fin-de-ano.webp",
+     "publishedAt": "2026-12-28T18:00:24Z"
+    },
+    {
+     "id": "external-2f03114a8cf851e7",
+     "title": "No cometas esta práctica común a la hora de desinfectar las uvas, sigue los consejos de expertos",
+     "url": "https://grupoanimal.mx/gastronomia/tips/desinfectar-uvas-consejos-expertos",
+     "excerpt": "Lavar correctamente los alimentos nos asegura no llegar al doctor con una infección estomacal o algo mas grave, por ello es importante saber lavar y desinfectar correctamente lo que llega hasta nuestr",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/lavar-desinfectar-uvas.webp",
+     "publishedAt": "2026-12-28T17:00:27Z"
+    },
+    {
+     "id": "external-dbf1a2adec0b3284",
+     "title": "Adiós a batallar con la cebolla: Aprende a afilar tus cuchillos con objetos cotidianos",
+     "url": "https://grupoanimal.mx/gastronomia/tips/afilar-cuchillos-metodos-caseros",
+     "excerpt": "Te aseguro que tener un buen cuchillo y bien afilado te cambiará la manera en cómo ves la cocina, un cuchillo con filo puede acortar los tiempos de preparación. No necesitas de grandes herramientas pa",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/afilar-cuchillos-consejos.webp",
+     "publishedAt": "2026-12-28T12:00:59Z"
+    },
     {
      "id": "external-a7b11a76151504e2",
      "title": "El gran mito del detox: ¿funcionan realmente para limpiar tu cuerpo?",
@@ -152,30 +176,6 @@
      "excerpt": "El Bajío resguarda una de las grandes tradiciones culinarias de México, la preparación de barbacoa no es para todos y muchos le atribuyen específicamente su éxito a Hidalgo. Pero lo que pocos conocen",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/restaurantes-barbacoa-queretaro.webp",
      "publishedAt": "2026-12-26T12:00:52Z"
-    },
-    {
-     "id": "external-3133db7fd3673222",
-     "title": "Aprende a preparar un delicioso budín de pan sin horno y a baño María en la estufa",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/budin-pan-sin-horno-bano-maria",
-     "excerpt": "Budín de pan sin horno/ Foto: Shutterstock Preparación Comienza procesando todos los ingredientes (excepto la cajeta o dulce de leche) con una licuadora, hasta obtener un líquido espeso y homogéneo. T",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/receta-pudin-pan-sin-horno.webp",
-     "publishedAt": "2026-12-25T17:00:14Z"
-    },
-    {
-     "id": "external-d4a04241f09eb941",
-     "title": "5 series que te harán querer trabajar en una cocina (o salir corriendo de ella)",
-     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/series-de-cocina-que-te-haran-trabajar-en-un-restaurante",
-     "excerpt": "Detrás de cada platillo que llega impecable a tu mesa hay horas de trabajo, presión, gritos y accidentes. A pesar de ello, las cocina profesionales tienen un lado poco romántico que muy pocas veces ve",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/serie-cocina-Sweetbitter.webp",
-     "publishedAt": "2026-12-25T12:00:01Z"
-    },
-    {
-     "id": "external-017bf3b2fd024299",
-     "title": "Cristal vs plástico ¿Cuál es el mejor recipiente para conservar tus comidas?",
-     "url": "https://grupoanimal.mx/gastronomia/tips/platico-cristal-congelar-alimentos",
-     "excerpt": "Congelar alimentos es una gran forma de siempre tener qué comer en casa y además, evitar el desperdicio de alimentos. Preparas varios platillos en un solo día, porcionas y congelas, así de simple pued",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/congelar-alimentos-cistal-plastico.webp",
-     "publishedAt": "2026-12-25T10:00:39Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-28T17:43:38Z",
+   "lastOkAt": "2026-12-29T01:50:00Z",
    "items": [
     {
      "id": "external-8eeb34e5076ff263",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-28T17:43:38Z",
+   "lastOkAt": "2026-12-29T01:50:00Z",
    "items": [
     {
      "id": "external-5b5c55a7e065ce33",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-28T17:43:38Z",
+   "lastOkAt": "2026-12-29T01:50:00Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

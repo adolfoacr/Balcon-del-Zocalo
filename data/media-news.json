@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-30T06:13:10Z",
+ "updatedAt": "2026-12-30T14:16:39Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,24 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T06:13:10Z",
+   "lastOkAt": "2026-12-30T14:16:39Z",
    "items": [
+    {
+     "id": "external-f4927e2a8b7fb0bd",
+     "title": "XVII Concurso de Cocina Creativa en Madrid Fusión 2027",
+     "url": "https://www.7canibales.com/noticias/concurso-negrini-madrid-fusion-2027/",
+     "excerpt": "El concurso pretende fomentar el conocimiento de los productos de la despensa italiana, insistiendo particularmente en algunos de los factores que han contribuido a convertir esta cocina en una de las preferidas del mundo entero: la excelencia de sus materias…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/negrini-ganador-mf-2026.webp",
+     "publishedAt": "2026-12-30T09:00:55Z"
+    },
+    {
+     "id": "external-fbcc00c77fc4909e",
+     "title": "La gastronomía latinoamericana frente a su propia mesa",
+     "url": "https://www.7canibales.com/opinion/gastronomia-latinoamericana/",
+     "excerpt": "Echo la vista atrás y trescientos sesenta y cinco días dan para mucho. Pero, si tuviera que resumirlos, diría que el reconocimiento de la cultura gastronómica de América Latina creció más rápido que la solidez económica de su industria. Claro que también a mí…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/10/Horno-manabita.webp",
+     "publishedAt": "2026-12-30T06:34:09Z"
+    },
     {
      "id": "external-04d58eb8e4ff5de8",
      "title": "Vinos de Cangas, una ruta por una DOP emergente",
@@ -103,22 +119,6 @@
      "excerpt": "Con las gradas a rebosar, en presencia de centenares de congresistas, el 13 de enero de 2004 el cocinero Heston Blumenthal, propietario del restaurante The Fat Duck, desvelaba las aplicaciones del nitrógeno líquido en el auditorio de Madrid Fusión. En…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Heston-Blumenthal..webp",
      "publishedAt": "2026-12-28T23:00:00Z"
-    },
-    {
-     "id": "external-7d451c5b621396e5",
-     "title": "En busca del mejor bocadillo de Pastrami en Madrid Fusión 2027",
-     "url": "https://www.7canibales.com/noticias/mejor-bocadillo-pastrami-madrid-fusion/",
-     "excerpt": "Durante la Cumbre Internacional de Gastronomía Madrid Fusión Alimentos de España 2027, seis finalistas elegidos previamente elaborarán sus recetas delante de un jurado profesional. La gran final tendrá lugar el martes 2 de febrero de 2027. Este certamen nace…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/PASTRAMI-MADRID-FUSION.webp",
-     "publishedAt": "2026-12-28T08:30:42Z"
-    },
-    {
-     "id": "external-31c112691f4eb614",
-     "title": "Roux: la cocina de un chef, la cava de un coleccionista",
-     "url": "https://www.7canibales.com/restaurantes/roux-cocina-cava/",
-     "excerpt": "Hay restaurantes en Buenos Aires a los que se podría ir exclusivamente por la carta de vinos. Roux está en esa lista. Su eclecticismo hace que uno pueda pedir un pinot de las sierras cordobesas, un blanco de crianza biológica argentino, un madeira de…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Martin-el-chef-de-Roux-es-tambien-coleccionista-de-vinos..webp",
-     "publishedAt": "2026-12-28T06:20:42Z"
     }
    ]
   },
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-30T06:13:10Z",
+   "lastOkAt": "2026-12-30T14:16:39Z",
    "items": [
     {
      "id": "external-6ca999e193e70207",
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T06:13:10Z",
+   "lastOkAt": "2026-12-30T14:16:39Z",
    "items": [
     {
      "id": "external-693a99715c69d574",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T06:13:10Z",
+   "lastOkAt": "2026-12-30T14:16:39Z",
    "items": [
     {
      "id": "external-3fa7d4eb08e12f70",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T06:13:10Z",
+   "lastOkAt": "2026-12-30T14:16:39Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

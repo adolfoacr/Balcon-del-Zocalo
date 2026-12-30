@@ -12,6 +12,8 @@ const NOT_A_PART = '.ed-ancla,.ed-insertar,.ed-cambiar-foto,.oculto-visual,.lami
 const WRAPPERS = '.ancho,.pagina-secciones,.vista,.laminas,[data-live],[data-module],[data-tab]';
 // Tarjetas que se llenan solas (recetas, productos, notas, temas…): se cambian en su pantalla del panel y cambian de orden solas.
 export const CARDS = '.receta,.pieza,.nota,.trabajo,.tema,.mensaje,.revista';
+// Pasos, ingredientes y párrafos de una ficha: todas las recetas (o notas) comparten acomodo, así que ocultar «el quinto» lo ocultaría en todas.
+const PER_ITEM = '.ingredientes,.pasos,.cuidado,[data-contenido] .prosa';
 // Lo que escribió una persona o sale de la base no es un texto fijo de la app.
 export const NOT_FIXED = `${CARDS},.foto,[data-nav],.por-confirmar,[data-edit],[data-campo],[data-texto],[data-copia],.ed-ancla,.ed-insertar,.ed-cambiar-foto,dialog,select,textarea,svg,output,[data-count],.ficha h1,.ficha .bajada,.ficha .tipo,.ficha .tiempo,.ingredientes,.pasos,.cuidado p,.ficha-pieza h1,.ficha-pieza .tipo,.ficha-pieza .precio,.descripcion,.entregas p,[data-contenido],.cercania,.lugares,.mis-trabajos,.filas,.lista-resenas,.resumen,.panel-tarea`;
 
@@ -38,9 +40,10 @@ const nameOf = (node, frame) => {
 const tagParts = (frame) => {
   const counts = new Map(); const route = routeScope(); const tab = route.startsWith('comunidad/') ? route.slice(route.indexOf('/')) : '';
   for (const node of frame.querySelectorAll(`${PARTS},div`)) {
-    if (node.matches(WRAPPERS) || node.closest(NOT_A_PART) || node.parentElement.closest(CARDS) || (node.localName === 'img' && node.closest('.foto'))) continue;
+    if (node.matches(WRAPPERS) || node.closest(NOT_A_PART) || node.parentElement.closest(`${CARDS},${PER_ITEM}`) || (node.localName === 'img' && node.closest('.foto'))) continue;
     const section = node.closest('[data-section]'); const item = node.closest('[data-item]')?.dataset.item ?? '';
-    const scope = section ? `${section.dataset.section}${section.classList.contains('s-modulo') ? tab : ''}` : frame.id === 'contenido' ? route : frame.id;
+    const group = node.closest('[data-grupo]')?.dataset.grupo; // lo que cambia según quién entró no comparte nombre con lo que ven los demás
+    const scope = section ? `${section.dataset.section}${section.classList.contains('s-modulo') ? tab : ''}` : frame.id !== 'contenido' ? frame.id : group ? `${route}/${group}` : route;
     const kind = `${scope}:${item}:${nameOf(node, frame)}`; const number = counts.get(kind) ?? 0; counts.set(kind, number + 1);
     node.dataset.pieza = `${kind}:${number}`; node.toggleAttribute('data-bloque', !node.matches(PARTS));
   }
@@ -62,13 +65,15 @@ const applyTexts = (frame, texts) => {
   }
 };
 
+// Lo oculto tampoco ocupa lugar en el editor: si lo ocupara, lo demás se acomodaría contando con un hueco que al publicar ya no está.
+// Por lo mismo se quita el campo entero cuando su único párrafo está oculto: vacío y editable, seguiría midiendo un renglón.
 // Lo movido se guarda en centésimas del ancho de la pantalla (tope 1280 px), aparte para computadora y para teléfono.
 const offset = (pair) => (Array.isArray(pair) && pair.every(Number.isFinite) ? `translate:calc(${pair[0]} * var(--u)) calc(${pair[1]} * var(--u))` : '');
 const layoutRules = (layout) => Object.entries(layout).map(([key, { pc, tel, hidden }]) => {
   const part = `[data-pieza="${CSS.escape(key)}"]`;
   return [offset(pc) && `@media not all and ${PHONE_QUERY}{${part}{${offset(pc)}}a${part}:not([class]){display:inline-block}}`,
     offset(tel) && `@media ${PHONE_QUERY}{${part}{${offset(tel)}}a${part}:not([class]){display:inline-block}}`,
-    hidden && `body:not(.editando) ${part}{display:none!important}.editando ${part}{opacity:.3}`].filter(Boolean).join('');
+    hidden && `${part}{display:none!important}[data-edit]:has(>${part}:only-child){display:none!important}`].filter(Boolean).join('');
 }).join('\n');
 let drawn = '';
 const drawLayout = (layout) => {

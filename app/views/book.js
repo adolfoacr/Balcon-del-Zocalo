@@ -2,7 +2,7 @@
 import { html, $, render, withBusy, toast, downloadFile } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { photo } from '../lib/image.js';
-import { state } from '../store.js';
+import { state, allRecipes } from '../store.js';
 
 export const mountBook = (box) => {
   const { book } = state.site;
@@ -15,23 +15,25 @@ export const mountBook = (box) => {
 };
 
 const RENDER_SCALE_LIMIT = 2;
+const exitOf = (sheet) => { const recipe = sheet && allRecipes().find((item) => item.bookPage === Number(sheet)); return recipe ? `#recetario/${recipe.id}` : '#libro'; };
 export const readerPage = {
   title: () => 'Leer el libro',
-  render: () => html`<div class="lector"><h1 class="oculto-visual">El libro</h1><header><a class="redondo" href="#libro" aria-label="Cerrar el lector">${icon('cerrar')}</a><p data-count aria-live="polite">Abriendo el libro…</p><label><span class="oculto-visual">Ir a la página</span><input type="range" min="1" max="1" value="1" disabled></label></header><div class="lector-hoja"><button type="button" class="redondo" data-step="-1" aria-label="Página anterior">${icon('atras')}</button><canvas aria-label="Página del libro"></canvas><button type="button" class="redondo" data-step="1" aria-label="Página siguiente">${icon('flecha')}</button></div></div>`,
-  mount: (root) => {
+  // Con número de página (#libro/leer/157) abre ahí, y al cerrar vuelve a la receta de esa página.
+  render: ([, sheet]) => html`<div class="lector"><h1 class="oculto-visual">El libro</h1><header><a class="redondo" href="${exitOf(sheet)}" aria-label="Cerrar el lector">${icon('cerrar')}</a><p data-count aria-live="polite">Abriendo el libro…</p><label><span class="oculto-visual">Ir a la página</span><input type="range" min="1" max="1" value="1" disabled></label></header><div class="lector-hoja"><button type="button" class="redondo" data-step="-1" aria-label="Página anterior">${icon('atras')}</button><canvas aria-label="Página del libro"></canvas><button type="button" class="redondo" data-step="1" aria-label="Página siguiente">${icon('flecha')}</button></div></div>`,
+  mount: (root, [, sheetAsked]) => {
     const canvas = $('canvas', root); const slider = $('input', root); const count = $('[data-count]', root); const sheet = $('.lector-hoja', root);
-    let book = null; let page = Number(sessionStorage.getItem('balcon-pagina')) || 1; let drawing = null; let draws = 0; let closed = false;
+    let book = null; let page = Number(sheetAsked) || Number(sessionStorage.getItem('balcon-pagina')) || 1; let drawing = null; let draws = 0; let closed = false;
     const draw = async () => {
       if (!book || closed) return;
       const turn = draws += 1; drawing?.cancel(); const current = await book.getPage(page); if (turn !== draws || closed) return; // ya se pidió otra página
       const base = current.getViewport({ scale: 1 });
       const fit = Math.min((sheet.clientWidth - 16) / base.width, (sheet.clientHeight - 16) / base.height); const density = Math.min(devicePixelRatio, RENDER_SCALE_LIMIT);
       const view = current.getViewport({ scale: fit * density }); canvas.width = view.width; canvas.height = view.height; canvas.style.width = `${view.width / density}px`; canvas.style.height = `${view.height / density}px`;
-      count.textContent = `Página ${page} de ${book.numPages}`; slider.value = page; sessionStorage.setItem('balcon-pagina', page);
+      count.textContent = `Página ${page} de ${book.numPages}`; slider.value = page; if (!sheetAsked) sessionStorage.setItem('balcon-pagina', page); // asomarse desde una receta no pierde la página en la que iba
       drawing = current.render({ canvasContext: canvas.getContext('2d'), viewport: view }); await drawing.promise.catch(() => null);
     };
     const go = (next) => { if (!book) return; page = Math.min(book.numPages, Math.max(1, next)); draw(); };
-    const onKey = (event) => { if (event.key === 'ArrowRight') go(page + 1); if (event.key === 'ArrowLeft') go(page - 1); if (event.key === 'Escape') location.hash = '#libro'; };
+    const onKey = (event) => { if (event.key === 'ArrowRight') go(page + 1); if (event.key === 'ArrowLeft') go(page - 1); if (event.key === 'Escape') location.hash = exitOf(sheetAsked); };
     root.addEventListener('click', (event) => { const step = event.target.closest('[data-step]'); if (step) go(page + Number(step.dataset.step)); });
     slider.addEventListener('input', () => go(Number(slider.value)));
     let startX = 0; sheet.addEventListener('touchstart', (event) => { startX = event.touches.length > 1 || visualViewport?.scale > 1.1 ? null : event.touches[0].clientX; }, { passive: true }); // con la hoja ampliada, el dedo la mueve
@@ -42,7 +44,7 @@ export const readerPage = {
         const pdf = await import('../../vendor/pdfjs/pdf.min.mjs'); const base = new URL('../../vendor/pdfjs/', import.meta.url).href;
         pdf.GlobalWorkerOptions.workerSrc = `${base}pdf.worker.min.mjs`;
         book = await pdf.getDocument({ url: state.site.book.pdf, standardFontDataUrl: `${base}standard_fonts/` }).promise;
-        slider.max = book.numPages; slider.disabled = false; page = Math.min(page, book.numPages); await draw();
+        slider.max = book.numPages; slider.disabled = false; page = Math.min(Math.max(1, Math.trunc(page)), book.numPages); await draw();
       } catch (error) { console.error(error); count.textContent = 'No pudimos abrir el libro. Revisa tu conexión y vuelve a intentar.'; }
     })();
     return () => { closed = true; document.removeEventListener('keydown', onKey); removeEventListener('resize', draw); book?.destroy(); };

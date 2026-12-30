@@ -15,7 +15,9 @@ final class RecorridoTests: XCTestCase {
 
     func testElLibroSeLeeYSeGuardaSinCuenta() async throws {
         try await abrir(persona: "visitante", ruta: "#libro")
-        try await esperar("dice que es gratis", "document.body.innerText.includes('Es gratis y no necesitas cuenta')")
+        // La demostración muestra lo publicado, y esas frases se pueden cambiar u ocultar desde el editor:
+        // se comprueba lo que importa, que sin cuenta se puede descargar.
+        try await esperar("ofrece descargar el libro sin cuenta", "document.querySelector('[data-download]:not([disabled])')")
         try await foto("1-libro")
         try await tocar("[data-download]")
         let ventana = try await ventanaDeGuardar()

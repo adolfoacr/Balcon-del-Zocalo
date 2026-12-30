@@ -87,6 +87,14 @@ test('la Tienda cobra lo que dice la base, solo con tarjeta, y pide la direcció
   assert.ok(minutes >= 30 && minutes < 45, 'la página caduca antes de que se liberen las piezas');
   assert.deepEqual(applied('shop_attach_session'), [{ p_order: 'o1', p_session: 'cs_t' }]);
 });
+test('en la página de pago el envío lleva su nombre y su precio, y el express también pide la dirección', async () => {
+  for (const [delivery, cents, name] of [['envio', 20000, 'Envío terrestre'], ['express', 28000, 'Envío express']]) {
+    start({ ...user, shop_open_sessions: [], shop_create_order: { ...order, shipping_cents: cents }, shop_attach_session: null, 'checkout/sessions': { id: 'cs_t', url: 'u' } });
+    await post({ ...cart, delivery }); const session = newSession();
+    assert.equal(applied('shop_create_order')[0].p_delivery, delivery);
+    for (const part of ['allowed_countries][0]=MX', `[display_name]=${name}`, `[fixed_amount][amount]=${cents}`]) assert.ok(session.includes(part), part);
+  }
+});
 test('al recoger no se pide dirección, y desde el iPhone se regresa a la web', async () => {
   start({ ...user, shop_open_sessions: [], shop_create_order: { ...order, shipping_cents: 0, discount: { code_id: 'c1', benefit: 'monto', amount: 5000 } }, '/coupons': {}, 'checkout/sessions': { id: 'cs_t', url: 'u' } });
   await post({ ...cart, delivery: 'recoger' }, 'capacitor://localhost');

@@ -320,7 +320,7 @@ test('cada formulario que pide datos lleva los textos legales a la vista', async
   const page = await open();
   for (const route of ['#cuenta/crear', '#contacto', '#medio']) { await go(page, route); const notice = page.locator('form p.suave', { has: page.locator('a[href="#privacidad"]') }); await notice.waitFor(); assert.match(await notice.innerText(), /con domicilio en .*Para limitar su uso/s, route); }
   await page.evaluate(async () => { const { cart } = await import('/app/cart.js'); cart.set('pieza-1', 1); }); await go(page, '#tienda/carrito');
-  for (const [way, data] of [['envio', /tu teléfono y tu dirección para cobrar y enviar/], ['recoger', /tu correo y tu teléfono para cobrar y entregar/]]) { await page.check(`[value=${way}]`); assert.match(await page.locator('.resumen').innerText(), data, way); }
+  for (const [way, data] of [['envio', /tu teléfono y tu dirección para cobrar y enviar/], ['express', /tu teléfono y tu dirección para cobrar y enviar/], ['recoger', /tu correo y tu teléfono para cobrar y entregar/]]) { await page.check(`[value=${way}]`); assert.match(await page.locator('.resumen').innerText(), data, way); }
   await close(page);
 });
 
@@ -420,12 +420,14 @@ test('en la Tienda se compra con envío, y el pedido pasa del panel a Mi cuenta'
   const page = await open('visitante', '#tienda/pieza-1', PHONE);
   await page.click('[data-step="1"]'); assert.equal(await page.isDisabled('[data-step="1"]'), true, 'no deja pedir más de las que hay'); await page.click('[data-add]'); await toast(page, 'Agregado al carrito');
   await page.click('[data-add]'); await toast(page, 'Ya tienes en el carrito todas'); await page.click('.barra-carrito'); await page.waitForSelector('.resumen');
-  assert.match(await page.textContent('.cuentas'), /\$2,900.*Gratis.*\$2,900/); await page.click('[data-step="-1"]'); assert.match(await page.textContent('.cuentas'), /\$1,450.*\$180.*\$1,630/);
-  await page.check('[value=recoger]'); assert.match(await page.textContent('.total'), /\$1,450/); await page.check('[value=envio]');
+  assert.match(await page.textContent('.cuentas'), /\$2,900.*Gratis.*\$2,900/); await page.click('[data-step="-1"]'); assert.match(await page.textContent('.cuentas'), /\$1,450.*Envío terrestre\$200.*\$1,650/);
+  assert.match(await page.textContent('.opciones'), /Envío terrestre: \$200.*3 a 5 días hábiles.*Envío express: \$280.*1 a 2 días hábiles.*Recoger en el restaurante: sin costo/);
+  await page.check('[value=recoger]'); assert.match(await page.textContent('.total'), /\$1,450/); assert.doesNotMatch(await page.textContent('.cuentas'), /Envío/, 'al recoger no se cobra envío');
+  await page.check('[value=express]'); assert.match(await page.textContent('.cuentas'), /Envío express\$280.*\$1,730/);
   await page.click('[data-pay]'); await page.getByText('Tu carrito te espera').waitFor(); await page.click('[data-go=entrar]'); await page.waitForTimeout(200);
   await become(page, 'cuenta'); await go(page, '#tienda/carrito'); await page.click('[data-pay]'); await page.getByText('Tu pedido es el 1001').waitFor();
   assert.equal(await page.evaluate(async () => (await import('/app/cart.js')).cart.items.length), 0, 'el carrito queda vacío');
-  await become(page, 'admin'); await go(page, '#admin'); await page.getByText('1 pedido por entregar').waitFor(); await go(page, '#admin/pedidos'); assert.match(await page.textContent('.fila-pedido'), /Calle de ejemplo 10/);
+  await become(page, 'admin'); await go(page, '#admin'); await page.getByText('1 pedido por entregar').waitFor(); await go(page, '#admin/pedidos'); assert.match(await page.textContent('.fila-pedido'), /Envío express\$280.*Envío express a.*Calle de ejemplo 10/);
   await page.selectOption('[name=status]', 'enviado'); await page.fill('[name=tracking]', 'DHL 123'); await page.click('.fila-pedido form .boton'); await toast(page, 'Pedido actualizado');
   await become(page, 'cuenta'); await go(page, '#cuenta'); const orders = await page.textContent('[data-orders]'); assert.match(orders, /Pedido 1001.*En camino/); assert.match(orders, /DHL 123/); await page.getByText('Tu pedido 1001 va en camino').waitFor();
   await become(page, 'otra'); await go(page, '#cuenta'); assert.equal(await page.isVisible('[data-orders]'), false, 'nadie más lo ve'); await close(page);
@@ -445,8 +447,10 @@ test('un administrador da de alta un producto de la Tienda con fotos, lo oculta 
   await page.click('.barra-guardar .boton'); await toast(page, 'Ya se ve en la Tienda'); await page.getByText('Plato azul').waitFor();
   await go(page, '#tienda'); await page.locator('.pieza', { hasText: 'Plato azul' }).locator('a').click(); await page.waitForSelector('.miniaturas'); assert.equal(await page.locator('.fotos-pieza img').count(), 2); assert.match(await page.textContent('.ficha-pieza'), /\$1,250\.50.*Quedan 3 piezas/); await page.click('[data-photo="1"]'); await page.waitForFunction(() => document.querySelector('[data-photo="1"]').getAttribute('aria-pressed') === 'true');
   await go(page, '#admin/tienda'); await page.getByText('Plato azul').click(); await page.uncheck('[name=active]'); await page.click('.barra-guardar .boton'); await toast(page, 'Está oculto'); await go(page, '#tienda'); assert.ok(!(await names(page)).includes('Plato azul'));
-  await go(page, '#admin/tienda/entregas'); await page.uncheck('[name=shipping]'); await page.uncheck('[name=pickup]'); await page.click('.barra-guardar .boton'); await toast(page, 'Deja al menos una forma de entrega'); await page.check('[name=pickup]'); await page.click('.barra-guardar .boton'); await toast(page, /^Guardado$/);
-  await go(page, '#tienda/pieza-1'); assert.equal(await page.getByText('Envío a domicilio en México').count(), 0); await go(page, '#admin/tienda'); await page.getByText('Todavía no se ofrece envío').waitFor();
+  await go(page, '#admin/tienda/entregas'); assert.equal(await page.inputValue('[name=shipping_price]'), '200'); await page.fill('[name=express_price]', ''); await page.click('.barra-guardar .boton'); await toast(page, /^Guardado$/);
+  await go(page, '#tienda/pieza-1'); await page.getByText('Envío terrestre en México').waitFor(); assert.equal(await page.getByText('Envío express').count(), 0, 'sin precio no se ofrece');
+  await go(page, '#admin/tienda/entregas'); await page.fill('[name=express_price]', '280'); await page.uncheck('[name=shipping]'); await page.uncheck('[name=pickup]'); await page.click('.barra-guardar .boton'); await toast(page, 'Deja al menos una forma de entrega'); await page.check('[name=pickup]'); await page.click('.barra-guardar .boton'); await toast(page, /^Guardado$/);
+  await go(page, '#tienda/pieza-1'); assert.equal(await page.locator('.entregas').getByText('Envío').count(), 0); await go(page, '#admin/tienda'); await page.getByText('Todavía no se ofrece envío').waitFor();
   page.errors = page.errors.filter((error) => !error.includes('Deja al menos')); await close(page);
 });
 test('la Tienda aplica un descuento canjeado, y también vende en la versión de iPhone', async () => {

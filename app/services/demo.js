@@ -4,7 +4,7 @@ import { forbiddenWord } from './filter.js';
 import { toServiceError } from './errors.js';
 import { buyInDemo, shopHandlers, shopSeed } from './demo-tienda.js';
 
-const KEY = 'bz-demo-5';
+const KEY = 'bz-demo-6';
 const DAY = 86400000;
 const ago = (days) => new Date(Date.now() - days * DAY).toISOString();
 const id = () => crypto.randomUUID();

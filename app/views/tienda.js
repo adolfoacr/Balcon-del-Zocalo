@@ -102,9 +102,13 @@ const keepCartBar = (box) => {
 
 // ───── Una pieza ─────
 const stepper = (quantity, limit, name) => html`<div class="cantidad" role="group" aria-label="Cantidad de ${name}"><button type="button" data-step="-1" aria-label="Quitar una">−</button><output>${quantity}</output><button type="button" data-step="1" aria-label="Agregar una" ${quantity >= limit && 'disabled'}>+</button></div>`;
-const shippingPrice = (settings) => (settings.shipping_cents ? money(settings.shipping_cents) : 'sin costo');
+// Terrestre es «envio» en la base. El express solo se ofrece si tiene precio.
+const DELIVERY = { envio: 'Envío terrestre', express: 'Envío express', recoger: 'Recoger en el restaurante' };
+export const deliveryName = (order) => DELIVERY[order.express ? 'express' : order.delivery];
+const hasExpress = (settings) => settings.shipping && Number.isInteger(settings.express_cents);
+const priceOrFree = (cents) => (cents ? money(cents) : 'sin costo');
 const freeFrom = (settings) => settings.shipping_cents > 0 && settings.free_from_cents !== null && html` Gratis desde ${money(settings.free_from_cents)}.`;
-const deliveryNotes = (product, settings) => html`<ul class="entregas">${settings.shipping && product.ships && html`<li>${icon('enviar')}<p><b>Envío a domicilio en México:</b> ${shippingPrice(settings)}.${freeFrom(settings)} ${settings.shipping_text}</p></li>`}${settings.pickup && html`<li>${icon('lugar')}<p><b>Recoger sin costo:</b> ${settings.pickup_text}</p></li>`}</ul>`;
+const deliveryNotes = (product, settings) => html`<ul class="entregas">${settings.shipping && product.ships && html`<li>${icon('enviar')}<p><b>Envío terrestre en México:</b> ${priceOrFree(settings.shipping_cents)}.${freeFrom(settings)} ${settings.shipping_text}</p></li>`}${hasExpress(settings) && product.ships && html`<li>${icon('enviar')}<p><b>Envío express en México:</b> ${priceOrFree(settings.express_cents)}. ${settings.express_text}</p></li>`}${settings.pickup && html`<li>${icon('lugar')}<p><b>Recoger sin costo:</b> ${settings.pickup_text}</p></li>`}</ul>`;
 const gallery = (product) => html`<div class="galeria-pieza"><div class="fotos-pieza" role="group" ${product.photos.length > 1 && 'tabindex=0'} aria-label="Fotos de ${product.name}">${product.photos.length ? product.photos.map((image, index) => photo({ alt: product.name, ...image }, { eager: index === 0 })) : photo(null, { fallbackLabel: NO_PHOTO })}</div>${product.photos.length > 1 && html`<div class="miniaturas">${product.photos.map((image, index) => html`<button type="button" data-photo="${index}" aria-label="Ver foto ${index + 1}" aria-pressed="${index === 0}">${photo({ ...image, alt: '' })}</button>`)}</div>`}</div>`;
 const productView = (id) => ({ products, settings }) => {
   const product = products.find((item) => item.id === id);
@@ -135,13 +139,16 @@ const mountProduct = async (box, id) => {
 
 // ───── Carrito ─────
 const WAIT = 3000; const COME_BACK_TRIES = 5;
-const DELIVERY = { envio: 'Envío a domicilio', recoger: 'Recoger en el restaurante' };
-const shippingOf = (settings, subtotal) => (settings.free_from_cents !== null && subtotal >= settings.free_from_cents ? 0 : settings.shipping_cents);
+const shippingOf = (settings, subtotal, delivery) => {
+  if (delivery === 'recoger') return 0;
+  if (delivery === 'express') return settings.express_cents;
+  return settings.free_from_cents !== null && subtotal >= settings.free_from_cents ? 0 : settings.shipping_cents;
+};
 const problemOf = ({ product, quantity }, delivery) => {
   if (!product) return 'Ya no está a la venta. Quítala para continuar.';
   if (isSoldOut(product)) return 'Se agotó. Quítala para continuar.';
   if (quantity > limitOf(product)) return `Solo hay ${limitOf(product)} a la venta. Baja la cantidad para continuar.`;
-  return delivery === 'envio' && !product.ships ? 'Esta pieza no se envía. Elige recoger o quítala.' : '';
+  return delivery !== 'recoger' && !product.ships ? 'Esta pieza no se envía. Elige recoger o quítala.' : '';
 };
 const cartRow = (row, delivery) => {
   const { id, product, quantity } = row; const problem = problemOf(row, delivery); const name = product?.name ?? 'Pieza retirada';
@@ -153,13 +160,13 @@ const discountNote = () => state.account?.discounts?.filter((item) => !item.prod
 const cartView = ({ settings, products }) => {
   const rows = cartLines({ products });
   if (!rows.length) return html`<h1>Tu carrito</h1>${emptyState('Tu carrito está vacío', 'Lo que agregues en la Tienda aparece aquí.', linkButton('#tienda', 'Ver la Tienda'))}`;
-  const options = Object.keys(DELIVERY).filter((id) => ({ envio: settings.shipping, recoger: settings.pickup })[id]);
+  const options = Object.keys(DELIVERY).filter((id) => ({ envio: settings.shipping, express: hasExpress(settings), recoger: settings.pickup })[id]);
   const delivery = options.includes(cart.delivery) ? cart.delivery : options.find((id) => id === 'recoger' || rows.every((row) => !row.product || row.product.ships));
-  const subtotal = subtotalOf(rows); const shipping = delivery === 'envio' ? shippingOf(settings, subtotal) : 0; const blocked = !delivery || rows.some((row) => problemOf(row, delivery));
+  const subtotal = subtotalOf(rows); const ships = Boolean(delivery) && delivery !== 'recoger'; const shipping = ships ? shippingOf(settings, subtotal, delivery) : 0; const blocked = !delivery || rows.some((row) => problemOf(row, delivery));
   return html`<h1>Tu carrito</h1><div class="carrito"><ul class="lineas-carrito">${rows.map((row) => cartRow(row, delivery))}</ul>
-    <section class="tarjeta-suelta resumen"><h2>Resumen</h2>${options.length ? html`<fieldset class="opciones"><legend>¿Cómo lo recibes?</legend>${options.map((id) => html`<label><input type="radio" name="delivery" value="${id}" ${id === delivery && 'checked'}><span><b>${DELIVERY[id]}</b><small>${id === 'envio' ? html`Solo en México. ${settings.shipping_text}${freeFrom(settings)}` : settings.pickup_text}</small></span></label>`)}</fieldset>` : html`<p class="error">Por ahora no estamos entregando pedidos. Vuelve pronto.</p>`}
-      <dl class="cuentas"><div><dt>Piezas</dt><dd>${money(subtotal)}</dd></div>${delivery === 'envio' && html`<div><dt>Envío</dt><dd>${shipping ? money(shipping) : 'Gratis'}</dd></div>`}<div class="total"><dt>Total</dt><dd>${money(subtotal + shipping)}</dd></div></dl>${discountNote()}
-      <button type="button" class="boton dorado" data-pay data-delivery="${delivery}" ${blocked && 'disabled'}>Pagar con tarjeta</button><p class="suave">El pago se hace en la página segura de Stripe${delivery === 'envio' && ', donde también escribes tu dirección'}. Precios con IVA. Lee las <a href="#terminos">condiciones de compra y devolución</a>.</p>${shortNotice(delivery === 'envio' ? 'tu nombre, tu correo, tu teléfono y tu dirección para cobrar y enviar tu pedido' : 'tu nombre, tu correo y tu teléfono para cobrar y entregar tu pedido')}</section></div>`;
+    <section class="tarjeta-suelta resumen"><h2>Resumen</h2>${options.length ? html`<fieldset class="opciones"><legend>¿Cómo lo recibes?</legend>${options.map((id) => html`<label><input type="radio" name="delivery" value="${id}" ${id === delivery && 'checked'}><span><b>${DELIVERY[id]}: ${priceOrFree(shippingOf(settings, subtotal, id))}</b><small>${{ envio: html`Solo en México. ${settings.shipping_text}${freeFrom(settings)}`, express: html`Solo en México. ${settings.express_text}`, recoger: settings.pickup_text }[id]}</small></span></label>`)}</fieldset>` : html`<p class="error">Por ahora no estamos entregando pedidos. Vuelve pronto.</p>`}
+      <dl class="cuentas"><div><dt>Piezas</dt><dd>${money(subtotal)}</dd></div>${ships && html`<div><dt>${DELIVERY[delivery]}</dt><dd>${shipping ? money(shipping) : 'Gratis'}</dd></div>`}<div class="total"><dt>Total</dt><dd>${money(subtotal + shipping)}</dd></div></dl>${discountNote()}
+      <button type="button" class="boton dorado" data-pay data-delivery="${delivery}" ${blocked && 'disabled'}>Pagar con tarjeta</button><p class="suave">El pago se hace en la página segura de Stripe${ships && ', donde también escribes tu dirección'}. Precios con IVA. Lee las <a href="#terminos">condiciones de compra y devolución</a>.</p>${shortNotice(ships ? 'tu nombre, tu correo, tu teléfono y tu dirección para cobrar y enviar tu pedido' : 'tu nombre, tu correo y tu teléfono para cobrar y entregar tu pedido')}</section></div>`;
 };
 // Quien paga desde la app del teléfono lo hace en el navegador: al volver se pregunta si el pedido ya quedó.
 const finishPaying = async () => {
@@ -198,8 +205,8 @@ const startPayment = async (button, reload) => {
 
 // ───── Pedidos ─────
 export const ORDER_STATUS = { pagado: 'Recibido', preparando: 'En preparación', listo: 'Listo para recoger', enviado: 'En camino', entregado: 'Entregado', reembolsado: 'Reembolsado' };
-export const orderLines = (order) => html`<ul class="lineas-pedido">${order.items.map((item) => html`<li><span>${item.quantity} × ${item.name}</span><span>${money(item.unit_cents * item.quantity, order.currency)}</span></li>`)}${order.delivery === 'envio' && html`<li><span>Envío</span><span>${order.shipping_cents ? money(order.shipping_cents, order.currency) : 'Gratis'}</span></li>`}${order.total_cents < order.subtotal_cents + order.shipping_cents && html`<li><span>Descuento</span><span>−${money(order.subtotal_cents + order.shipping_cents - order.total_cents, order.currency)}</span></li>`}<li class="total"><b>Total</b><b>${money(order.total_cents, order.currency)}</b></li></ul>`;
-const orderItem = (order) => html`<li class="pedido"><p><b>Pedido ${order.number}</b><span class="etiqueta-pedido">${ORDER_STATUS[order.status]}</span></p><p class="suave">${formatDate(order.paid_at)} · ${DELIVERY[order.delivery]}${order.test && ' · Compra de prueba'}</p>${orderLines(order)}${order.tracking && html`<p class="suave">Guía: ${order.tracking}</p>`}</li>`;
+export const orderLines = (order) => html`<ul class="lineas-pedido">${order.items.map((item) => html`<li><span>${item.quantity} × ${item.name}</span><span>${money(item.unit_cents * item.quantity, order.currency)}</span></li>`)}${order.delivery === 'envio' && html`<li><span>${deliveryName(order)}</span><span>${order.shipping_cents ? money(order.shipping_cents, order.currency) : 'Gratis'}</span></li>`}${order.total_cents < order.subtotal_cents + order.shipping_cents && html`<li><span>Descuento</span><span>−${money(order.subtotal_cents + order.shipping_cents - order.total_cents, order.currency)}</span></li>`}<li class="total"><b>Total</b><b>${money(order.total_cents, order.currency)}</b></li></ul>`;
+const orderItem = (order) => html`<li class="pedido"><p><b>Pedido ${order.number}</b><span class="etiqueta-pedido">${ORDER_STATUS[order.status]}</span></p><p class="suave">${formatDate(order.paid_at)} · ${deliveryName(order)}${order.test && ' · Compra de prueba'}</p>${orderLines(order)}${order.tracking && html`<p class="suave">Guía: ${order.tracking}</p>`}</li>`;
 // Solo aparece en Mi cuenta de quien ya compró algo.
 export const mountMyOrders = async (section) => {
   const orders = await service.rpc('my_shop_orders').catch(() => []); if (!orders.length) return;

@@ -59,9 +59,9 @@ const openShopCheckout = async (user: User, items: unknown, delivery: string, re
         price_data: { currency: order.currency, unit_amount: item.unit_cents, product_data: { name: item.name } },
       })),
       phone_number_collection: { enabled: true },
-      ...(delivery === 'envio' ? {
+      ...(delivery !== 'recoger' ? {
         shipping_address_collection: { allowed_countries: ['MX'] },
-        shipping_options: [{ shipping_rate_data: { type: 'fixed_amount', display_name: 'Envío a domicilio', fixed_amount: { amount: order.shipping_cents, currency: order.currency } } }],
+        shipping_options: [{ shipping_rate_data: { type: 'fixed_amount', display_name: delivery === 'express' ? 'Envío express' : 'Envío terrestre', fixed_amount: { amount: order.shipping_cents, currency: order.currency } } }],
       } : {}),
       ...(order.discount ? { discounts: [{ coupon: await couponFor(order.discount, order.currency) }] } : {}),
       metadata,

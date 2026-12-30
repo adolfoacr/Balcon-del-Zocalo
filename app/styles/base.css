@@ -42,7 +42,7 @@ a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}button{c
 .foto{display:block;position:relative;overflow:hidden;background:var(--panel);border-radius:var(--radio);isolation:isolate}
 .foto img{width:100%;height:100%;object-fit:cover;object-position:var(--x) var(--y);transform:scale(var(--z));transform-origin:var(--x) var(--y)}
 .foto[data-fit=contain] img{object-fit:contain;position:relative}.foto-fondo{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(24px) brightness(.55)}
-.foto-vacia{display:grid;place-items:center;background:radial-gradient(circle at 30% 75%,#59502f 0 9%,transparent 9.5%),radial-gradient(circle at 72% 30%,#4a442f 0 13%,transparent 13.5%),radial-gradient(circle at 60% 82%,#514a31 0 5%,transparent 5.5%),#37342b;color:var(--dorado);text-align:center;padding:18px}.foto-vacia b{font-size:var(--t-subtitulo-chico);line-height:1.2;font-weight:700}
+.foto-vacia{display:grid;place-items:center;background:linear-gradient(150deg,#423d30,#2b2924);color:var(--dorado);text-align:center;padding:18px}.foto-vacia b{font-size:var(--t-subtitulo-chico);line-height:1.2;font-weight:700}
 
 /* Formularios */
 .formulario{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.formulario label{display:grid;gap:7px;font-weight:700}.formulario small{color:var(--suave);font-weight:400}
@@ -93,3 +93,5 @@ input[type=checkbox],input[type=radio]{accent-color:var(--dorado);width:20px;hei
 }
 .leyendo #barra-telefono,.leyendo #pie,.leyendo #encabezado{display:none}.leyendo{padding-bottom:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Mientras abre: el logo en lugar de una pantalla vacía, y nada que se mueva de lugar al llegar el contenido. */
+body.cargando #contenido{min-height:100dvh;background:url(../../assets/marca/logo.svg) center/168px no-repeat;animation:abrir .4s .25s both}body.cargando :is(#pie,#barra-telefono){display:none}@keyframes abrir{from{opacity:0}}

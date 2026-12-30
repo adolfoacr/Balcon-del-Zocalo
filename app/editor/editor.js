@@ -27,16 +27,17 @@ export const openEditor = async (app) => {
   const draft = new Draft(source, { saved: resumed });
   draft.site.texts ??= {}; draft.site.layout ??= {};
   let page = app.routeParts().page; if (page === 'admin') { page = 'inicio'; location.hash = '#inicio'; }
-  const pieces = startPieces(draft);
+  const pieces = startPieces(draft, () => refreshHidden());
   let selected = null; let panelFields = null;
 
-  const bar = element(html`<div class="ed-superior" role="toolbar" aria-label="Editor"><button type="button" class="ed-boton" data-do="exit">${icon('cerrar')}<span>Salir</span></button><label class="ed-pagina"><span class="oculto-visual">Página que editas</span><select></select></label><button type="button" class="ed-boton" data-do="pages">${icon('ajustes')}<span>Menú y páginas</span></button><span class="ed-estado" role="status"></span><button type="button" class="ed-boton" data-do="undo" aria-label="Deshacer">${icon('deshacer')}</button><button type="button" class="ed-boton" data-do="redo" aria-label="Rehacer">${icon('rehacer')}</button><button type="button" class="ed-boton" data-do="phone">${icon('telefono')}<span>Ver en teléfono</span></button><button type="button" class="boton dorado" data-do="publish">Publicar</button></div>`);
+  const bar = element(html`<div class="ed-superior" role="toolbar" aria-label="Editor"><button type="button" class="ed-boton" data-do="exit">${icon('cerrar')}<span>Salir</span></button><label class="ed-pagina"><span class="oculto-visual">Página que editas</span><select></select></label><button type="button" class="ed-boton" data-do="pages">${icon('ajustes')}<span>Menú y páginas</span></button><span class="ed-estado" role="status"></span><button type="button" class="ed-boton" data-do="undo" aria-label="Deshacer">${icon('deshacer')}</button><button type="button" class="ed-boton" data-do="redo" aria-label="Rehacer">${icon('rehacer')}</button><button type="button" class="ed-boton" data-do="hidden" hidden>${icon('oculto')}<span>Ocultas</span><b></b></button><button type="button" class="ed-boton" data-do="phone">${icon('telefono')}<span>Ver en teléfono</span></button><button type="button" class="boton dorado" data-do="publish">Publicar</button></div>`);
   const panel = element(html`<aside class="ed-panel" aria-label="Opciones de la sección" hidden><header><h2></h2><button type="button" class="redondo" data-do="close-panel" aria-label="Cerrar opciones">${icon('cerrar')}</button></header><div class="ed-panel-cuerpo" data-scroll></div></aside>`);
   document.body.append(bar, panel); document.body.classList.add('editando');
 
   const sections = () => pageSections(draft.site, page) ?? [];
   const find = (id) => sections().find((section) => section.id === id);
   const status = (text) => { $('.ed-estado', bar).textContent = text; };
+  const refreshHidden = () => { const button = $('[data-do=hidden]', bar); const count = pieces.countHidden(); button.hidden = !count; $('b', button).textContent = count; button.setAttribute('aria-label', `Partes ocultas en esta pantalla: ${count}`); };
   const refreshBar = () => {
     const pagesList = [...Object.entries(SYSTEM_PAGES), ...draft.site.customPages.map((item) => [item.id, item.title])];
     const [recipe] = allRecipes(draft.site); const screens = Object.entries(recipe ? { [`recetario/${recipe.id}`]: 'Ficha de receta', ...SCREENS } : SCREENS);
@@ -142,7 +143,7 @@ export const openEditor = async (app) => {
     await withBusy(button, async () => { await draft.publish(); toast('Publicado. Ya lo ven todos.'); status('Todo está publicado'); state.site = draft.site; refreshBar(); });
     refreshBar();
   };
-  const COMMANDS = { exit: () => { if (draft.hasChanges) toast('Tu borrador queda guardado en este equipo'); leave(); }, undo: () => travel(draft.undo()), redo: () => travel(draft.redo()), phone: showPhone, publish, 'close-panel': closePanel, pages: () => openPages(draft, { changed: () => { draft.commit(); drawAll(); }, goTo: (id) => { location.hash = `#${id}`; } }) };
+  const COMMANDS = { exit: () => { if (draft.hasChanges) toast('Tu borrador queda guardado en este equipo'); leave(); }, undo: () => travel(draft.undo()), redo: () => travel(draft.redo()), hidden: pieces.openHidden, phone: showPhone, publish, 'close-panel': closePanel, pages: () => openPages(draft, { changed: () => { draft.commit(); drawAll(); }, goTo: (id) => { location.hash = `#${id}`; } }) };
   const onCommand = (event) => { const button = event.target.closest('[data-do]'); if (button) COMMANDS[button.dataset.do](button); };
   const onShortcut = (event) => { if (!(event.metaKey || event.ctrlKey) || event.target.closest?.('input,textarea,[contenteditable]:not([contenteditable=false])')) return; if (event.key.toLowerCase() === 'z') { event.preventDefault(); travel(event.shiftKey ? draft.redo() : draft.undo()); } };
   bar.addEventListener('click', onCommand); panel.addEventListener('click', onCommand); $('select', bar).addEventListener('change', (event) => { location.hash = `#${event.target.value}`; });

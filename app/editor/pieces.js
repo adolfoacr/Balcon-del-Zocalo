@@ -38,12 +38,26 @@ const panelFor = (target) => {
   return target.closest('.ficha-pieza') ? `#admin/tienda/${id}` : '';
 };
 
-export const startPieces = (draft) => {
+// Estas pantallas son una sola para todas las recetas, piezas, notas o temas.
+const SHARED = { 'recetario/ficha': 'todas las recetas', 'tienda/pieza': 'todas las piezas de la Tienda', nota: 'todas las notas', 'comunidad/foro/tema': 'todos los temas' };
+const describe = (node) => (node.placeholder || node.textContent.replace(/\s+/g, ' ').trim() || node.getAttribute('aria-label') || node.alt || 'Foto o recuadro').slice(0, 80);
+// Un título encima de un botón lo deja sin poder tocarse: se avisa al soltarlo, no cuando alguien quiera reservar.
+const coveredBy = (node) => {
+  const box = node.getBoundingClientRect();
+  return $$('a.boton, button.boton', node.closest(FRAMES)).find((button) => {
+    if (node.contains(button) || button.contains(node)) return false;
+    const { left, right, top, bottom, width } = button.getBoundingClientRect(); const x = (left + right) / 2; const y = (top + bottom) / 2;
+    return width > 0 && x > box.left && x < box.right && y > box.top && y < box.bottom && node.contains(document.elementFromPoint(x, y));
+  });
+};
+
+// `onChange` avisa cuando pudo cambiar lo que está oculto en la pantalla.
+export const startPieces = (draft, onChange = () => {}) => {
   const site = () => draft.site;
   const listeners = []; const on = (target, type, listener, options) => { target.addEventListener(type, listener, options); listeners.push(() => target.removeEventListener(type, listener, options)); };
   let selected = ''; let panelLink = ''; let card = null; let dragged = false; // `card`: algo que se llena solo y solo se cambia en el panel
 
-  const bar = element(html`<div class="ed-pieza" role="toolbar" aria-label="Parte elegida" hidden><button type="button" class="ed-mini" data-tool="move" data-handle aria-label="Mover. Arrástrala o usa las flechas.">${icon('mover')}Mover</button><button type="button" class="ed-mini" data-tool="block">${icon('arriba')}Todo el bloque</button><button type="button" class="ed-mini" data-tool="text">${icon('lapiz')}Texto</button><button type="button" class="ed-mini fuerte" data-tool="panel">${icon('ajustes')}Editar en el panel</button><button type="button" class="ed-mini" data-tool="reset">${icon('deshacer')}A su lugar</button><button type="button" class="ed-mini" data-tool="hide"></button></div>`);
+  const bar = element(html`<div class="ed-pieza" role="toolbar" aria-label="Parte elegida" hidden><button type="button" class="ed-mini" data-tool="move" data-handle aria-label="Mover. Arrástrala o usa las flechas.">${icon('mover')}Mover</button><button type="button" class="ed-mini" data-tool="block">${icon('arriba')}Todo el bloque</button><button type="button" class="ed-mini" data-tool="text">${icon('lapiz')}Texto</button><button type="button" class="ed-mini fuerte" data-tool="panel">${icon('ajustes')}Editar en el panel</button><button type="button" class="ed-mini" data-tool="reset">${icon('deshacer')}A su lugar</button><button type="button" class="ed-mini" data-tool="hide">${icon('oculto')}Ocultar</button></div>`);
   document.body.append(bar);
 
   // ───── Barra de la parte elegida ─────
@@ -57,7 +71,6 @@ export const startPieces = (draft) => {
     for (const tool of ['move', 'hide']) $(`[data-tool=${tool}]`, bar).hidden = Boolean(card);
     $('[data-tool=block]', bar).hidden = Boolean(card) || !parentPart(node); $('[data-tool=text]', bar).hidden = Boolean(card) || !renameable(node); $('[data-tool=panel]', bar).hidden = !panelLink;
     $('[data-tool=reset]', bar).hidden = !entry?.[device()];
-    const hide = $('[data-tool=hide]', bar); const label = entry?.hidden ? 'Mostrar' : 'Ocultar'; if (hide.textContent !== label) hide.innerHTML = String(html`${icon(entry?.hidden ? 'ojo' : 'oculto')}${label}`);
     const above = box.top - bar.offsetHeight - 10; const top = above >= 62 ? above : Math.min(box.bottom + 10, innerHeight - bar.offsetHeight - 8);
     bar.style.top = `${Math.max(62, top)}px`; bar.style.left = `${Math.max(8, Math.min(box.left, innerWidth - bar.offsetWidth - 8))}px`;
   };
@@ -70,6 +83,9 @@ export const startPieces = (draft) => {
     applyPieces(); draft.commit(); place();
   };
   const moveBy = (key, x, y) => change(key, (entry) => { const [fromX, fromY] = entry[device()] ?? [0, 0]; const next = [round(fromX + x), round(fromY + y)]; if (next[0] || next[1]) entry[device()] = next; else delete entry[device()]; });
+  const warnIfCovering = (key) => { const node = partNode(key); const button = node && coveredBy(node); if (button) toast(`Ojo: así tapa el botón «${button.textContent.trim()}» y nadie podrá tocarlo.`, 'error'); };
+  const hiddenHere = () => Object.entries(site().layout ?? {}).filter(([, entry]) => entry.hidden).map(([key]) => [key, partNode(key)]).filter(([, node]) => node);
+  const show = (key) => change(key, (entry) => { delete entry.hidden; });
 
   // ───── Arrastrar ─────
   const drag = (node, down) => {
@@ -90,7 +106,7 @@ export const startPieces = (draft) => {
       running = false; removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
       if (!moved) return;
       document.body.classList.remove('moviendo-pieza'); node.style.translate = ''; dragged = true; setTimeout(() => { dragged = false; }, 50); // el clic que sigue es el final del arrastre
-      if (event.type === 'pointerup') moveBy(key, dx / unit(), dy / unit()); else place();
+      if (event.type === 'pointerup') { moveBy(key, dx / unit(), dy / unit()); warnIfCovering(key); } else place();
     };
     addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end); requestAnimationFrame(follow);
   };
@@ -137,7 +153,7 @@ export const startPieces = (draft) => {
     if (!node) return;
     if (tool === 'block') select(parentPart(node), panelLink);
     if (tool === 'reset') change(selected, (entry) => { delete entry[device()]; });
-    if (tool === 'hide') change(selected, (entry) => { if (entry.hidden) delete entry.hidden; else { entry.hidden = true; toast('Oculta. Nadie más la verá; puedes volver a mostrarla.'); } });
+    if (tool === 'hide') { const shared = node.closest('#contenido') && SHARED[routeScope()]; change(selected, (entry) => { entry.hidden = true; }); select(null); toast(`Oculta${shared ? ` en ${shared}` : ''}. Para volver a mostrarla, toca «Ocultas» arriba.`); }
     if (tool === 'text') rename(node);
   });
   on(bar, 'keydown', (event) => {
@@ -170,8 +186,13 @@ export const startPieces = (draft) => {
     }
     $$('[data-campo]').forEach((node) => { if (!node.isContentEditable) makeEditable(node); });
     $$('[data-campo-foto]').forEach((node) => { if (!$(':scope > .ed-cambiar-foto', node)) node.append(element(html`<button type="button" class="ed-cambiar-foto" data-campo-photo="${node.dataset.campoFoto}">${icon('foto')}Foto</button>`)); });
-    place();
+    place(); onChange();
   };
+  // Lo oculto ya no se ve ni se puede tocar: aquí se encuentra y se regresa.
+  const openHidden = () => openDialog(html`<h2>Partes ocultas</h2><p class="suave">Están en esta pantalla y nadie las ve.</p><ul class="accesos">${hiddenHere().map(([key, node]) => html`<li><b>${describe(node)}</b><button type="button" class="boton linea" data-show="${key}">Mostrar</button></li>`)}</ul>`, { onOpen: (dialog, close) => dialog.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-show]'); if (!button) return;
+    show(button.dataset.show); button.closest('li').remove(); if (!$('[data-show]', dialog)) close();
+  }) });
   const fieldOf = (target) => target.closest?.('ed-t, [data-campo]');
   let before = '';
   on(document, 'focusin', (event) => { const node = fieldOf(event.target); if (node) before = node.textContent; });
@@ -202,7 +223,7 @@ export const startPieces = (draft) => {
   listeners.push(onPiecesApplied(decorate));
 
   return {
-    refresh: () => { applyPieces(); },
+    refresh: () => { applyPieces(); }, openHidden, countHidden: () => hiddenHere().length,
     clear: () => { if (!selected.startsWith('encabezado:')) select(null); }, // el menú sigue elegido al cambiar de página
     stop: () => { listeners.forEach((stop) => stop()); bar.remove(); $$('.ed-elegida').forEach((node) => node.classList.remove('ed-elegida')); },
   };

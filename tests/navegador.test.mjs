@@ -131,6 +131,23 @@ test('en el editor cualquier parte se mueve u oculta, se deshace, y el teléfono
   assert.ok(Math.abs((await title.boundingBox()).x - start.x - 160) < 3); assert.equal(await page.locator('#contenido p.suave').isVisible(), false);
   await page.setViewportSize(PHONE); await page.waitForTimeout(300); assert.equal(await title.evaluate((node) => getComputedStyle(node).translate), 'none'); await close(page);
 });
+// Le pasó a Adolfo: ocultó dos textos, el editor seguía guardándoles lugar, y lo que acomodó tapó «Reservar» al publicar.
+test('en el editor lo oculto no ocupa lugar, se encuentra en «Ocultas» y lo demás queda como se publica', async () => {
+  const page = await open('admin', '#visitanos'); await edit(page); await page.waitForTimeout(300); const card = page.locator('[data-item=balcon-0]'); const button = card.locator('a.boton').first();
+  const place = async () => { const [box, base] = [await card.locator('h2').boundingBox(), await card.boundingBox()]; return [box.x - base.x, box.y - base.y].map(Math.round); };
+  for (const part of ['p.subtitulo', '.bajada p']) { await card.locator(part).click(); await page.click('.ed-pieza [data-tool=hide]'); assert.equal(await card.locator(part).isVisible(), false); }
+  assert.equal(await page.locator('[data-do=hidden] b').innerText(), '2'); const edited = await place();
+  const from = await centre(card.locator('h2')); const to = await centre(button); await drag(page, card.locator('h2'), to.x - from.x, to.y - from.y); await page.getByText(/así tapa el botón «Reservar»/).waitFor(); await page.click('[data-do=undo]'); await page.waitForTimeout(200);
+  await page.click('[data-do=publish]'); await page.locator('dialog .boton.dorado').click(); await toast(page, 'Publicado.'); await page.click('[data-do=exit]'); await become(page, 'visitante'); await go(page, '#visitanos'); assert.deepEqual(await place(), edited);
+  await become(page, 'admin'); await go(page, '#visitanos'); await edit(page); await page.click('[data-do=hidden]'); await page.locator('dialog [data-show]').first().click(); await page.locator('dialog [data-show]').first().click();
+  await page.waitForSelector('dialog', { state: 'detached' }); assert.equal(await card.locator('p.subtitulo').isVisible(), true); assert.equal(await page.locator('[data-do=hidden]').isVisible(), false); await close(page);
+});
+test('en el editor, lo que cambia el administrador en su cuenta no toca el acceso de los visitantes, ni un ingrediente a las demás recetas', async () => {
+  const page = await open('admin', '#inicio'); await edit(page); await go(page, '#cuenta'); const names = () => page.locator('#contenido [data-pieza]').evaluateAll((nodes) => nodes.map((node) => node.dataset.pieza)); const mine = await names();
+  await page.getByText('Abrir el panel').click(); await page.click('.ed-pieza [data-tool=hide]'); await page.click('[data-do=publish]'); await page.locator('dialog .boton.dorado').click(); await toast(page, 'Publicado.');
+  await go(page, '#recetario/libro-kombucha'); await page.locator('.ingredientes li').nth(1).click(); assert.equal(await page.locator('.ed-elegida').evaluate((node) => node.className.includes('ingredientes')), true);
+  await page.click('[data-do=exit]'); await become(page, 'visitante'); await go(page, '#cuenta'); assert.deepEqual((await names()).filter((name) => mine.includes(name)), []); await page.locator('#contenido').getByRole('button', { name: 'Entrar' }).waitFor(); await close(page);
+});
 test('en el editor de teléfono una parte se mueve con su asa', async () => {
   const page = await open('admin', '#libro', PHONE); await edit(page); await page.waitForTimeout(300); const title = page.locator('#contenido h1');
   await title.tap(); const before = await title.boundingBox(); await drag(page, page.locator('.ed-pieza [data-tool=move]'), 40, 0);
@@ -175,6 +192,11 @@ test('el recetario separa bebidas y alimentos, también dentro de aprovechamient
 test('las recetas que antes eran para suscriptores están abiertas para todos', async () => {
   const page = await open(); await page.evaluate(async () => { (await import('/app/store.js')).findRecipe('libro-kombucha').access = 'suscripcion'; });
   await go(page, '#recetario/libro-kombucha'); await page.waitForSelector('.ficha'); await page.getByRole('heading', { name: 'Ingredientes' }).waitFor(); await close(page);
+});
+test('una receta abre el libro en su página, y al cerrarlo regresa a la receta sin perder la página en la que iba', async () => {
+  const page = await open('visitante', '#recetario/libro-kombucha'); await page.evaluate(() => sessionStorage.setItem('balcon-pagina', 12)); const link = page.getByRole('link', { name: /Ver en el libro, página/ }); const number = (await link.innerText()).match(/\d+/)[0];
+  await link.click(); await page.getByText(`Página ${number} de`).waitFor({ timeout: 30_000 }); await page.getByRole('link', { name: 'Cerrar el lector' }).click(); await page.locator('.ficha h1').waitFor(); assert.equal(await page.evaluate(() => location.hash), '#recetario/libro-kombucha');
+  await go(page, '#libro/leer'); await page.getByText('Página 12 de').waitFor({ timeout: 30_000 }); await close(page);
 });
 test('un administrador cambia el PDF del libro desde el panel', async () => {
   const page = await open('admin', '#admin/libro'); await page.setInputFiles('[name=pdf]', { name: 'libro.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }); await page.locator('.panel form .boton.dorado').last().click(); await page.waitForTimeout(400);

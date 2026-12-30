@@ -44,6 +44,8 @@ const comeBack = () => until('regresa a la app', async () => {
   if ((await inFront()) !== APP) await shell(`am start -n ${APP}/.MainActivity`);
   await wait(1200); return (await inFront()) === APP;
 }, 8);
+// Una ventana del teléfono que apenas abre puede ignorar el primer toque: se repite solo mientras siga enfrente.
+const leaveSystem = () => until('regresa a la app', async () => { if ((await inFront()) === APP) return true; await back(); await wait(800); return (await inFront()) === APP; }, 8);
 const noErrors = () => assert.deepEqual(page.errors, []);
 
 before(async () => {
@@ -97,7 +99,7 @@ test('el libro se guarda completo en el teléfono', async () => {
   await page.getByText('Descarga lista').waitFor(); await until('el archivo está completo', async () => Number(await shell('stat -c %s "/sdcard/Download/Del descarte al descubrimiento.pdf"')) > BOOK_BYTES); noErrors();
 });
 test('decidir no guardar no es un error', async () => {
-  await page.click('[data-download]'); await until('se abre la ventana de guardar', async () => /documentsui/i.test(await inFront() ?? '')); await wait(1000); await back(); await until('regresa a la app', async () => (await inFront()) === APP); await wait(500);
+  await page.click('[data-download]'); await until('se abre la ventana de guardar', async () => /documentsui/i.test(await inFront() ?? '')); await wait(1000); await leaveSystem(); await wait(500);
   assert.equal(await page.locator('.aviso-flotante[data-kind=error]').count(), 0); assert.ok(await page.locator('[data-download]').isEnabled());
 });
 test('en la Tienda se paga en el navegador y, al volver a la app, el pedido ya está', async () => {
@@ -112,7 +114,7 @@ test('en la Tienda se paga en el navegador y, al volver a la app, el pedido ya e
 });
 test('se puede elegir una foto para compartir un trabajo', async () => {
   await become('cuenta'); await go('#comunidad/comparte'); const field = page.locator('input[type=file]').first(); await field.scrollIntoViewIfNeeded(); await field.click();
-  await until('se abre el selector de archivos', async () => { const app = await inFront(); return app && app !== APP; }); await wait(1000); await photo('6-elegir-foto'); await back(); await until('regresa a la app', async () => (await inFront()) === APP); noErrors();
+  await until('se abre el selector de archivos', async () => { const app = await inFront(); return app && app !== APP; }); await wait(1000); await photo('6-elegir-foto'); await leaveSystem(); noErrors();
 });
 test('el teclado no tapa lo que se escribe', async () => {
   await go('#contacto'); const field = page.locator('#contenido textarea').first(); const height = () => page.evaluate(() => visualViewport.height); const before = await height();

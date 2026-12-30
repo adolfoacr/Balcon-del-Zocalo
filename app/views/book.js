@@ -6,7 +6,7 @@ import { state } from '../store.js';
 
 export const mountBook = (box) => {
   const { book } = state.site;
-  render(box, html`<div class="libro"><div class="libro-portada">${photo(book.cover, { eager: true })}</div><div><h1>El libro</h1><p class="subtitulo">${book.title}</p><p class="bajada">${book.text}</p><div class="acciones">
+  render(box, html`<div class="libro"><div class="libro-portada" data-campo-foto="book.cover">${photo(book.cover, { eager: true })}</div><div><h1>El libro</h1><p class="subtitulo" data-campo="book.title">${book.title}</p><p class="bajada" data-campo="book.text">${book.text}</p><div class="acciones">
     ${book.readOnline && html`<a class="boton dorado" href="#libro/leer">${icon('libro')}Leer en línea</a>`}<button type="button" class="boton linea" data-download>${icon('descargar')}Descargar PDF</button></div><p class="suave">Es gratis y no necesitas cuenta.</p></div></div>`);
   $('[data-download]', box).addEventListener('click', (event) => withBusy(event.currentTarget, async () => {
     const file = await fetch(book.pdf).catch(() => null); if (!file?.ok) throw new Error('No pudimos descargar el libro. Revisa tu conexión y vuelve a intentar.');

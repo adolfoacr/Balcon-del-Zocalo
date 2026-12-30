@@ -104,6 +104,38 @@ test('se crea una página nueva, aparece en el menú y el borrador sobrevive a c
   await page.click('[data-do=phone]'); const frame = page.frameLocator('.ed-telefono iframe'); await frame.locator('#barra-telefono').waitFor(); await page.keyboard.press('Escape');
   await page.click('[data-do=publish]'); await page.locator('dialog .boton.dorado').click(); await toast(page, 'Publicado.'); await page.click('[data-do=exit]'); await become(page, 'visitante'); await page.locator('#encabezado').getByText('Talleres 2027').click(); await page.getByRole('heading', { name: 'Talleres 2027' }).waitFor(); await close(page);
 });
+const centre = async (locator) => { const box = await locator.boundingBox(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; };
+const drag = async (page, locator, dx, dy) => { const from = await centre(locator); await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + dx, from.y + dy, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(200); };
+const rewrite = async (page, locator, text) => { await locator.click(); await page.keyboard.press('Control+A'); await page.keyboard.type(text); await page.keyboard.press('Enter'); };
+test('en el editor se reescribe cualquier texto, también los fijos, y lo ven los visitantes', async () => {
+  const page = await open('admin', '#libro'); await edit(page);
+  await rewrite(page, page.locator('#contenido h1'), 'Nuestro libro'); await rewrite(page, page.locator('[data-campo="book.title"]'), 'Cocina sin merma');
+  await rewrite(page, page.locator('#contenido [data-download] ed-t'), 'Guardar el libro'); await rewrite(page, page.locator('#pie [data-campo="menu.medio"]'), 'Prensa');
+  await page.selectOption('.ed-pagina select', 'recetario'); await rewrite(page, page.locator('[data-filter=Todos] ed-t'), 'Todas las recetas');
+  await page.click('.buscador input'); await page.click('.ed-pieza [data-tool=text]'); await page.fill('dialog input', '¿Qué se te antoja?'); await page.click('dialog .boton.dorado');
+  await page.locator('.receta h3').first().click(); assert.deepEqual(await page.locator('.ed-pieza button:visible').allInnerTexts(), ['Editar en el panel']);
+  const saved = await site(page); assert.equal(saved.book.title, 'Cocina sin merma'); assert.equal(saved.menu.find((item) => item.id === 'medio').label, 'Prensa');
+  await page.click('[data-do=publish]'); await page.locator('dialog .boton.dorado').click(); await toast(page, 'Publicado.'); await page.click('[data-do=exit]'); await become(page, 'visitante');
+  await go(page, '#libro'); for (const text of ['Nuestro libro', 'Cocina sin merma', 'Guardar el libro']) await page.locator('#contenido').getByText(text, { exact: true }).waitFor();
+  assert.ok((await page.locator('#encabezado .menu').innerText()).includes('Prensa'));
+  await go(page, '#recetario'); assert.equal(await page.locator('[data-filter=Todos]').innerText(), 'Todas las recetas'); assert.equal(await page.locator('.buscador input').getAttribute('placeholder'), '¿Qué se te antoja?');
+  assert.equal(await page.locator('ed-t, .ed-pieza, [contenteditable]').count(), 0); await close(page);
+});
+test('en el editor cualquier parte se mueve u oculta, se deshace, y el teléfono conserva su acomodo', async () => {
+  const page = await open('admin', '#libro'); const title = page.locator('#contenido h1'); const start = await title.boundingBox(); await edit(page); await page.waitForTimeout(300);
+  const before = await title.boundingBox(); await drag(page, title, 160, -40); const moved = await title.boundingBox();
+  assert.ok(Math.abs(moved.x - before.x - 160) < 3 && Math.abs(moved.y - before.y + 40) < 3, JSON.stringify({ before, moved }));
+  await page.click('[data-do=undo]'); await page.waitForTimeout(200); assert.ok(Math.abs((await title.boundingBox()).x - before.x) < 3); await page.click('[data-do=redo]'); await page.waitForTimeout(200);
+  await page.locator('#contenido p.suave').click(); await page.click('.ed-pieza [data-tool=hide]');
+  await page.click('[data-do=publish]'); await page.locator('dialog .boton.dorado').click(); await toast(page, 'Publicado.'); await page.click('[data-do=exit]'); await become(page, 'visitante'); await go(page, '#libro');
+  assert.ok(Math.abs((await title.boundingBox()).x - start.x - 160) < 3); assert.equal(await page.locator('#contenido p.suave').isVisible(), false);
+  await page.setViewportSize(PHONE); await page.waitForTimeout(300); assert.equal(await title.evaluate((node) => getComputedStyle(node).translate), 'none'); await close(page);
+});
+test('en el editor de teléfono una parte se mueve con su asa', async () => {
+  const page = await open('admin', '#libro', PHONE); await edit(page); await page.waitForTimeout(300); const title = page.locator('#contenido h1');
+  await title.tap(); const before = await title.boundingBox(); await drag(page, page.locator('.ed-pieza [data-tool=move]'), 40, 0);
+  assert.ok((await title.boundingBox()).x - before.x > 30); const [entry] = Object.values((await site(page)).layout); assert.ok(entry.tel && !entry.pc); await close(page);
+});
 test('el editor también funciona en el teléfono', async () => {
   const page = await open('admin', '#inicio', PHONE); await edit(page); await page.locator('#inicio-nuevo .ed-barra [data-act=edit]').tap(); await page.waitForSelector('.ed-panel:not([hidden])'); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator('.ed-panel [data-open-item]').first().tap(); await page.locator('.ed-dentro [data-key=title]').fill('Título desde el teléfono'); await page.waitForTimeout(200); assert.match(await page.locator('#inicio-nuevo').innerText(), /Título desde el teléfono/); await close(page);

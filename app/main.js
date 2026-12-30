@@ -22,6 +22,7 @@ import { keepUpdated } from './updates.js';
 import { startAndroid } from './services/android.js';
 import { startDownloads } from './services/descargas.js';
 import { openEntry, rememberHeight, scrollToHeight, startHeights } from './scroll.js';
+import { watchPieces } from './pieces.js';
 
 // Lo que se ve en estas páginas no depende de quién entró.
 const SAME_FOR_ALL = ['medio', 'visitanos', 'conocer', 'nota', 'canjear', 'normas', 'privacidad', 'terminos', 'borrar-cuenta'];
@@ -78,7 +79,7 @@ export const drawFrame = () => {
     <nav class="menu" aria-label="Principal">${menu.map((item) => html`<a href="#${item.id}" data-nav="${item.id}">${item.label}</a>`)}</nav>
     <div class="menu-derecha">${service.isAdmin && html`<a class="redondo" href="#admin" data-nav="admin" aria-label="Panel de administración">${icon('ajustes')}</a>`}<a class="redondo" href="#cuenta" data-nav="cuenta" aria-label="${service.user ? 'Mi cuenta' : 'Entrar'}">${icon('cuenta')}</a></div>`);
   drawPhoneBar(phoneItems(menu)); markCurrent(routeParts().page);
-  render($('#pie'), html`<div class="ancho"><div><img src="assets/marca/logo.svg" alt="${brand.name}" loading="lazy"><p>${brand.footer}</p><p class="suave">${config.address}</p><a href="#visitanos">Reservar y cómo llegar</a><p class="tu-localidad">${home() && html`${icon('lugar')}<span>${placeLabel(home())}</span>`}${placeButton()}</p></div><nav aria-label="Secciones">${menu.map((item) => html`<a href="#${item.id}">${item.label}</a>`)}</nav><nav aria-label="Ayuda"><a href="#contacto">Contacto</a><a href="#normas">Normas de la comunidad</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a></nav></div>`);
+  render($('#pie'), html`<div class="ancho"><div><img src="assets/marca/logo.svg" alt="${brand.name}" loading="lazy"><p data-campo="brand.footer">${brand.footer}</p><p class="suave">${config.address}</p><a href="#visitanos">Reservar y cómo llegar</a><p class="tu-localidad">${home() && html`${icon('lugar')}<span>${placeLabel(home())}</span>`}${placeButton()}</p></div><nav aria-label="Secciones">${menu.map((item) => html`<a href="#${item.id}" data-campo="menu.${item.id}">${item.label}</a>`)}</nav><nav aria-label="Ayuda"><a href="#contacto">Contacto</a><a href="#normas">Normas de la comunidad</a><a href="#privacidad">Privacidad</a><a href="#terminos">Términos</a></nav></div>`);
 };
 const listenFrame = () => {
   let last = 0; addEventListener('scroll', () => { const header = $('#encabezado'); header.classList.toggle('despegado', scrollY > 24); header.classList.toggle('escondido', scrollY > last && scrollY > 400 && !state.editing); last = scrollY; }, { passive: true });
@@ -115,7 +116,7 @@ const start = async () => {
   const { fresh, hasCopy } = await content;
   // Sin copia guardada se espera a la versión publicada para no mostrar contenido que cambia enseguida.
   if (!hasCopy) await Promise.race([fresh, new Promise((resolve) => { setTimeout(resolve, 2500); })]);
-  startHeights(); drawFrame(); listenFrame(); listenFavorites(); listenPlace(); drawPage(); document.body.classList.remove('cargando');
+  startHeights(); watchPieces(); drawFrame(); listenFrame(); listenFavorites(); listenPlace(); drawPage(); document.body.classList.remove('cargando');
   const previewing = new URLSearchParams(location.search).has('borrador'); if (previewing) { document.body.classList.add('vista-previa'); await showDraft(); return; }
   addEventListener('editar', startEditor);
   addEventListener('hashchange', () => { rememberHeight(); if (!state.editing) $$('dialog[open]').forEach((dialog) => dialog.close()); service.notice = ''; service.issue = ''; drawPage(); }); addEventListener('online', reconnect); addEventListener('localidad', showPlace); addEventListener('sesion', () => { drawFrame(); drawPage({ keepScroll: true }); });

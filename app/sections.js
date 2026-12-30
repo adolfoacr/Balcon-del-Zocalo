@@ -9,7 +9,8 @@ import { mountMedia } from './views/magazines.js';
 import { localSection, mountLocalSection } from './views/place.js';
 import { carouselControls, startCarousel } from './lib/carousel.js';
 
-const button = (item, style = 'dorado') => (item.linkLabel && item.link ? html`<a class="boton ${style}" ${linkAttributes(item.link)}>${item.linkLabel}${icon(isExternal(item.link) ? 'externo' : 'flecha')}</a>` : '');
+// `shared` marca la copia de un texto que se edita en otra lámina: ahí no se escribe.
+const button = (item, style = 'dorado', shared = false) => (item.linkLabel && item.link ? html`<a class="boton ${style}" ${linkAttributes(item.link)}><span ${raw(shared ? 'data-copia' : 'data-edit="linkLabel"')}>${item.linkLabel}</span>${icon(isExternal(item.link) ? 'externo' : 'flecha')}</a>` : '');
 const heading = (props, tag = 'h2') => (props.title || props.subtitle || props.text ? html`<header class="titulo">
   ${props.title && (tag === 'h1' ? html`<h1 data-edit="title">${lines(props.title)}</h1>` : html`<h2 data-edit="title">${lines(props.title)}</h2>`)}
   ${props.subtitle && html`<p class="subtitulo" data-edit="subtitle">${lines(props.subtitle)}</p>`}
@@ -33,12 +34,12 @@ const HEIGHTS = [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta'], ['compl
 
 // Con «mismo texto en todas las fotos», el de la primera lámina se repite y solo ahí se edita.
 const slideCopy = (slide, index, props) => {
-  const copy = props.shared ? props.slides[0] : slide; const editable = (name) => (props.shared && index > 0 ? '' : raw(`data-edit="${name}"`));
+  const copy = props.shared ? props.slides[0] : slide; const repeated = props.shared && index > 0; const editable = (name) => raw(repeated ? 'data-copia' : `data-edit="${name}"`);
   // Si el banner ya lleva su cartel fijo, el título de cada foto es un subtítulo: un solo cartel por banner.
   return html`${copy.title && html`<h2 class="${props.tag && 'subtitulo'}" ${editable('title')}>${lines(copy.title)}</h2>`}
     ${copy.subtitle && html`<p class="subtitulo" ${editable('subtitle')}>${lines(copy.subtitle)}</p>`}
     ${copy.text && html`<div class="bajada" ${editable('text')} data-multiline>${paragraphs(copy.text)}</div>`}
-    ${button(copy, 'dorado')}`;
+    ${button(copy, 'dorado', repeated)}`;
 };
 const slideView = (slide, index, props) => html`<article class="lamina ${index === 0 && 'activa'}" data-item="${slide.id}" aria-roledescription="lámina" ${index > 0 && 'inert'}>
   ${photo(slide.image, { className: 'lamina-foto', eager: index === 0, attributes: 'data-photo="image"' })}
@@ -101,7 +102,7 @@ export const SECTIONS = {
     create: () => ({ title: '', subtitle: '', text: '', columns: 2, items: [1, 2].map((number) => ({ id: uid('c'), title: `Tarjeta ${number}`, subtitle: '', text: '', link: '', image: { src: `assets/fotos/${number === 1 ? 'frascos' : 'equipo'}.webp` } })) }),
     fields: [{ key: 'columns', label: 'Tarjetas por fila', type: 'choice', options: [[1, '1'], [2, '2'], [3, '3'], [4, '4']] }, field.title, field.subtitle, field.text, field.tone,
       { key: 'items', label: 'Tarjetas', type: 'items', itemName: 'tarjeta', max: 24, title: (item) => item.title, create: () => ({ id: uid('c'), title: 'Tarjeta nueva', subtitle: '', text: '', link: '', image: { src: 'assets/fotos/repisa.webp' } }), fields: [field.image, field.title, field.subtitle, field.text, field.link, field.linkLabel] }],
-    render: (props) => html`${heading(props)}<div class="tarjetas" data-columnas="${props.columns}">${props.items.map((item) => html`<a class="tarjeta" data-item="${item.id}" ${linkAttributes(item.link)}>${photo(item.image, { attributes: 'data-photo="image"' })}<div class="tarjeta-texto"><h3 class="cartel" data-edit="title">${item.title}</h3>${item.subtitle && html`<p class="subtitulo" data-edit="subtitle">${item.subtitle}</p>`}${item.text && html`<p data-edit="text">${item.text}</p>`}${item.linkLabel && html`<span class="ir">${item.linkLabel}${icon(isExternal(item.link) ? 'externo' : 'flecha')}</span>`}</div></a>`)}</div>`,
+    render: (props) => html`${heading(props)}<div class="tarjetas" data-columnas="${props.columns}">${props.items.map((item) => html`<a class="tarjeta" data-item="${item.id}" ${linkAttributes(item.link)}>${photo(item.image, { attributes: 'data-photo="image"' })}<div class="tarjeta-texto"><h3 class="cartel" data-edit="title">${item.title}</h3>${item.subtitle && html`<p class="subtitulo" data-edit="subtitle">${item.subtitle}</p>`}${item.text && html`<p data-edit="text">${item.text}</p>`}${item.linkLabel && html`<span class="ir"><span data-edit="linkLabel">${item.linkLabel}</span>${icon(isExternal(item.link) ? 'externo' : 'flecha')}</span>`}</div></a>`)}</div>`,
   },
   accesos: {
     label: 'Accesos', hint: 'Una foto y la lista de lo que se puede hacer en una sección.', icon: 'flecha',
@@ -141,7 +142,7 @@ export const SECTIONS = {
     label: 'Preguntas', hint: 'Lista de preguntas: cada una abre su respuesta y su foto.', icon: 'comunidad', create: () => ({ title: 'Preguntas', subtitle: '', text: '', items: ['¿Qué?', '¿Cómo?', '¿Por qué?'].map((label) => ({ id: uid('g'), label, text: 'Escribe la respuesta.', image: {} })) }),
     fields: [field.title, field.subtitle, field.text, { key: 'items', label: 'Preguntas', type: 'items', itemName: 'pregunta', max: 12, title: (item) => item.label, create: () => ({ id: uid('g'), label: 'Pregunta nueva', text: '', image: {} }), fields: [field.image, { key: 'label', label: 'Pregunta', type: 'text', max: 40 }, { ...field.text, label: 'Respuesta' }, field.pending] }],
     render: (props, context) => html`${heading(props, 'h1')}<ul class="preguntas">${published(props.items, context).map((item, index) => html`<li class="pregunta ${index === 0 && 'abierta'}" data-item="${item.id}">
-      <h3><button type="button" aria-expanded="${index === 0}" aria-controls="${props.id}-${item.id}"><span>${item.label}${pendingTag(item)}</span>${icon('flecha')}</button></h3>
+      <h3><button type="button" aria-expanded="${index === 0}" aria-controls="${props.id}-${item.id}"><span><span data-edit="label">${item.label}</span>${pendingTag(item)}</span>${icon('flecha')}</button></h3>
       <div class="respuesta" id="${props.id}-${item.id}"><div>${photo(item.image, { attributes: 'data-photo="image"' })}<div class="bajada" data-edit="text" data-multiline>${paragraphs(item.text)}</div></div></div></li>`)}</ul>`,
     mount: mountQuestions,
   },

@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-29T23:32:13Z",
+ "updatedAt": "2026-12-30T06:13:10Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T23:32:13Z",
+   "lastOkAt": "2026-12-30T06:13:10Z",
    "items": [
     {
      "id": "external-04d58eb8e4ff5de8",
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-29T23:32:13Z",
+   "lastOkAt": "2026-12-30T06:13:10Z",
    "items": [
+    {
+     "id": "external-6ca999e193e70207",
+     "title": "Piña colada con y sin alcohol: el secreto para que quede cremosa y no muy dulce",
+     "url": "https://grupoanimal.mx/gastronomia/recetas/pina-colada-con-sin-alcohol",
+     "excerpt": "Receta para preparar la piña colada perfecta/ Foto: Shutterstock Preparación Llena la licuadora de hielos Vierte la leche evaporada, la crema de coco, la piña (previamente lavada y picada) y el jugo d",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/receta-pina-colada.webp",
+     "publishedAt": "2026-12-29T18:00:44Z"
+    },
     {
      "id": "external-feb324919fd1991f",
      "title": "¿Cómo preparar una salsa bechamel cremosa perfecta para cualquier lasaña?",
@@ -168,14 +176,6 @@
      "excerpt": "Lavar correctamente los alimentos nos asegura no llegar al doctor con una infección estomacal o algo mas grave, por ello es importante saber lavar y desinfectar correctamente lo que llega hasta nuestr",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/lavar-desinfectar-uvas.webp",
      "publishedAt": "2026-12-28T17:00:27Z"
-    },
-    {
-     "id": "external-dbf1a2adec0b3284",
-     "title": "Adiós a batallar con la cebolla: Aprende a afilar tus cuchillos con objetos cotidianos",
-     "url": "https://grupoanimal.mx/gastronomia/tips/afilar-cuchillos-metodos-caseros",
-     "excerpt": "Te aseguro que tener un buen cuchillo y bien afilado te cambiará la manera en cómo ves la cocina, un cuchillo con filo puede acortar los tiempos de preparación. No necesitas de grandes herramientas pa",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/afilar-cuchillos-consejos.webp",
-     "publishedAt": "2026-12-28T12:00:59Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T23:32:13Z",
+   "lastOkAt": "2026-12-30T06:13:10Z",
    "items": [
     {
      "id": "external-693a99715c69d574",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T23:32:13Z",
+   "lastOkAt": "2026-12-30T06:13:10Z",
    "items": [
     {
      "id": "external-3fa7d4eb08e12f70",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-29T23:32:13Z",
+   "lastOkAt": "2026-12-30T06:13:10Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

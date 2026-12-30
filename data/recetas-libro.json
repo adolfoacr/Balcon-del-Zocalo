@@ -41,8 +41,8 @@
    ],
    "safety": "Sanitizar todo el equipo. Controlar densidad y carbonatación; una fermentación incompleta puede crear sobrepresión. Cumplir normativa local sobre alcohol.",
    "time": "",
-   "image": "assets/recetas/cerveza-de-pan.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/cerveza-de-pan.webp",
+   "cutout": false,
    "bookPage": 90,
    "access": "free"
   },
@@ -83,8 +83,8 @@
    ],
    "safety": "Usar solo pan sin moho. Mantener la masa fría, cocer el mismo día y refrigerar sobrantes rápidamente.",
    "time": "",
-   "image": "assets/recetas/noquis-de-pan.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/noquis-de-pan.webp",
+   "cutout": false,
    "bookPage": 99,
    "access": "free"
   },
@@ -140,7 +140,7 @@
    ],
    "safety": "Vigilar la presencia de mohos no deseados durante toda la maduración.",
    "time": "2 a 8 semanas",
-   "image": "",
+   "image": "assets/recetas/estudio/miso-joven-de-merma-de-vainilla.webp",
    "cutout": false,
    "bookPage": 10,
    "access": "free"
@@ -180,7 +180,7 @@
    ],
    "safety": "Mantener a 4 °C o menos; no enlatar. Evitar ajo y hierbas frescas en aceite para almacenamiento prolongado. Usar utensilios limpios y consumir pronto.",
    "time": "",
-   "image": "assets/fotos/fermentos.webp",
+   "image": "assets/recetas/estudio/queso-feta-en-aceite.webp",
    "cutout": false,
    "bookPage": 56,
    "access": "free"
@@ -223,8 +223,8 @@
    ],
    "safety": "Medir pH con equipo fiable, evitar contacto con materiales reactivos y descartar ante moho. Puede contener alcohol; controlar presión y frío.",
    "time": "",
-   "image": "assets/recetas/kombucha.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/kombucha.webp",
+   "cutout": false,
    "bookPage": 157,
    "access": "free"
   },
@@ -279,8 +279,8 @@
    ],
    "safety": "",
    "time": "",
-   "image": "assets/recetas/garum-de-atun.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/garum-de-atun.webp",
+   "cutout": false,
    "bookPage": 15,
    "access": "free"
   },
@@ -325,8 +325,8 @@
    ],
    "safety": "Enfriar en recipientes poco profundos y refrigerar. El pan quemado aporta amargor irreversible; buscar tostado, no carbonización.",
    "time": "",
-   "image": "assets/recetas/demi-glace-de-pan.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/demi-glace-de-pan.webp",
+   "cutout": false,
    "bookPage": 96,
    "access": "free"
   },
@@ -369,8 +369,8 @@
    ],
    "safety": "La cantidad de alcohol es variable. Usar botellas aptas para presión, refrigerar pronto y descartar ante mohos u olores desagradables.",
    "time": "",
-   "image": "assets/recetas/tepache.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/tepache.webp",
+   "cutout": false,
    "bookPage": 139,
    "access": "free"
   },
@@ -410,8 +410,8 @@
    ],
    "safety": "Por su mayor tamaño tarda más que una lima; cortar una pieza de control para confirmar que el centro esté seco antes de almacenar.",
    "time": "",
-   "image": "assets/recetas/naranja-negra.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/naranja-negra.webp",
+   "cutout": false,
    "bookPage": 80,
    "access": "free"
   },
@@ -463,7 +463,7 @@
    ],
    "safety": "",
    "time": "6 a 24 meses",
-   "image": "",
+   "image": "assets/recetas/estudio/miso-maduro-de-cafe.webp",
    "cutout": false,
    "bookPage": 12,
    "access": "free"
@@ -509,8 +509,8 @@
    ],
    "safety": "",
    "time": "",
-   "image": "assets/recetas/amazake.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/amazake.webp",
+   "cutout": false,
    "bookPage": 26,
    "access": "free"
   },
@@ -555,7 +555,7 @@
    ],
    "safety": "",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/kefir.webp",
    "cutout": false,
    "bookPage": 35,
    "access": "free"
@@ -604,7 +604,7 @@
    ],
    "safety": "",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/pina-fermentada.webp",
    "cutout": false,
    "bookPage": 42,
    "access": "free"
@@ -658,7 +658,7 @@
    ],
    "safety": "",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/mole-fermentado.webp",
    "cutout": false,
    "bookPage": 46,
    "access": "free"
@@ -708,7 +708,7 @@
    ],
    "safety": "",
    "time": "",
-   "image": "assets/recetas/koji.webp",
+   "image": "assets/recetas/estudio/koji.webp",
    "cutout": false,
    "bookPage": 17,
    "access": "free"
@@ -748,7 +748,7 @@
    ],
    "safety": "Usar utensilios limpios, mantener sumergido y refrigerar. Descartar ante moho velloso, olor pútrido o textura viscosa anormal.",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/limones-encurtidos.webp",
    "cutout": false,
    "bookPage": 50,
    "access": "free"
@@ -790,7 +790,7 @@
    ],
    "safety": "No es una conserva estable a temperatura ambiente. Refrigerar, vigilar gas y descartar ante moho u olores desagradables. No ofrecer miel a menores de un año.",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/ajo-fermentado-en-miel.webp",
    "cutout": false,
    "bookPage": 53,
    "access": "free"
@@ -833,7 +833,7 @@
    ],
    "safety": "Para almacenar sin frío se requiere una receta validada de enlatado. En versión rápida, mantener siempre refrigerado y cubierto por el líquido.",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/cueritos-de-sandia.webp",
    "cutout": false,
    "bookPage": 59,
    "access": "free"
@@ -875,7 +875,7 @@
    ],
    "safety": "No reducir la sal sin una formulación validada. Mantener fruta sumergida durante la maduración y refrigerar si se trabaja con menor sal.",
    "time": "",
-   "image": "assets/recetas/ciruelas-umeboshi.webp",
+   "image": "assets/recetas/estudio/ciruelas-umeboshi.webp",
    "cutout": false,
    "bookPage": 62,
    "access": "free"
@@ -915,8 +915,8 @@
    ],
    "safety": "Secar por completo antes de guardar. Usar recipiente hermético y descartar si aparece humedad, fermentación espontánea o moho.",
    "time": "",
-   "image": "assets/recetas/naranjas-cristalizadas.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/naranjas-cristalizadas.webp",
+   "cutout": false,
    "bookPage": 65,
    "access": "free"
   },
@@ -954,7 +954,7 @@
    ],
    "safety": "Si se conserva en aceite, refrigerar y consumir pronto; el aceite no elimina el riesgo microbiológico. Para alacena, secar hasta condición estable y hermética.",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/jitomate-deshidratado.webp",
    "cutout": false,
    "bookPage": 68,
    "access": "free"
@@ -994,7 +994,7 @@
    ],
    "safety": "Requiere control real de temperatura y humedad; una olla tibia improvisada no garantiza seguridad. Desechar bulbos con moho u olores pútridos.",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/ajo-negro.webp",
    "cutout": false,
    "bookPage": 72,
    "access": "free"
@@ -1032,8 +1032,8 @@
    ],
    "safety": "El término cambia entre cocinas; documentar tiempo y temperatura propios. Refrigerar el producto cocido y recalentar completamente antes de servir.",
    "time": "",
-   "image": "assets/recetas/platano-pacificado.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/platano-pacificado.webp",
+   "cutout": false,
    "bookPage": 74,
    "access": "free"
   },
@@ -1073,7 +1073,7 @@
    ],
    "safety": "Evitar quemarlo: el amargor aparece rápidamente. Mantener seco y hermético; desechar si el koji original presenta colores verdes, negros o aromas anormales.",
    "time": "",
-   "image": "assets/recetas/koji-caramelizado.webp",
+   "image": "assets/recetas/estudio/koji-caramelizado.webp",
    "cutout": false,
    "bookPage": 76,
    "access": "free"
@@ -1114,8 +1114,8 @@
    ],
    "safety": "La fruta debe quedar completamente seca. Evitar condensación y descartar si se ablanda, huele a humedad o desarrolla moho.",
    "time": "",
-   "image": "assets/recetas/limon-negro.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/limon-negro.webp",
+   "cutout": false,
    "bookPage": 78,
    "access": "free"
   },
@@ -1155,8 +1155,8 @@
    ],
    "safety": "Mantener hermética y lejos de vapor. Un interior flexible o húmedo indica secado insuficiente.",
    "time": "",
-   "image": "assets/recetas/lima-negra.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/lima-negra.webp",
+   "cutout": false,
    "bookPage": 82,
    "access": "free"
   },
@@ -1197,7 +1197,7 @@
    ],
    "safety": "Cocinar completamente, refrigerar sobrantes y consumir pronto. Evitar tempeh con manchas rosadas, verdes o negras no propias del producto.",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/tostada-de-tempeh.webp",
    "cutout": false,
    "bookPage": 84,
    "access": "free"
@@ -1239,7 +1239,7 @@
    ],
    "safety": "No usar pieles con moho, suciedad persistente o daño. Enfriar antes de envasar y mantener completamente seco.",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/sal-de-cebolla.webp",
    "cutout": false,
    "bookPage": 87,
    "access": "free"
@@ -1282,7 +1282,7 @@
    ],
    "safety": "Enfriar rápido, envasar limpio y refrigerar. No confiar solo en la consistencia como garantía de estabilidad.",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/jarabe-de-pan.webp",
    "cutout": false,
    "bookPage": 93,
    "access": "free"
@@ -1325,8 +1325,8 @@
    ],
    "safety": "Preparación cárnica de alto riesgo: exige cocción completa, enfriamiento rápido, cadena de frío y una formulación profesional. No improvisar curantes.",
    "time": "",
-   "image": "assets/recetas/queso-de-puerco.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/queso-de-puerco.webp",
+   "cutout": false,
    "bookPage": 102,
    "access": "free"
   },
@@ -1367,7 +1367,7 @@
    ],
    "safety": "La capsaicina irrita ojos y vías respiratorias: usar guantes, ventilación y evitar inhalar el polvo. Mantener lejos de humedad.",
    "time": "",
-   "image": "",
+   "image": "assets/recetas/estudio/polvo-de-merma-de-chiles.webp",
    "cutout": false,
    "bookPage": 105,
    "access": "free"
@@ -1408,8 +1408,8 @@
    ],
    "safety": "No superar temperaturas que destruyan enzimas durante la sacarificación. Refrigerar al terminar; para detener actividad, pasteurizar de forma controlada.",
    "time": "",
-   "image": "assets/recetas/amazake-para-beber.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/amazake-para-beber.webp",
+   "cutout": false,
    "bookPage": 136,
    "access": "free"
   },
@@ -1450,8 +1450,8 @@
    ],
    "safety": "Usar botellas para presión y cadena fría. No asumir que las burbujas son señal de seguridad. Sin cepa, recuento viable y beneficio demostrado, describir como bebida fermentada.",
    "time": "",
-   "image": "assets/recetas/sodas-probioticas.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/sodas-probioticas.webp",
+   "cutout": false,
    "bookPage": 142,
    "access": "free"
   },
@@ -1492,8 +1492,8 @@
    ],
    "safety": "Es una bebida alcohólica. No embotellar con fermentación activa salvo cálculo de carbonatación; cumplir requisitos legales y de consumo responsable.",
    "time": "",
-   "image": "assets/recetas/hidromiel.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/hidromiel.webp",
+   "cutout": false,
    "bookPage": 145,
    "access": "free"
   },
@@ -1534,8 +1534,8 @@
    ],
    "safety": "Evitar recipientes reactivos y calor excesivo. Controlar presión en segunda fermentación; el alcohol puede aumentar con tiempo y azúcar.",
    "time": "",
-   "image": "assets/recetas/kefir-de-agua.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/kefir-de-agua.webp",
+   "cutout": false,
    "bookPage": 148,
    "access": "free"
   },
@@ -1574,8 +1574,8 @@
    ],
    "safety": "No usar almendras amargas ni huesos de chabacano caseros: pueden contener compuestos cianogénicos. Emplear extractos comerciales de grado alimentario.",
    "time": "",
-   "image": "assets/recetas/amaretto-sin-alcohol.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/amaretto-sin-alcohol.webp",
+   "cutout": false,
    "bookPage": 151,
    "access": "free"
   },
@@ -1614,8 +1614,8 @@
    ],
    "safety": "El plátano se oxida y fermenta con facilidad. Trabajar limpio, acidificar, refrigerar y consumir pronto; desechar si genera gas inesperado.",
    "time": "",
-   "image": "assets/recetas/cordial-de-platano.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/cordial-de-platano.webp",
+   "cutout": false,
    "bookPage": 154,
    "access": "free"
   },
@@ -1655,8 +1655,8 @@
    ],
    "safety": "Usar un cultivo conocido; el café no acidificado no es seguro para fermentaciones improvisadas. Controlar pH, tiempo, alcohol y refrigeración.",
    "time": "",
-   "image": "assets/recetas/cafe-fermentado.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/cafe-fermentado.webp",
+   "cutout": false,
    "bookPage": 160,
    "access": "free"
   },
@@ -1697,8 +1697,8 @@
    ],
    "safety": "La fermentación puede producir alcohol y presión. Usar botellas adecuadas, medir el proceso y refrigerar; descartar ante mohos o aromas anormales.",
    "time": "",
-   "image": "assets/recetas/jamaica-fermentada.webp",
-   "cutout": true,
+   "image": "assets/recetas/estudio/jamaica-fermentada.webp",
+   "cutout": false,
    "bookPage": 163,
    "access": "free"
   },
@@ -1744,7 +1744,7 @@
    ],
    "safety": "",
    "time": "2 a 6 meses",
-   "image": "",
+   "image": "assets/recetas/estudio/miso-medio-de-platano-macho.webp",
    "cutout": false,
    "bookPage": 11,
    "access": "free"
@@ -1801,7 +1801,7 @@
    ],
    "safety": "",
    "time": "3 a 7 días en refrigeración",
-   "image": "",
+   "image": "assets/recetas/estudio/baek-kimchi-kimchi-blanco.webp",
    "cutout": false,
    "bookPage": 32,
    "access": "free"

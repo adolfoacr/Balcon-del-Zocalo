@@ -107,3 +107,11 @@ test('«Cerca de ti» entra una sola vez a lo ya publicado y no regresa si el eq
   const ids = (site) => site.pages.inicio.map((item) => item.id); const { introduced, ...old } = defaultSite(); old.pages.inicio = old.pages.inicio.filter((item) => item.id !== 'inicio-localidad');
   const read = readSite({ v2: old }); assert.equal(ids(read)[1], 'inicio-localidad'); read.pages.inicio.splice(1, 1); assert.ok(!ids(readSite({ v2: read })).includes('inicio-localidad')); assert.ok(ids(readSite(LEGACY)).includes('inicio-localidad'));
 });
+
+// ───── Apertura ─────
+test('index.html pide de una vez todos los archivos con los que abre la app, ni uno más ni uno menos', async () => {
+  const root = new URL('../', import.meta.url); const seen = new Set();
+  const walk = async (file) => { if (seen.has(file.href)) return; seen.add(file.href); const code = await readFile(file, 'utf8'); for (const [, target] of code.matchAll(/^(?:import|export)\b[^;]*?from\s*'(\.[^']+)'/gm)) await walk(new URL(target, file)); };
+  await walk(new URL('app/main.js', root)); const listed = [...(await readFile(new URL('index.html', root), 'utf8')).matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(([, path]) => path);
+  assert.deepEqual(listed.sort(), [...seen].map((href) => href.slice(root.href.length)).sort());
+});

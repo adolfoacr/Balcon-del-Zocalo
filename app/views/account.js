@@ -21,7 +21,7 @@ const goBack = () => { const target = sessionStorage.getItem('balcon-volver'); s
 const discountsSection = (discounts) => html`<section class="tarjeta-suelta"><h2>Mis descuentos</h2>${discounts.length ? discounts.map((item) => html`<p class="regalo-linea">${icon('regalo')}<span>${item.name}: ${item.benefit === 'porcentaje' ? `${item.amount} %` : money(item.amount)} de descuento en tu próximo pedido de la Tienda</span></p>`) : html`<p class="suave">No tienes descuentos por usar.</p>`}<div class="acciones"><a class="boton linea" href="#canjear">Canjear un código</a></div></section>`;
 const profile = (account) => html`<header class="titulo"><h1>Hola, ${account.name}</h1><div class="bajada"><p>${service.user.email}</p></div></header>
   ${account.suspended && html`<p class="error">Tu cuenta está suspendida y no puede publicar. <a href="#contacto/cuenta">Escríbenos</a> si crees que es un error.</p>`}
-  <div class="cuenta">${service.isAdmin && html`<section class="tarjeta-suelta destacada"><h2>Administración</h2><p>Edita la app y cuida la comunidad.</p><div class="acciones"><a class="boton dorado" href="#admin">Abrir el panel</a></div></section>`}
+  <div class="cuenta">${service.isAdmin && html`<section class="tarjeta-suelta destacada" data-grupo="administracion"><h2>Administración</h2><p>Edita la app y cuida la comunidad.</p><div class="acciones"><a class="boton dorado" href="#admin">Abrir el panel</a></div></section>`}
   ${config.features.offers && discountsSection(account.discounts)}
   <section class="tarjeta-suelta" data-orders hidden></section>
   <section class="tarjeta-suelta"><h2>Avisos</h2><div data-notices></div></section>
@@ -37,7 +37,7 @@ export const accountPage = {
     const messages = html`${service.notice && html`<p class="listo">${icon('listo')}${service.notice}</p>`}${service.issue && html`<p class="error">${service.issue}</p>`}`;
     if (view === 'nueva-clave' && service.user) return html`<div class="ancho pagina angosta">${messages}<h1>Elige tu nueva contraseña</h1><form class="formulario" data-form="password">${passwordField('password', 'Contraseña nueva', 'new-password', 'Al menos 12 caracteres.')}<div class="acciones"><button class="boton dorado">Guardar contraseña</button></div></form></div>`;
     if (!service.user) return html`<div class="ancho pagina angosta">${messages}${(FORMS[view] ?? FORMS.entrar)()}</div>`;
-    return html`<div class="ancho pagina">${messages}${profile(state.account)}</div>`;
+    return html`<div class="ancho pagina" data-grupo="perfil">${messages}${profile(state.account)}</div>`;
   },
   mount: (root, [view]) => {
     if (isLoading(view)) return;

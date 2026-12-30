@@ -115,6 +115,7 @@ const defaultPages = () => ({
 export const defaultSite = () => ({
   version: MODEL_VERSION,
   brand: { name: 'I+D Balcón', logo: '', footer: 'Investigar. Aprovechar. Crear.', contactEmail: '' },
+  texts: {}, layout: {}, // textos fijos reescritos y partes movidas u ocultas (app/pieces.js)
   menu: MENU.map(({ id, label }) => ({ id, label, hidden: false })),
   pages: defaultPages(), introduced: [LOCAL_ID], customPages: [], recipes: [], bookRecipes: {}, notes: [], hiddenSources: [],
   book: { title: BOOK_TITLE, text: '41 recetas de fermentación, conservación y aprovechamiento, con ingredientes, preparación y cuidados.', cover: photoOf('portada-libro', 50, 50, 'Portada del libro'), pdf: 'assets/books/libro-bz-20261110.pdf', readOnline: true },

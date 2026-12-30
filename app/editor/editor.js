@@ -3,13 +3,17 @@ import { html, $, $$, render, element, openDialog, confirmDialog, withBusy, toas
 import { icon } from '../lib/icons.js';
 import { SECTIONS, ADDABLE } from '../sections.js';
 import { SYSTEM_PAGES, pageSections } from '../model/site.js';
-import { state } from '../store.js';
+import { state, allRecipes } from '../store.js';
 import { Draft, readDraft } from './draft.js';
 import { mountFields } from './fields.js';
 import { editPhoto, uploadPhoto } from './photo.js';
 import { openPages } from './pages.js';
+import { startPieces, makeEditable } from './pieces.js';
+import { routeScope } from '../pieces.js';
 
 const PHONE = { width: 390, height: 780 };
+// Pantallas que no se arman con secciones: también se editan sus textos y se mueven sus partes.
+const SCREENS = { 'libro/leer': 'Leer el libro', 'comunidad/foro': 'Comunidad · Foro', 'comunidad/comparte': 'Comunidad · Comparte tu trabajo', 'comunidad/resenas': 'Comunidad · Reseñas', 'tienda/carrito': 'Carrito', contacto: 'Contacto', cuenta: 'Mi cuenta', canjear: 'Canjear', normas: 'Normas de la comunidad', privacidad: 'Privacidad', terminos: 'Términos', 'borrar-cuenta': 'Borrar la cuenta' };
 const loadStyles = () => new Promise((resolve) => { if ($('#estilos-editor')) { resolve(); return; } const link = Object.assign(document.createElement('link'), { id: 'estilos-editor', rel: 'stylesheet', href: 'app/styles/editor.css', onload: resolve, onerror: resolve }); document.head.append(link); });
 
 // `app` trae las funciones de dibujo de main.js; así el editor no depende de cómo arranca la app.
@@ -21,7 +25,9 @@ export const openEditor = async (app) => {
     if (keep) { source = saved.site; resumed = true; }
   }
   const draft = new Draft(source, { saved: resumed });
-  let page = app.routeParts().page; if (!pageSections(draft.site, page)) { page = 'inicio'; location.hash = '#inicio'; }
+  draft.site.texts ??= {}; draft.site.layout ??= {};
+  let page = app.routeParts().page; if (page === 'admin') { page = 'inicio'; location.hash = '#inicio'; }
+  const pieces = startPieces(draft);
   let selected = null; let panelFields = null;
 
   const bar = element(html`<div class="ed-superior" role="toolbar" aria-label="Editor"><button type="button" class="ed-boton" data-do="exit">${icon('cerrar')}<span>Salir</span></button><label class="ed-pagina"><span class="oculto-visual">Página que editas</span><select></select></label><button type="button" class="ed-boton" data-do="pages">${icon('ajustes')}<span>Menú y páginas</span></button><span class="ed-estado" role="status"></span><button type="button" class="ed-boton" data-do="undo" aria-label="Deshacer">${icon('deshacer')}</button><button type="button" class="ed-boton" data-do="redo" aria-label="Rehacer">${icon('rehacer')}</button><button type="button" class="ed-boton" data-do="phone">${icon('telefono')}<span>Ver en teléfono</span></button><button type="button" class="boton dorado" data-do="publish">Publicar</button></div>`);
@@ -32,7 +38,10 @@ export const openEditor = async (app) => {
   const find = (id) => sections().find((section) => section.id === id);
   const status = (text) => { $('.ed-estado', bar).textContent = text; };
   const refreshBar = () => {
-    render($('select', bar), [...Object.entries(SYSTEM_PAGES), ...draft.site.customPages.map((item) => [item.id, item.title])].map(([id, label]) => html`<option value="${id}" ${id === page && 'selected'}>${label}</option>`));
+    const pagesList = [...Object.entries(SYSTEM_PAGES), ...draft.site.customPages.map((item) => [item.id, item.title])];
+    const [recipe] = allRecipes(draft.site); const screens = Object.entries(recipe ? { [`recetario/${recipe.id}`]: 'Ficha de receta', ...SCREENS } : SCREENS);
+    const current = routeScope(); const options = (list) => list.map(([id, label]) => html`<option value="${id}" ${routeScope(`#${id}`) === current && 'selected'}>${label}</option>`);
+    render($('select', bar), html`${options(pagesList)}<optgroup label="Otras pantallas">${options(screens)}</optgroup>`);
     $('[data-do=undo]', bar).disabled = !draft.past.length; $('[data-do=redo]', bar).disabled = !draft.future.length; $('[data-do=publish]', bar).disabled = !draft.hasChanges;
   };
   draft.onChange = (event) => { if (event === 'guardado') status('Borrador guardado'); else if (event === 'sin-guardar') status('No se pudo guardar el borrador en este equipo'); else { status(''); refreshBar(); } };
@@ -42,20 +51,21 @@ export const openEditor = async (app) => {
     const type = SECTIONS[section.type]; const position = sections().indexOf(section); const last = position === sections().length - 1;
     root.append(element(html`<div class="ed-ancla"><div class="ed-barra"><button type="button" class="ed-mini" data-handle aria-label="Mover ${type.label}. Usa las flechas arriba y abajo.">${icon('mover')}</button><b>${type.label}${section.hidden && ' · oculta'}</b><button type="button" class="ed-mini" data-act="up" aria-label="Subir" ${position === 0 && 'disabled'}>${icon('arriba')}</button><button type="button" class="ed-mini" data-act="down" aria-label="Bajar" ${last && 'disabled'}>${icon('abajo')}</button>${!type.fixed && html`<button type="button" class="ed-mini fuerte" data-act="edit">${icon('lapiz')}Editar</button><button type="button" class="ed-mini" data-act="copy" aria-label="Duplicar">${icon('copiar')}</button><button type="button" class="ed-mini" data-act="hide" aria-label="${section.hidden ? 'Mostrar' : 'Ocultar'}">${icon(section.hidden ? 'oculto' : 'ojo')}</button><button type="button" class="ed-mini" data-act="delete" aria-label="Eliminar">${icon('basura')}</button>`}</div></div>`));
     root.append(element(html`<button type="button" class="ed-insertar" data-act="add">${icon('agregar')}Agregar aquí</button>`));
-    $$('[data-edit]', root).forEach((node) => { node.contentEditable = 'plaintext-only'; if (node.contentEditable !== 'plaintext-only') node.contentEditable = 'true'; node.spellcheck = true; });
+    $$('[data-edit]', root).forEach(makeEditable);
     $$('[data-photo]', root).forEach((node) => node.append(element(html`<button type="button" class="ed-cambiar-foto" data-act="photo">${icon('foto')}Foto</button>`)));
     root.classList.toggle('seleccionada', section.id === selected);
   };
-  const drawAll = () => { state.site = draft.site; app.drawFrame(); app.drawPage({ keepScroll: true }); };
+  const drawAll = () => { state.site = draft.site; app.drawFrame(); app.drawPage({ keepScroll: true }); pieces.refresh(); };
   const onPage = (event) => {
-    page = event.detail.page; if (!pageSections(draft.site, page)) { leave(); return; }
-    selected = find(selected)?.id ?? null; if (!selected) closePanel();
+    if (event.detail.page === 'admin') { leave(); return; }
+    if (event.detail.page !== page) pieces.clear();
+    page = event.detail.page; selected = find(selected)?.id ?? null; if (!selected) closePanel();
     sections().forEach((section) => { const root = document.getElementById(section.id); if (root) decorate(root, section); });
-    if (!sections().length) { const empty = element(html`<div class="ancho pagina"><button type="button" class="boton dorado" data-act="add">${icon('agregar')}Agregar la primera sección</button></div>`); $('.pagina-secciones').append(empty); }
+    if (pageSections(draft.site, page)?.length === 0) { const empty = element(html`<div class="ancho pagina"><button type="button" class="boton dorado" data-act="add">${icon('agregar')}Agregar la primera sección</button></div>`); $('.pagina-secciones').append(empty); }
     refreshBar();
   };
   const redraw = (section, focusItem) => {
-    const root = app.redrawSection(section, page); if (!root) return; decorate(root, section);
+    const root = app.redrawSection(section, page); if (!root) return; decorate(root, section); pieces.refresh();
     if (focusItem) { root.showSlide?.(focusItem); $(`.pregunta[data-item="${focusItem}"] button[aria-expanded]`, root)?.click(); }
   };
   let pending = 0;
@@ -126,7 +136,7 @@ export const openEditor = async (app) => {
 
   const travel = (moved) => { if (moved) { closePanel(); drawAll(); } };
   const showPhone = async () => { draft.commit(); await new Promise((resolve) => { setTimeout(resolve, 650); }); const url = new URL(location.href); url.searchParams.set('borrador', '1'); url.hash = page; openDialog(html`<h2 class="oculto-visual">Vista de teléfono</h2><div class="ed-telefono"><iframe title="Vista de teléfono" src="${url.href}" width="${PHONE.width}" height="${PHONE.height}"></iframe></div>`, { className: 'telefono' }); };
-  const leave = async () => { draft.commit(); [[main, 'click', onMainClick, true], [main, 'input', onText], [main, 'keydown', onTextKey], [main, 'focusout', onTextEnd], [main, 'paste', onPaste], [main, 'drop', onDrop], [main, 'dragover', onDragOver], [main, 'pointerdown', onHandle], [main, 'keydown', onHandle], [window, 'pagina', onPage], [document, 'keydown', onShortcut]].forEach(([target, type, listener, capture]) => target.removeEventListener(type, listener, capture)); bar.remove(); panel.remove(); document.body.classList.remove('editando', 'con-panel'); state.editing = false; app.showPublished(); };
+  const leave = async () => { draft.commit(); [[main, 'click', onMainClick, true], [main, 'input', onText], [main, 'keydown', onTextKey], [main, 'focusout', onTextEnd], [main, 'paste', onPaste], [main, 'drop', onDrop], [main, 'dragover', onDragOver], [main, 'pointerdown', onHandle], [main, 'keydown', onHandle], [window, 'pagina', onPage], [document, 'keydown', onShortcut]].forEach(([target, type, listener, capture]) => target.removeEventListener(type, listener, capture)); bar.remove(); panel.remove(); removeEventListener('redibujar', drawAll); pieces.stop(); document.body.classList.remove('editando', 'con-panel'); state.editing = false; app.showPublished(); };
   const publish = async (button) => {
     if (!await confirmDialog('¿Publicar los cambios?', 'Todos los visitantes los verán de inmediato. La versión anterior queda guardada en el historial.', 'Publicar', { danger: false })) return;
     await withBusy(button, async () => { await draft.publish(); toast('Publicado. Ya lo ven todos.'); status('Todo está publicado'); state.site = draft.site; refreshBar(); });
@@ -136,7 +146,8 @@ export const openEditor = async (app) => {
   const onCommand = (event) => { const button = event.target.closest('[data-do]'); if (button) COMMANDS[button.dataset.do](button); };
   const onShortcut = (event) => { if (!(event.metaKey || event.ctrlKey) || event.target.closest?.('input,textarea,[contenteditable]:not([contenteditable=false])')) return; if (event.key.toLowerCase() === 'z') { event.preventDefault(); travel(event.shiftKey ? draft.redo() : draft.undo()); } };
   bar.addEventListener('click', onCommand); panel.addEventListener('click', onCommand); $('select', bar).addEventListener('change', (event) => { location.hash = `#${event.target.value}`; });
-  main.addEventListener('click', onMainClick, true); main.addEventListener('input', onText); main.addEventListener('keydown', onTextKey); main.addEventListener('focusout', onTextEnd); main.addEventListener('paste', onPaste); main.addEventListener('drop', onDrop); main.addEventListener('dragover', onDragOver); main.addEventListener('pointerdown', onHandle); main.addEventListener('keydown', onHandle); addEventListener('pagina', onPage); document.addEventListener('keydown', onShortcut);
+  main.addEventListener('click', onMainClick, true); main.addEventListener('input', onText); main.addEventListener('keydown', onTextKey); main.addEventListener('focusout', onTextEnd); main.addEventListener('paste', onPaste); main.addEventListener('drop', onDrop); main.addEventListener('dragover', onDragOver); main.addEventListener('pointerdown', onHandle); main.addEventListener('keydown', onHandle); addEventListener('pagina', onPage); addEventListener('redibujar', drawAll); document.addEventListener('keydown', onShortcut);
 
   state.editing = true; status(resumed ? 'Sigues con tu borrador' : ''); drawAll();
+  toast(matchMedia('(hover:none)').matches ? 'Toca cualquier texto para cambiarlo. Para mover algo, tócalo y arrastra «Mover».' : 'Toca cualquier texto para cambiarlo y arrastra cualquier parte para moverla.');
 };

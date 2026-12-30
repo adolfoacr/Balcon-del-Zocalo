@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-30T14:16:39Z",
+ "updatedAt": "2026-12-30T20:47:23Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T14:16:39Z",
+   "lastOkAt": "2026-12-30T20:47:23Z",
    "items": [
     {
      "id": "external-f4927e2a8b7fb0bd",
@@ -127,8 +127,24 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-30T14:16:39Z",
+   "lastOkAt": "2026-12-30T20:47:23Z",
    "items": [
+    {
+     "id": "external-bde3a75bf4045b3c",
+     "title": "¿Cómo hacer puré de camote cremoso? Este es el secreto para la guarnición navideña perfecta",
+     "url": "https://grupoanimal.mx/gastronomia/recetas/pure-de-camote-receta-cremosa",
+     "excerpt": "El chef Alfredo Oropeza sabe de lo que habla, así que cuando nos referimos a recetas icónicas siempre estará en el imaginario su clásico puré de camote. Una versión fresca y aromática que acompaña est",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/pure-de-camote-receta-cremosa.webp",
+     "publishedAt": "2026-12-30T12:00:25Z"
+    },
+    {
+     "id": "external-ad1c2f1f15b8f30f",
+     "title": "5 canales de YouTube para comer y viajar por México sin salir de casa",
+     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/canales-youtube-viajar-comer-mexico",
+     "excerpt": "No necesitas comprar un boleto de avión o camión ni reservar un hotel, para descubrir los sabores de México. Basta con abrir YouTube y dejarte guiar por aquellos personajes que recorren el país a trav",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/canales-de-YouTube-para-comer-en-Mexico.webp",
+     "publishedAt": "2026-12-30T10:00:03Z"
+    },
     {
      "id": "external-6ca999e193e70207",
      "title": "Piña colada con y sin alcohol: el secreto para que quede cremosa y no muy dulce",
@@ -160,22 +176,6 @@
      "excerpt": "Junto con el pan de muerto, la Rosca de Reyes es una de las temporadas más esperadas de quienes amamos el pan. No importa si te gustan tradicionales, rellenas o con el toque gourmet, hay para todos. P",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/rosca-reyes-2027.webp",
      "publishedAt": "2026-12-29T10:00:22Z"
-    },
-    {
-     "id": "external-cc96c63993ee050d",
-     "title": "Dónde cenar el 31 de diciembre en CDMX: precios, menú y ubicaciones para darle la bienvenida al 2027",
-     "url": "https://grupoanimal.mx/gastronomia/donde-comer/donde-cenar-31-diciembre-cdmx-2026",
-     "excerpt": "Si lo que buscas es despedir el 2026 fuera de casa y no sabes dónde, nos dimos a la tarea de recopilar restaurantes que tendrán paquetes, música en vivo y actividades especiales para darle la bienveni",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/cena-de-fin-de-ano.webp",
-     "publishedAt": "2026-12-28T18:00:24Z"
-    },
-    {
-     "id": "external-2f03114a8cf851e7",
-     "title": "No cometas esta práctica común a la hora de desinfectar las uvas, sigue los consejos de expertos",
-     "url": "https://grupoanimal.mx/gastronomia/tips/desinfectar-uvas-consejos-expertos",
-     "excerpt": "Lavar correctamente los alimentos nos asegura no llegar al doctor con una infección estomacal o algo mas grave, por ello es importante saber lavar y desinfectar correctamente lo que llega hasta nuestr",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/lavar-desinfectar-uvas.webp",
-     "publishedAt": "2026-12-28T17:00:27Z"
     }
    ]
   },
@@ -184,8 +184,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T14:16:39Z",
+   "lastOkAt": "2026-12-30T20:47:23Z",
    "items": [
+    {
+     "id": "external-73fe949b3493a8fb",
+     "title": "Epazote, herencia gastronómica",
+     "url": "https://www.saborearte.com.mx/epazote-herencia-gastronomica/",
+     "excerpt": "Por Diego Martínez En la actualidad hay ingredientes fundamentales para los platillos en la cultura mexicana, ya que en ellos se lleva todo el sabor y la historia de una región. Un claro ejemplo es el epazote, con su aroma intenso que, para muchos tiene un…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/pexels-jorge-luis-fonseca-nava-756182863-27896863-1024x683.jpg",
+     "publishedAt": "2026-12-30T15:00:00Z"
+    },
     {
      "id": "external-693a99715c69d574",
      "title": "Tendencias de consumo para el futuro próximo",
@@ -225,14 +233,6 @@
      "excerpt": "Por Ana del Castillo Hay ciudades que se resumen en un monumento. La Ciudad de México, en cambio, se entiende mejor desde cualquiera de sus esquinas: el puesto de tamales que abre antes del amanecer, la cafetería de enfrente, el señor que vende hierbas de…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/innovar-desde.-3-1024x493.jpg",
      "publishedAt": "2026-12-26T17:59:00Z"
-    },
-    {
-     "id": "external-f63bd2018c5c73ae",
-     "title": "Salamanca, Guanajuato: historia, gastronomía y nieve de pasta",
-     "url": "https://www.saborearte.com.mx/salamanca-guanajuato-historia-gastronomia-y-nieve-de-pasta/",
-     "excerpt": "En el centro de Salamanca, Guanajuato, las tardes transcurren entre los portales, las bancas del jardín y los puestos de comida. Sus templos conservan parte de la historia de la ciudad, mientras que el pozole verde, las tortas panteoneras y la nieve de pasta…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/Salamanca-Guanajuato-5-1024x576.jpg",
-     "publishedAt": "2026-12-25T15:00:00Z"
     }
    ]
   },
@@ -241,8 +241,32 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T14:16:39Z",
+   "lastOkAt": "2026-12-30T20:47:23Z",
    "items": [
+    {
+     "id": "external-67c4362cc1531f91",
+     "title": "Así es Carnivore, el nuevo restaurante de Live Aqua Monterrey",
+     "url": "https://foodandtravel.mx/uncategorized/asi-es-carnivore-el-nuevo-restaurante-de-live-aqua-monterrey/",
+     "excerpt": "¿Qué tienen en común la tradición parrillera de Monterrey y una histórica casa carnicera de Brooklyn? Carnivore, el nuevo restaurante de Live Aqua Monterrey, reúne ambas influencias en un concepto donde la carne es protagonista.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Carnivore_LA_Monterrey_destacada.jpg",
+     "publishedAt": "2026-12-30T15:02:40Z"
+    },
+    {
+     "id": "external-f61b3fec5c74f724",
+     "title": "6 lugares imperdibles para tu primer viaje a Houston",
+     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/6-lugares-imperdibles-para-tu-primer-viaje-a-houston/",
+     "excerpt": "Descubre 6 lugares imperdibles para tu primer viaje a Houston: arte, cultura, espectáculos, deporte y gastronomía en una ciudad texana llena de experiencias por explorar.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Houston_primera_vez_destacada.jpg",
+     "publishedAt": "2026-12-30T14:38:29Z"
+    },
+    {
+     "id": "external-7c695513ea602a29",
+     "title": "Madeo, el restaurante italiano en Polanco que tiene un Burrata Bar",
+     "url": "https://foodandtravel.mx/sabores/madeo-el-restaurante-italiano-en-polanco-que-tiene-un-burrata-bar/",
+     "excerpt": "Con cinco versiones de burrata, pastas frescas hechas en casa y una propuesta inspirada en el sur de Italia, Madeo presenta una nueva forma de descubrir la cocina italiana en Polanco.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Madeo_destacada.jpg",
+     "publishedAt": "2026-12-30T14:00:24Z"
+    },
     {
      "id": "external-3fa7d4eb08e12f70",
      "title": "Casa Madero conquista Chile con premio de Mejor Vino Extranjero",
@@ -266,30 +290,6 @@
      "excerpt": "La capital yucateca prepara una temporada de celebraciones que invita a descubrir su riqueza cultural, recorrer sus barrios históricos y disfrutar de una de las cocinas más emblemáticas de México.",
      "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/10/agenda_Merida_destacada_2.jpg",
      "publishedAt": "2026-12-29T14:30:06Z"
-    },
-    {
-     "id": "external-55133b7eccc0fc8d",
-     "title": "El lujo de salir esquiando: 5 hoteles ski-in/ski-out de ensueño",
-     "url": "https://foodandtravel.mx/viajes/el-lujo-de-salir-esquiando-5-hoteles-ski-in-ski-out-de-ensueno/",
-     "excerpt": "Sal a esquiar desde la puerta de tu habitación y vuelve directo a experiencias de après-ski, alta gastronomía y bienestar en esta selección de refugios en la montaña.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/ski_in_ski_out_destacada.jpg",
-     "publishedAt": "2026-12-29T14:30:05Z"
-    },
-    {
-     "id": "external-5b5c55a7e065ce33",
-     "title": "Un brindis con sabor a México: descubre los destilados de The Lost Explorer",
-     "url": "https://foodandtravel.mx/sabores/un-brindis-con-sabor-a-mexico-conoce-los-destilados-de-the-lost-explorer/",
-     "excerpt": "Conoce The Lost Explorer, sus tequilas y mezcales mexicanos para darle un toque especial a tus brindis de Año Nuevo.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/mezcal_Lost_Explorer_destacada.jpg",
-     "publishedAt": "2026-12-28T12:01:41Z"
-    },
-    {
-     "id": "external-e283b8a9a0f7e76a",
-     "title": "Alimentos para la resaca: qué comer después de una gran fiesta",
-     "url": "https://foodandtravel.mx/sabores/alimentos-para-la-resaca-que-comer-despues-de-una-gran-fiesta/",
-     "excerpt": "Conoce qué alimentos para la resaca pueden aportar nutrientes y líquidos después de una noche de copas, qué bebidas elegir para hidratarte y cuáles son los remedios populares que no tienen respaldo científico.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/alimentos_para_resaca_destacada.jpg",
-     "publishedAt": "2026-12-28T12:01:23Z"
     }
    ]
   },
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T14:16:39Z",
+   "lastOkAt": "2026-12-30T20:47:23Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

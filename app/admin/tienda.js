@@ -6,7 +6,7 @@ import { service, state } from '../store.js';
 import { mountFields } from '../editor/fields.js';
 import { uploadPhoto } from '../editor/photo.js';
 import { emptyState, loadInto, nextPage, EMPTY_LIST } from '../views/live.js';
-import { forgetCatalog, orderLines, ORDER_STATUS } from '../views/tienda.js';
+import { deliveryName, forgetCatalog, orderLines, ORDER_STATUS } from '../views/tienda.js';
 import { loadEditorStyles } from './content.js';
 
 const pesos = (cents) => (cents === null || cents === undefined ? '' : cents / 100);
@@ -74,8 +74,9 @@ const mountProductForm = (box, id) => {
 const mountDelivery = (box) => {
   loadInto(box, async () => (await readCatalog()).settings, (settings) => html`<p class="bajada">Lo que actives aquí es lo que la gente puede elegir al pagar.</p><form class="formulario ancho-form">
     <label class="casilla"><input type="checkbox" name="shipping" ${settings.shipping && 'checked'}><span>Enviar a domicilio, solo en México</span></label>
-    <div class="dos-campos iguales"><label>Precio del envío en pesos<input name="shipping_price" type="number" min="0" max="10000" step="0.01" inputmode="decimal" value="${settings.shipping ? pesos(settings.shipping_cents) : pesos(settings.shipping_cents || null)}"><small>Es el mismo para todo el país y para todo el pedido. Escribe 0 si es gratis.</small></label><label>Envío gratis desde<input name="free_from" type="number" min="0" max="100000" step="0.01" inputmode="decimal" value="${pesos(settings.free_from_cents)}" placeholder="Nunca"><small>Opcional. En pesos, sin contar el envío.</small></label></div>
-    <label>Cuánto tarda<input name="shipping_text" maxlength="300" value="${settings.shipping_text}" placeholder="Llega en 3 a 7 días hábiles."></label>
+    <div class="dos-campos iguales"><label>Precio del envío terrestre en pesos<input name="shipping_price" type="number" min="0" max="10000" step="0.01" inputmode="decimal" value="${settings.shipping ? pesos(settings.shipping_cents) : pesos(settings.shipping_cents || null)}"><small>Es el mismo para todo el país y para todo el pedido. Escribe 0 si es gratis.</small></label><label>Terrestre gratis desde<input name="free_from" type="number" min="0" max="100000" step="0.01" inputmode="decimal" value="${pesos(settings.free_from_cents)}" placeholder="Nunca"><small>Opcional. En pesos, sin contar el envío.</small></label></div>
+    <label>Cuánto tarda el terrestre<input name="shipping_text" maxlength="300" value="${settings.shipping_text}" placeholder="Llega en 3 a 5 días hábiles."></label>
+    <div class="dos-campos iguales"><label>Precio del envío express en pesos<input name="express_price" type="number" min="0" max="10000" step="0.01" inputmode="decimal" value="${pesos(settings.express_cents)}" placeholder="No se ofrece"><small>Opcional. Déjalo vacío si no ofreces express.</small></label><label>Cuánto tarda el express<input name="express_text" maxlength="300" value="${settings.express_text ?? ''}" placeholder="Llega en 1 a 2 días hábiles."></label></div>
     <label class="casilla"><input type="checkbox" name="pickup" ${settings.pickup && 'checked'}><span>Recoger en persona, sin costo</span></label>
     <label>Dónde y en qué horario<textarea name="pickup_text" rows="2" maxlength="300">${settings.pickup_text}</textarea></label>
     <div class="acciones barra-guardar"><button class="boton dorado">Guardar</button><a class="boton linea" href="#admin/tienda">Ver los productos</a></div></form>`);
@@ -84,7 +85,7 @@ const mountDelivery = (box) => {
     const values = new FormData(form); const price = toCents(values.get('shipping_price'));
     if (values.has('shipping') && price === null) throw new Error('Escribe cuánto cuesta el envío. Si es gratis, escribe 0.');
     if (!values.has('shipping') && !values.has('pickup')) throw new Error('Deja al menos una forma de entrega. Sin ninguna, nadie puede comprar.');
-    await service.rpc('admin_save_shop_settings', { p_pickup: values.has('pickup'), p_pickup_text: values.get('pickup_text').trim(), p_shipping: values.has('shipping'), p_shipping_cents: price, p_free_from_cents: toCents(values.get('free_from')), p_shipping_text: values.get('shipping_text').trim() });
+    await service.rpc('admin_save_shop_settings', { p_pickup: values.has('pickup'), p_pickup_text: values.get('pickup_text').trim(), p_shipping: values.has('shipping'), p_shipping_cents: price, p_free_from_cents: toCents(values.get('free_from')), p_shipping_text: values.get('shipping_text').trim(), p_express_cents: toCents(values.get('express_price')), p_express_text: values.get('express_text').trim() });
     saved('Guardado');
   }); });
 };
@@ -95,7 +96,7 @@ const addressText = ({ recipient, address, phone }) => [recipient, address?.line
 const stripeLink = (order) => `https://dashboard.stripe.com/${order.test ? 'test/' : ''}payments/${encodeURIComponent(order.payment_id)}`;
 const orderCard = (order) => html`<article class="tarjeta-suelta fila-pedido" data-id="${order.id}"><header><h2>Pedido ${order.number}</h2>${order.test && html`<span class="etiqueta">De prueba, no se entrega</span>`}<span class="etiqueta oro">${ORDER_STATUS[order.status]}</span></header><p class="suave">${formatDate(order.paid_at)}</p>
   ${order.needs_review && html`<p class="error">Revísalo antes de entregarlo: se vendió sin piezas suficientes o el banco abrió una aclaración por este pago.</p>`}
-  <div class="dos-campos iguales"><div>${orderLines(order)}</div><div><b>${order.delivery === 'envio' ? 'Enviar a' : 'Lo recoge'}</b><address>${lines(addressText(order))}</address><p class="suave">${order.email}</p><div class="acciones">${order.delivery === 'envio' && html`<button type="button" class="enlace" data-copy>Copiar dirección</button>`}${order.payment_id && html`<a class="enlace" href="${stripeLink(order)}" target="_blank" rel="noopener">Ver el pago o reembolsar</a>`}</div></div></div>
+  <div class="dos-campos iguales"><div>${orderLines(order)}</div><div><b>${order.delivery === 'envio' ? `${deliveryName(order)} a` : 'Lo recoge'}</b><address>${lines(addressText(order))}</address><p class="suave">${order.email}</p><div class="acciones">${order.delivery === 'envio' && html`<button type="button" class="enlace" data-copy>Copiar dirección</button>`}${order.payment_id && html`<a class="enlace" href="${stripeLink(order)}" target="_blank" rel="noopener">Ver el pago o reembolsar</a>`}</div></div></div>
   ${order.status !== 'reembolsado' && html`<form class="formulario"><div class="dos-campos iguales"><label>Estado<select name="status">${nextStatuses(order).map((status) => html`<option value="${status}" ${status === order.status && 'selected'}>${ORDER_STATUS[status]}</option>`)}</select></label>${order.delivery === 'envio' && html`<label>Paquetería y guía<input name="tracking" maxlength="200" value="${order.tracking}" placeholder="Opcional"></label>`}</div><div class="acciones"><button class="boton linea">Guardar</button></div></form>`}</article>`;
 
 export const mountShopOrders = (box) => {

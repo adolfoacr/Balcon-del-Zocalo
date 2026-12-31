@@ -45,7 +45,7 @@ Haz todo primero en **modo de prueba**.
 La Tienda usa las mismas claves y el mismo webhook; no hay que agregar eventos.
 
 1. Ejecuta `supabase/tienda.sql` (ya va incluido en `activar.html`) y vuelve a instalar las funciones con el paso 4.
-2. En **Panel → Productos de la Tienda → Entregas** escribe cuánto cuesta el envío y actívalo. Mientras tanto solo se ofrece recoger en el restaurante.
+2. En **Panel → Productos de la Tienda → Entregas** escribe cuánto cuesta el envío terrestre y actívalo. El express es opcional: se ofrece si le pones precio. Mientras tanto solo se ofrece recoger en el restaurante.
 3. En **Panel → Productos de la Tienda** agrega cada pieza con su foto, su precio con IVA y cuántas hay.
 4. Compra algo con la tarjeta `4242 4242 4242 4242`. El pedido aparece en **Panel → Pedidos** con la etiqueta «De prueba» y no descuenta piezas.
 5. Para devolver un pago, ábrelo en Stripe desde el pedido y reembólsalo completo: el pedido cambia solo a «Reembolsado». Las piezas regresan a la venta si aún no se habían enviado o entregado.

@@ -67,6 +67,15 @@ select t.ok(t.buy('2',t.cart('mole','1'),'envio')->>'error'='pickup_only','lo qu
 insert into t.v select 'envio',t.buy('2',t.cart('taza','1'),'envio');
 select t.ok((select j->>'shipping_cents'='15000' from t.v where k='envio') and t.buy('c',t.cart('taza','2'),'envio')->>'shipping_cents'='0','cobra el envío y lo regala desde la cantidad elegida');
 select t.pay('ev5','envio','pi_e',false);
+select t.ok(t.buy('c',t.cart('taza','1'),'express')->>'error'='delivery_unavailable','sin precio, el express no se ofrece');
+set role authenticated; select public.admin_save_shop_settings(false,'',true,15000,50000,'De 3 a 5 días',28000,' De 1 a 2 días '); reset role;
+select t.ok(public.shop_catalog()->'settings' @> '{"express_cents":28000,"express_text":"De 1 a 2 días","shipping_cents":15000}','la Tienda enseña los dos envíos');
+insert into t.v select 'express',t.buy('c',t.cart('taza','2'),'express');
+select t.ok((select j->>'shipping_cents'='28000' from t.v where k='express') and (select delivery='envio' and express and total_cents=78000 from public.shop_orders where id=t.order('express')),'el express cobra su precio aunque el terrestre salga gratis');
+select t.ok(t.buy('c',t.cart('mole','1'),'express')->>'error'='pickup_only','lo que no se envía tampoco va por express');
+select public.shop_cancel_order(t.order('express'));
+set role authenticated; select public.admin_save_shop_settings(false,'',false,15000,null,'',28000,''); reset role;
+select t.ok(t.buy('c',t.cart('taza','1'),'express')->>'error'='delivery_unavailable','con los envíos apagados tampoco hay express');
 
 -- Panel y comprador
 set role authenticated;

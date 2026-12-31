@@ -27,6 +27,9 @@ create table if not exists public.shop_settings(
   shipping_text text not null default '' check(length(shipping_text)<=300),
   updated_at timestamptz not null default now()
 );
+-- shipping_* es el envío terrestre. El express es opcional y nunca es gratis; express_cents null: no se ofrece.
+alter table public.shop_settings add column if not exists express_cents integer check(express_cents is null or express_cents between 0 and 1000000);
+alter table public.shop_settings add column if not exists express_text text not null default '' check(length(express_text)<=300);
 insert into public.shop_settings(id) values(1) on conflict do nothing;
 
 -- ───────────── Pedidos ─────────────
@@ -45,6 +48,7 @@ create table if not exists public.shop_orders(
   needs_review boolean not null default false, -- se pagó sin piezas suficientes o el banco abrió una aclaración
   created_at timestamptz not null default now(), paid_at timestamptz, updated_at timestamptz not null default now()
 );
+alter table public.shop_orders add column if not exists express boolean not null default false; -- solo si delivery='envio'
 create index if not exists shop_orders_user on public.shop_orders(user_id,created_at desc);
 create index if not exists shop_orders_recent on public.shop_orders(status,created_at desc);
 create unique index if not exists shop_orders_payment on public.shop_orders(payment_id) where payment_id is not null;
@@ -67,7 +71,7 @@ language sql volatile security definer set search_path='' as $$
 $$;
 create or replace function public.shop_order_json(o public.shop_orders) returns jsonb
 language sql stable security definer set search_path='' as $$
-  select jsonb_build_object('id',o.id,'number',o.number,'status',o.status,'delivery',o.delivery,'subtotal_cents',o.subtotal_cents,'shipping_cents',o.shipping_cents,'total_cents',o.total_cents,
+  select jsonb_build_object('id',o.id,'number',o.number,'status',o.status,'delivery',o.delivery,'express',o.express,'subtotal_cents',o.subtotal_cents,'shipping_cents',o.shipping_cents,'total_cents',o.total_cents,
     'currency',o.currency,'tracking',o.tracking,'test',o.test,'paid_at',o.paid_at,
     'items',coalesce((select jsonb_agg(jsonb_build_object('product_id',i.product_id,'name',i.name,'unit_cents',i.unit_cents,'quantity',i.quantity) order by i.position) from public.shop_order_items i where i.order_id=o.id),'[]'::jsonb));
 $$;
@@ -102,11 +106,13 @@ begin
 end $$;
 create or replace function public.admin_delete_shop_product(p_id uuid) returns void
 language plpgsql security definer set search_path='' as $$ begin perform public.require_admin(); delete from public.shop_products where id=p_id; end $$;
-create or replace function public.admin_save_shop_settings(p_pickup boolean,p_pickup_text text,p_shipping boolean,p_shipping_cents integer,p_free_from_cents integer,p_shipping_text text) returns void
+drop function if exists public.admin_save_shop_settings(boolean,text,boolean,integer,integer,text); -- la versión sin express
+create or replace function public.admin_save_shop_settings(p_pickup boolean,p_pickup_text text,p_shipping boolean,p_shipping_cents integer,p_free_from_cents integer,p_shipping_text text,p_express_cents integer default null,p_express_text text default '') returns void
 language plpgsql security definer set search_path='' as $$
 begin
   perform public.require_admin();
-  update public.shop_settings set pickup=p_pickup,pickup_text=trim(coalesce(p_pickup_text,'')),shipping=p_shipping,shipping_cents=coalesce(p_shipping_cents,0),free_from_cents=p_free_from_cents,shipping_text=trim(coalesce(p_shipping_text,'')),updated_at=now() where id=1;
+  update public.shop_settings set pickup=p_pickup,pickup_text=trim(coalesce(p_pickup_text,'')),shipping=p_shipping,shipping_cents=coalesce(p_shipping_cents,0),free_from_cents=p_free_from_cents,shipping_text=trim(coalesce(p_shipping_text,'')),
+    express_cents=p_express_cents,express_text=trim(coalesce(p_express_text,'')),updated_at=now() where id=1;
 end $$;
 -- p_open: solo lo que falta entregar. Los pendientes de pago no son pedidos todavía.
 create or replace function public.admin_shop_orders(p_open boolean default true,p_take integer default 50,p_skip integer default 0) returns jsonb
@@ -146,7 +152,8 @@ create or replace function public.shop_cancel_order(p_order uuid) returns void
 language sql security definer set search_path='' as $$ update public.shop_orders set status='cancelado',updated_at=now() where id=p_order and status='pendiente'; $$;
 create or replace function public.shop_attach_session(p_order uuid,p_session text) returns void
 language sql security definer set search_path='' as $$ update public.shop_orders set session_id=p_session,updated_at=now() where id=p_order; $$;
--- Crea el pedido con los precios de la base y aparta las piezas. Lo que manda el teléfono es solo qué y cuántas.
+-- Crea el pedido con los precios de la base y aparta las piezas. Lo que manda el teléfono es solo qué, cuántas y cómo se entregan:
+-- 'recoger', 'envio' (terrestre) o 'express'.
 create or replace function public.shop_create_order(p_user uuid,p_items jsonb,p_delivery text) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare s public.shop_settings; line record; made public.shop_orders; free integer; d record; subtotal bigint := 0; shipping integer := 0; lines jsonb := '[]'; money text;
@@ -156,13 +163,13 @@ begin
     or (select count(distinct x->>'id')<>count(*) from jsonb_array_elements(p_items) x) then return jsonb_build_object('error','invalid_cart'); end if;
   if exists(select 1 from public.member_profiles where user_id=p_user and banned) then return jsonb_build_object('error','account_suspended'); end if;
   select * into s from public.shop_settings where id=1;
-  if ((p_delivery='recoger' and s.pickup) or (p_delivery='envio' and s.shipping)) is not true then return jsonb_build_object('error','delivery_unavailable'); end if;
+  if ((p_delivery='recoger' and s.pickup) or (p_delivery='envio' and s.shipping) or (p_delivery='express' and s.shipping and s.express_cents is not null)) is not true then return jsonb_build_object('error','delivery_unavailable'); end if;
   -- Siempre en el mismo orden, para que dos compras a la vez no se queden esperando una a la otra.
   perform 1 from public.shop_products where id in(select (x->>'id')::uuid from jsonb_array_elements(p_items) x) order by id for update;
   for line in select (x.item->>'id')::uuid id,(x.item->>'quantity')::integer quantity,p.name,p.price_cents,p.currency,p.active,p.ships from jsonb_array_elements(p_items) with ordinality x(item,place)
     left join public.shop_products p on p.id=(x.item->>'id')::uuid order by x.place loop
     if line.active is not true then return jsonb_build_object('error','product_not_found'); end if;
-    if p_delivery='envio' and not line.ships then return jsonb_build_object('error','pickup_only'); end if;
+    if p_delivery<>'recoger' and not line.ships then return jsonb_build_object('error','pickup_only'); end if;
     free := public.shop_available(line.id);
     if free<line.quantity then return jsonb_build_object('error','out_of_stock'); end if;
     if money is not null and money<>line.currency then return jsonb_build_object('error','invalid_cart'); end if;
@@ -170,8 +177,10 @@ begin
     lines := lines||jsonb_build_object('product_id',line.id,'name',line.name,'unit_cents',line.price_cents,'quantity',line.quantity);
   end loop;
   if subtotal>90000000 then return jsonb_build_object('error','invalid_cart'); end if;
-  if p_delivery='envio' and (s.free_from_cents is null or subtotal<s.free_from_cents) then shipping := s.shipping_cents; end if;
-  insert into public.shop_orders(user_id,delivery,subtotal_cents,shipping_cents,total_cents,currency) values(p_user,p_delivery,subtotal,shipping,subtotal+shipping,money) returning * into made;
+  if p_delivery='express' then shipping := s.express_cents;
+  elsif p_delivery='envio' and (s.free_from_cents is null or subtotal<s.free_from_cents) then shipping := s.shipping_cents; end if;
+  insert into public.shop_orders(user_id,delivery,express,subtotal_cents,shipping_cents,total_cents,currency)
+    values(p_user,case p_delivery when 'recoger' then 'recoger' else 'envio' end,p_delivery='express',subtotal,shipping,subtotal+shipping,money) returning * into made;
   insert into public.shop_order_items(order_id,position,product_id,name,unit_cents,quantity) select made.id,l.place,(l.item->>'product_id')::uuid,l.item->>'name',(l.item->>'unit_cents')::integer,(l.item->>'quantity')::integer from jsonb_array_elements(lines) with ordinality l(item,place);
   -- Un descuento para «cualquier compra» también vale aquí. Se gasta al pagar, igual que en la suscripción.
   select c.id,f.benefit,f.amount into d from public.offer_codes c join public.offers f on f.id=c.offer_id
@@ -199,7 +208,7 @@ begin
     address=p_address,test=p_test,needs_review=coalesce(short,false) where id=o.id;
   if p_discount is not null then update public.offer_codes set used_in_payment=coalesce(used_in_payment,now()) where id=p_discount; end if;
   if o.user_id is not null then perform public.notify_safe('user',o.user_id,'shop_order','Recibimos tu pedido '||o.number,'Te avisaremos aquí cuando '||case o.delivery when 'envio' then 'vaya en camino.' else 'esté listo para recoger.' end,'#cuenta',null,'shop:'||o.id||':pagado'); end if;
-  perform public.notify_safe('admins',null,'shop_new','Pedido nuevo: '||o.number||case when p_test then ' (de prueba)' else '' end,'Encuéntralo en el Panel, en Pedidos.','#admin',null,'shop-admin:'||o.id);
+  perform public.notify_safe('admins',null,'shop_new','Pedido nuevo: '||o.number||case when p_test then ' (de prueba)' else '' end,case when o.express then 'Pide envío express. ' else '' end||'Encuéntralo en el Panel, en Pedidos.','#admin',null,'shop-admin:'||o.id);
 end $$;
 -- Reembolso completo: si todavía no salía del restaurante, las piezas vuelven a estar a la venta.
 create or replace function public.shop_mark_refunded(p_event text,p_type text,p_payment text) returns void

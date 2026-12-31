@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-30T20:47:23Z",
+ "updatedAt": "2026-12-31T01:41:58Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,16 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T20:47:23Z",
+   "lastOkAt": "2026-12-31T01:41:58Z",
    "items": [
+    {
+     "id": "external-5cc7762a8790306e",
+     "title": "Carlos Pérez, el panadero artesano que aprendió a escalar la calidad",
+     "url": "https://www.7canibales.com/mundo-canibal/carlos-perez-juanito-baker/",
+     "excerpt": "Hasta el año 2004 y desde 1959, cuando Juan Pérez decidió montar una panadería en Alcaucín, su pueblo de la Axarquía malagueña, el obrador Juanito tenía como clientes a los vecinos de la zona y, los fines de semana, a excursionistas que se abastecían de pan…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/CARLOS-PEREZ-JUANITO-BAKER.webp",
+     "publishedAt": "2026-12-30T23:00:00Z"
+    },
     {
      "id": "external-f4927e2a8b7fb0bd",
      "title": "XVII Concurso de Cocina Creativa en Madrid Fusión 2027",
@@ -111,14 +119,6 @@
      "excerpt": "Parecía que el idilio iba a durar siempre. Organizabas la semana en torno a aquella comida, siempre en la misma mesa junto a la ventana, por la que iban desfilando distintos acompañantes a los que te hacía ilusión enseñarles tu restaurante favorito. La…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2023/05/32521_un_camarero_de_guadalajara_podria_alzarse_con_el_premio_en_este_concurso_que_reconoce_a_los_mejores_profesionales_de_la_hosteleria_espanola_-300x173-copia.jpeg",
      "publishedAt": "2026-12-28T23:01:01Z"
-    },
-    {
-     "id": "external-36823421b69343c7",
-     "title": "Nitrógeno líquido: cuando la cocina del frío se puso de largo en Madrid Fusión",
-     "url": "https://www.7canibales.com/mundo-canibal/nitrogeno-liquido-madrid-fusion/",
-     "excerpt": "Con las gradas a rebosar, en presencia de centenares de congresistas, el 13 de enero de 2004 el cocinero Heston Blumenthal, propietario del restaurante The Fat Duck, desvelaba las aplicaciones del nitrógeno líquido en el auditorio de Madrid Fusión. En…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Heston-Blumenthal..webp",
-     "publishedAt": "2026-12-28T23:00:00Z"
     }
    ]
   },
@@ -127,8 +127,24 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-30T20:47:23Z",
+   "lastOkAt": "2026-12-31T01:41:58Z",
    "items": [
+    {
+     "id": "external-e24d584e41efdc23",
+     "title": "¿Sabes cuándo freír, sofreír o saltear? Aprende a diferenciar estas técnicas y a no cometer errores",
+     "url": "https://grupoanimal.mx/gastronomia/tips/freir-sofreir-saltear-diferencias-errores",
+     "excerpt": "Son muchos los términos que se mencionan en una receta y que muy pocos se detienen a explicar y es quizas aqui uno de los grandes errores del porque una preparación no resulta tal cual la vemos, así q",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/sofreir-freir-saltear-diferencias.webp",
+     "publishedAt": "2026-12-30T18:00:04Z"
+    },
+    {
+     "id": "external-b510019dfebaed77",
+     "title": "Prepara esta gelatina de guayaba natural cremosa en solo 20 minutos ¡El postre que nunca pasa de moda!",
+     "url": "https://grupoanimal.mx/gastronomia/recetas/gelatina-guayaba-natural-queso",
+     "excerpt": "Gelatina de guayaba con queso/ Foto: Gemini Preparación Parte las guayabas y retira las semillas. Hidrata y disuelve la grenetina. Licúa las guayabas con el yogurt, cottage, queso crema y leche conden",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/gelatina-guayaba-natural-receta.webp",
+     "publishedAt": "2026-12-30T17:00:16Z"
+    },
     {
      "id": "external-bde3a75bf4045b3c",
      "title": "¿Cómo hacer puré de camote cremoso? Este es el secreto para la guarnición navideña perfecta",
@@ -160,22 +176,6 @@
      "excerpt": "La salsa bechamel es una de las salsas madre de la cocina francesa que todos deben conocer. Sea para acompañar una pasta, armar una lasaña o hacer la base de una crema, nunca debe faltar. Aporta humed",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/salsa-bechamel-para-lasana-receta.webp",
      "publishedAt": "2026-12-29T17:00:51Z"
-    },
-    {
-     "id": "external-015b6456aed73f0f",
-     "title": "Esta es la razón alarmante por la que los platos desechables no deberían reutilizarse, incluso si se lavan",
-     "url": "https://grupoanimal.mx/gastronomia/tips/reutilizar-platos-desechables-plastico-unicel",
-     "excerpt": "Para una fiesta los más práctico es comprar platos desechables de plástico o unicel para evitar lavar, aunque hay quienes optan por darles una segunda, o hasta tercera, vuelta y así ahorrarse una lani",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/reutilizar-platos-desechables-plastico-unicel.webp",
-     "publishedAt": "2026-12-29T12:00:12Z"
-    },
-    {
-     "id": "external-8f03ecdb457ae3d7",
-     "title": "Dónde probar las mejores Roscas de Reyes en CDMX este 2027: opciones tradicionales, rellenas o gourmet",
-     "url": "https://grupoanimal.mx/gastronomia/donde-comer/rosca-de-reyes-guia-cdmx-2027",
-     "excerpt": "Junto con el pan de muerto, la Rosca de Reyes es una de las temporadas más esperadas de quienes amamos el pan. No importa si te gustan tradicionales, rellenas o con el toque gourmet, hay para todos. P",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/rosca-reyes-2027.webp",
-     "publishedAt": "2026-12-29T10:00:22Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T20:47:23Z",
+   "lastOkAt": "2026-12-31T01:41:58Z",
    "items": [
     {
      "id": "external-73fe949b3493a8fb",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T20:47:23Z",
+   "lastOkAt": "2026-12-31T01:41:58Z",
    "items": [
     {
      "id": "external-67c4362cc1531f91",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-30T20:47:23Z",
+   "lastOkAt": "2026-12-31T01:41:58Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

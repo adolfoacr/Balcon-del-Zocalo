@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-31T01:41:58Z",
+ "updatedAt": "2026-12-31T09:21:23Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,8 +70,16 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T01:41:58Z",
+   "lastOkAt": "2026-12-31T09:21:23Z",
    "items": [
+    {
+     "id": "external-7dcdc785ce6394c3",
+     "title": "Buenos Aires de estreno: el año en que la gastronomía desafió a la crisis",
+     "url": "https://www.7canibales.com/mundo-canibal/buenos-aires-gastronomia-desafio-crisis/",
+     "excerpt": "Un año de contrastes. Como el tan navideño melón con jamón, como el cada día más extinto cerdo con ciruela, como la siempre discutida pizza con ananá: agridulce, podríamos decir. De un lado, los números son elocuentes: tras un 2025 comercialmente malo, la…",
+     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/Social-corazon-Buenos-Aires..webp",
+     "publishedAt": "2026-12-31T06:01:57Z"
+    },
     {
      "id": "external-5cc7762a8790306e",
      "title": "Carlos Pérez, el panadero artesano que aprendió a escalar la calidad",
@@ -111,14 +119,6 @@
      "excerpt": "Madrid Fusión The Wine Edition Wines from Spain vuelve del 1 al 3 de febrero de 2027 a los pabellones 12 y 14 de IFEMA MADRID, en el marco de Madrid Fusión Alimentos de España, que celebra su 25 aniversario. La séptima edición del congreso del vino aprovecha…",
      "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2026/12/the-wine-edition.webp",
      "publishedAt": "2026-12-29T09:04:46Z"
-    },
-    {
-     "id": "external-36c770dbff513fbc",
-     "title": "El desencanto",
-     "url": "https://www.7canibales.com/opinion/el-desencanto/",
-     "excerpt": "Parecía que el idilio iba a durar siempre. Organizabas la semana en torno a aquella comida, siempre en la misma mesa junto a la ventana, por la que iban desfilando distintos acompañantes a los que te hacía ilusión enseñarles tu restaurante favorito. La…",
-     "image": "https://www.7canibales.com/wp-content/uploads/sites/2/2023/05/32521_un_camarero_de_guadalajara_podria_alzarse_con_el_premio_en_este_concurso_que_reconoce_a_los_mejores_profesionales_de_la_hosteleria_espanola_-300x173-copia.jpeg",
-     "publishedAt": "2026-12-28T23:01:01Z"
     }
    ]
   },
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-31T01:41:58Z",
+   "lastOkAt": "2026-12-31T09:21:23Z",
    "items": [
     {
      "id": "external-e24d584e41efdc23",
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T01:41:58Z",
+   "lastOkAt": "2026-12-31T09:21:23Z",
    "items": [
     {
      "id": "external-73fe949b3493a8fb",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T01:41:58Z",
+   "lastOkAt": "2026-12-31T09:21:23Z",
    "items": [
     {
      "id": "external-67c4362cc1531f91",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T01:41:58Z",
+   "lastOkAt": "2026-12-31T09:21:23Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

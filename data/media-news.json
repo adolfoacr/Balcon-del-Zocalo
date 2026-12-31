@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-31T17:52:15Z",
+ "updatedAt": "2026-12-31T23:31:40Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T17:52:15Z",
+   "lastOkAt": "2026-12-31T23:31:40Z",
    "items": [
     {
      "id": "external-7dcdc785ce6394c3",
@@ -127,8 +127,24 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-31T17:52:15Z",
+   "lastOkAt": "2026-12-31T23:31:40Z",
    "items": [
+    {
+     "id": "external-ded968e3a8f77967",
+     "title": "Cena de Año Nuevo para el Torito: cerdo enchilado, espagueti con queso, ensalada de manzana y ponche",
+     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/cena-de-ano-nuevo-el-torito-2026",
+     "excerpt": "Como es tradición, la Secretaría de Seguridad Ciudadana (SSC) de la Ciudad de México publicó el menú especial que será servido en el Centro de Sanciones Administrativas y de Integración Social, conoci",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/menu-torito-navidad.webp",
+     "publishedAt": "2026-12-31T14:38:50Z"
+    },
+    {
+     "id": "external-3119d1edd9d0b3cd",
+     "title": "Crema de champiñones al estilo francés: receta inspirada en Auguste Escoffier",
+     "url": "https://grupoanimal.mx/gastronomia/recetas/crema-de-champinones-receta-estilo-frances",
+     "excerpt": "Las cremas de verduras suelen ser de las preparaciones más reconfortantes, especialmente en temporada de lluvias o frío extremo. Este diciembre, consiéntete con esta receta llena de sabor, crema de ch",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/crema-champinones-estilo-frances-aguste-escoffier.webp",
+     "publishedAt": "2026-12-31T12:00:52Z"
+    },
     {
      "id": "external-f9d817de218db112",
      "title": "33 documentales gastronómicos y de comida poco conocidos que vale la pena ver en vacaciones",
@@ -160,22 +176,6 @@
      "excerpt": "El chef Alfredo Oropeza sabe de lo que habla, así que cuando nos referimos a recetas icónicas siempre estará en el imaginario su clásico puré de camote. Una versión fresca y aromática que acompaña est",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/pure-de-camote-receta-cremosa.webp",
      "publishedAt": "2026-12-30T12:00:25Z"
-    },
-    {
-     "id": "external-ad1c2f1f15b8f30f",
-     "title": "5 canales de YouTube para comer y viajar por México sin salir de casa",
-     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/canales-youtube-viajar-comer-mexico",
-     "excerpt": "No necesitas comprar un boleto de avión o camión ni reservar un hotel, para descubrir los sabores de México. Basta con abrir YouTube y dejarte guiar por aquellos personajes que recorren el país a trav",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/canales-de-YouTube-para-comer-en-Mexico.webp",
-     "publishedAt": "2026-12-30T10:00:03Z"
-    },
-    {
-     "id": "external-6ca999e193e70207",
-     "title": "Piña colada con y sin alcohol: el secreto para que quede cremosa y no muy dulce",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/pina-colada-con-sin-alcohol",
-     "excerpt": "Receta para preparar la piña colada perfecta/ Foto: Shutterstock Preparación Llena la licuadora de hielos Vierte la leche evaporada, la crema de coco, la piña (previamente lavada y picada) y el jugo d",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/receta-pina-colada.webp",
-     "publishedAt": "2026-12-29T18:00:44Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T17:52:15Z",
+   "lastOkAt": "2026-12-31T23:31:40Z",
    "items": [
     {
      "id": "external-5f692584e89b852a",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T17:52:15Z",
+   "lastOkAt": "2026-12-31T23:31:40Z",
    "items": [
     {
      "id": "external-67c4362cc1531f91",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T17:52:15Z",
+   "lastOkAt": "2026-12-31T23:31:40Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-31T09:21:23Z",
+ "updatedAt": "2026-12-31T17:52:15Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T09:21:23Z",
+   "lastOkAt": "2026-12-31T17:52:15Z",
    "items": [
     {
      "id": "external-7dcdc785ce6394c3",
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-31T09:21:23Z",
+   "lastOkAt": "2026-12-31T17:52:15Z",
    "items": [
+    {
+     "id": "external-f9d817de218db112",
+     "title": "33 documentales gastronómicos y de comida poco conocidos que vale la pena ver en vacaciones",
+     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/documentales-gastronomicos-para-ver-en-vacaciones",
+     "excerpt": "La gastronomía también se redescubre a través del cine. Historias honestas de cocineros y de grandes expertos que arriesgan todo por un sueño. Sea abrir un restaurante, cuidar a sus comunidades, prese",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/documentales-gastronomicos-de-cocina-y-de-comida.webp",
+     "publishedAt": "2026-12-31T10:00:25Z"
+    },
     {
      "id": "external-e24d584e41efdc23",
      "title": "¿Sabes cuándo freír, sofreír o saltear? Aprende a diferenciar estas técnicas y a no cometer errores",
@@ -168,14 +176,6 @@
      "excerpt": "Receta para preparar la piña colada perfecta/ Foto: Shutterstock Preparación Llena la licuadora de hielos Vierte la leche evaporada, la crema de coco, la piña (previamente lavada y picada) y el jugo d",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/receta-pina-colada.webp",
      "publishedAt": "2026-12-29T18:00:44Z"
-    },
-    {
-     "id": "external-feb324919fd1991f",
-     "title": "¿Cómo preparar una salsa bechamel cremosa perfecta para cualquier lasaña?",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/salsa-bechamel-para-lasana-receta",
-     "excerpt": "La salsa bechamel es una de las salsas madre de la cocina francesa que todos deben conocer. Sea para acompañar una pasta, armar una lasaña o hacer la base de una crema, nunca debe faltar. Aporta humed",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/salsa-bechamel-para-lasana-receta.webp",
-     "publishedAt": "2026-12-29T17:00:51Z"
     }
    ]
   },
@@ -184,8 +184,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T09:21:23Z",
+   "lastOkAt": "2026-12-31T17:52:15Z",
    "items": [
+    {
+     "id": "external-5f692584e89b852a",
+     "title": "La Cabra Condesa reúne café de la Mixteca y panadería danesa",
+     "url": "https://www.saborearte.com.mx/la-cabra-condesa-reune-cafe-de-la-mixteca-y-panaderia-danesa/",
+     "excerpt": "La Cabra Condesa abrió su primera sucursal en América Latina, la cafetería danesa eligió un café de la Mixteca oaxaqueña. Se llama Yosotatu y proviene de una comunidad con la que la casa trabaja desde hace varios años. En la panadería, el bollo de cardamomo…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/La-Cabra-Bakery-4-Grande-1024x682.jpeg",
+     "publishedAt": "2026-12-31T15:00:00Z"
+    },
     {
      "id": "external-73fe949b3493a8fb",
      "title": "Epazote, herencia gastronómica",
@@ -225,14 +233,6 @@
      "excerpt": "México está lleno de platillos que cuentan historias: algunos nacieron de la necesidad, otros de la creatividad y muchos más de las costumbres que se transmiten de generación en generación. Sin embargo, no todos han logrado hacerse un lugar en el imaginario…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/IMG_20251207_133155-1024x578.jpg",
      "publishedAt": "2026-12-27T18:41:48Z"
-    },
-    {
-     "id": "external-c9f4a3d4219ba3ee",
-     "title": "Innovar desde nuestras raíces: así se cocina en una ciudad creativa",
-     "url": "https://www.saborearte.com.mx/innovar-desde-nuestras-raices-asi-se-cocina-en-una-ciudad-creativa/",
-     "excerpt": "Por Ana del Castillo Hay ciudades que se resumen en un monumento. La Ciudad de México, en cambio, se entiende mejor desde cualquiera de sus esquinas: el puesto de tamales que abre antes del amanecer, la cafetería de enfrente, el señor que vende hierbas de…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/innovar-desde.-3-1024x493.jpg",
-     "publishedAt": "2026-12-26T17:59:00Z"
     }
    ]
   },
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T09:21:23Z",
+   "lastOkAt": "2026-12-31T17:52:15Z",
    "items": [
     {
      "id": "external-67c4362cc1531f91",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T09:21:23Z",
+   "lastOkAt": "2026-12-31T17:52:15Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

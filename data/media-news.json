@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2027-01-01T06:46:37Z",
+ "updatedAt": "2027-01-01T15:47:30Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T06:46:37Z",
+   "lastOkAt": "2027-01-01T15:47:30Z",
    "items": [
     {
      "id": "external-7dcdc785ce6394c3",
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2027-01-01T06:46:37Z",
+   "lastOkAt": "2027-01-01T15:47:30Z",
    "items": [
     {
      "id": "external-60fe1342d47ef616",
@@ -184,8 +184,16 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T06:46:37Z",
+   "lastOkAt": "2027-01-01T15:47:30Z",
    "items": [
+    {
+     "id": "external-d707791fdabd14fa",
+     "title": "La gastronomía también se puede sentir",
+     "url": "https://www.saborearte.com.mx/la-gastronomia-tambien-se-puede-sentir/",
+     "excerpt": "Por Diego Martínez Podemos pensar que la gastronomía es simplemente un oficio, o que alimentarse no va más allá de una necesidad fisiológica. Sin embargo, en estas actividades como en otras relacionadas a la alimentación, se manifiestan emociones y reflejan…",
+     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/pexels-gustavo-fring-8769736.jpg",
+     "publishedAt": "2027-01-01T15:00:00Z"
+    },
     {
      "id": "external-5f692584e89b852a",
      "title": "La Cabra Condesa reúne café de la Mixteca y panadería danesa",
@@ -225,14 +233,6 @@
      "excerpt": "Por Ayumi Blanco El pasado 12 de noviembre de 2026, la Universidad Panamericana (UP) presentó la Escuela de Negocios en Hospitalidad y Alimentos (ENOA), una evolución de su oferta académica, que amplía su visión y fortalece el enfoque para formar…",
      "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/UP-60-anos.jpg",
      "publishedAt": "2026-12-28T15:00:00Z"
-    },
-    {
-     "id": "external-4e279736e96fa5a8",
-     "title": "El otro lado de la cocina: Tamaulipas",
-     "url": "https://www.saborearte.com.mx/el-otro-lado-de-la-cocina-tamaulipas/",
-     "excerpt": "México está lleno de platillos que cuentan historias: algunos nacieron de la necesidad, otros de la creatividad y muchos más de las costumbres que se transmiten de generación en generación. Sin embargo, no todos han logrado hacerse un lugar en el imaginario…",
-     "image": "https://www.saborearte.com.mx/wp-content/uploads/2026/12/IMG_20251207_133155-1024x578.jpg",
-     "publishedAt": "2026-12-27T18:41:48Z"
     }
    ]
   },
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T06:46:37Z",
+   "lastOkAt": "2027-01-01T15:47:30Z",
    "items": [
     {
      "id": "external-67c4362cc1531f91",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T06:46:37Z",
+   "lastOkAt": "2027-01-01T15:47:30Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-31T23:31:40Z",
+ "updatedAt": "2027-01-01T06:46:37Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T23:31:40Z",
+   "lastOkAt": "2027-01-01T06:46:37Z",
    "items": [
     {
      "id": "external-7dcdc785ce6394c3",
@@ -127,8 +127,16 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2026-12-31T23:31:40Z",
+   "lastOkAt": "2027-01-01T06:46:37Z",
    "items": [
+    {
+     "id": "external-60fe1342d47ef616",
+     "title": "Consejos para identificar una miel pura de buena calidad y cómo guardarla para que te dure para siempre",
+     "url": "https://grupoanimal.mx/gastronomia/tips/como-identificar-miel-pura-buena-calidad-guardar",
+     "excerpt": "La miel es de esos ingredientes que uno puede tener en la alacena por años, olvidarse de ella y ahí va a seguir. Sin embargo, alrededor de este alimento existen varios mitos: que nunca se echa a perde",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/miel-mitos.webp",
+     "publishedAt": "2026-12-31T18:00:19Z"
+    },
     {
      "id": "external-ded968e3a8f77967",
      "title": "Cena de Año Nuevo para el Torito: cerdo enchilado, espagueti con queso, ensalada de manzana y ponche",
@@ -168,14 +176,6 @@
      "excerpt": "Gelatina de guayaba con queso/ Foto: Gemini Preparación Parte las guayabas y retira las semillas. Hidrata y disuelve la grenetina. Licúa las guayabas con el yogurt, cottage, queso crema y leche conden",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/gelatina-guayaba-natural-receta.webp",
      "publishedAt": "2026-12-30T17:00:16Z"
-    },
-    {
-     "id": "external-bde3a75bf4045b3c",
-     "title": "¿Cómo hacer puré de camote cremoso? Este es el secreto para la guarnición navideña perfecta",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/pure-de-camote-receta-cremosa",
-     "excerpt": "El chef Alfredo Oropeza sabe de lo que habla, así que cuando nos referimos a recetas icónicas siempre estará en el imaginario su clásico puré de camote. Una versión fresca y aromática que acompaña est",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/pure-de-camote-receta-cremosa.webp",
-     "publishedAt": "2026-12-30T12:00:25Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T23:31:40Z",
+   "lastOkAt": "2027-01-01T06:46:37Z",
    "items": [
     {
      "id": "external-5f692584e89b852a",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T23:31:40Z",
+   "lastOkAt": "2027-01-01T06:46:37Z",
    "items": [
     {
      "id": "external-67c4362cc1531f91",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2026-12-31T23:31:40Z",
+   "lastOkAt": "2027-01-01T06:46:37Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

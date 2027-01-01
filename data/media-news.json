@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2027-01-01T15:47:30Z",
+ "updatedAt": "2027-01-01T22:14:55Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T15:47:30Z",
+   "lastOkAt": "2027-01-01T22:14:55Z",
    "items": [
     {
      "id": "external-7dcdc785ce6394c3",
@@ -127,8 +127,24 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2027-01-01T15:47:30Z",
+   "lastOkAt": "2027-01-01T22:14:55Z",
    "items": [
+    {
+     "id": "external-4a0ab4109077fbf5",
+     "title": "Ingredientes de temporada: Tu opción saludable para librar la cuesta de enero",
+     "url": "https://grupoanimal.mx/gastronomia/tips/que-cocinar-cuesta-de-enero-ingredientes-baratos-mexico",
+     "excerpt": "El inicio de año trae consigo la cosecha invernal del campo mexicano: cítricos en su punto máximo de dulzor, fresas recién cortadas y raíces llenas de sabor. Te decimos qué ingredientes están en su me",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2027/01/ingredientes-de-temporada-enero.webp",
+     "publishedAt": "2027-01-01T11:38:06Z"
+    },
+    {
+     "id": "external-b74e244d3c16b7a1",
+     "title": "El mito del snack “ligero”: ¿Qué tan saludables son realmente las tortitas de arroz inflado?",
+     "url": "https://grupoanimal.mx/gastronomia/tips/tortitas-arroz-inflado-saludables-calorias",
+     "excerpt": "Las tortitas de arroz tienen la fama de ser saludables y nutritivas, hay quienes la usan para acompañar sus desayunos y comidas, incluso sustituyendo algunos otros alimentos, pero ¿qué ingredientes ti",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/tortitas-arroz-inflado-receta.webp",
+     "publishedAt": "2027-01-01T10:00:22Z"
+    },
     {
      "id": "external-60fe1342d47ef616",
      "title": "Consejos para identificar una miel pura de buena calidad y cómo guardarla para que te dure para siempre",
@@ -160,22 +176,6 @@
      "excerpt": "La gastronomía también se redescubre a través del cine. Historias honestas de cocineros y de grandes expertos que arriesgan todo por un sueño. Sea abrir un restaurante, cuidar a sus comunidades, prese",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/documentales-gastronomicos-de-cocina-y-de-comida.webp",
      "publishedAt": "2026-12-31T10:00:25Z"
-    },
-    {
-     "id": "external-e24d584e41efdc23",
-     "title": "¿Sabes cuándo freír, sofreír o saltear? Aprende a diferenciar estas técnicas y a no cometer errores",
-     "url": "https://grupoanimal.mx/gastronomia/tips/freir-sofreir-saltear-diferencias-errores",
-     "excerpt": "Son muchos los términos que se mencionan en una receta y que muy pocos se detienen a explicar y es quizas aqui uno de los grandes errores del porque una preparación no resulta tal cual la vemos, así q",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/sofreir-freir-saltear-diferencias.webp",
-     "publishedAt": "2026-12-30T18:00:04Z"
-    },
-    {
-     "id": "external-b510019dfebaed77",
-     "title": "Prepara esta gelatina de guayaba natural cremosa en solo 20 minutos ¡El postre que nunca pasa de moda!",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/gelatina-guayaba-natural-queso",
-     "excerpt": "Gelatina de guayaba con queso/ Foto: Gemini Preparación Parte las guayabas y retira las semillas. Hidrata y disuelve la grenetina. Licúa las guayabas con el yogurt, cottage, queso crema y leche conden",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/gelatina-guayaba-natural-receta.webp",
-     "publishedAt": "2026-12-30T17:00:16Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T15:47:30Z",
+   "lastOkAt": "2027-01-01T22:14:55Z",
    "items": [
     {
      "id": "external-d707791fdabd14fa",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T15:47:30Z",
+   "lastOkAt": "2027-01-01T22:14:55Z",
    "items": [
     {
      "id": "external-67c4362cc1531f91",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T15:47:30Z",
+   "lastOkAt": "2027-01-01T22:14:55Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

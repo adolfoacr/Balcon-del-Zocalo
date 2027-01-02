@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2027-01-02T02:42:10Z",
+ "updatedAt": "2027-01-02T10:16:21Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2027-01-02T02:42:10Z",
+   "lastOkAt": "2027-01-02T10:16:21Z",
    "items": [
     {
      "id": "external-7dcdc785ce6394c3",
@@ -127,7 +127,7 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2027-01-02T02:42:10Z",
+   "lastOkAt": "2027-01-02T10:16:21Z",
    "items": [
     {
      "id": "external-1dbd26bb10fcd6cf",
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2027-01-02T02:42:10Z",
+   "lastOkAt": "2027-01-02T10:16:21Z",
    "items": [
     {
      "id": "external-d707791fdabd14fa",
@@ -241,55 +241,55 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2027-01-02T02:42:10Z",
+   "lastOkAt": "2027-01-02T10:16:21Z",
    "items": [
     {
-     "id": "external-67c4362cc1531f91",
-     "title": "Así es Carnivore, el nuevo restaurante de Live Aqua Monterrey",
-     "url": "https://foodandtravel.mx/uncategorized/asi-es-carnivore-el-nuevo-restaurante-de-live-aqua-monterrey/",
-     "excerpt": "¿Qué tienen en común la tradición parrillera de Monterrey y una histórica casa carnicera de Brooklyn? Carnivore, el nuevo restaurante de Live Aqua Monterrey, reúne ambas influencias en un concepto donde la carne es protagonista.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Carnivore_LA_Monterrey_destacada.jpg",
-     "publishedAt": "2026-12-30T15:02:40Z"
+     "id": "external-979d33ccb6cfe859",
+     "title": "Mal del puerco: ¿por qué nos da sueño después de comer?",
+     "url": "https://foodandtravel.mx/sabores/mal-del-puerco-por-que-nos-da-sueno-despues-de-comer/",
+     "excerpt": "¿Te da sueño después de comer? Conoce la ciencia detrás del mal del puerco y los hábitos que pueden ayudar a evitarlo",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/mal_del_puerco_destacada.jpg",
+     "publishedAt": "2027-01-01T13:19:53Z"
     },
     {
-     "id": "external-f61b3fec5c74f724",
-     "title": "6 lugares imperdibles para tu primer viaje a Houston",
-     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/6-lugares-imperdibles-para-tu-primer-viaje-a-houston/",
-     "excerpt": "Descubre 6 lugares imperdibles para tu primer viaje a Houston: arte, cultura, espectáculos, deporte y gastronomía en una ciudad texana llena de experiencias por explorar.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Houston_primera_vez_destacada.jpg",
-     "publishedAt": "2026-12-30T14:38:29Z"
+     "id": "external-3ba442400a9322cb",
+     "title": "Estos son los destinos baratos para viajar según cada mes del año",
+     "url": "https://foodandtravel.mx/viajes/destinos-del-mundo/estos-son-los-destinos-baratos-para-viajar-segun-cada-mes-del-ano/",
+     "excerpt": "¡Planifica tus vacaciones sin salirte del presupuesto! Cada mes hay distintos destinos baratos para viajar, te decimos cuáles son y por qué.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/destinos_baratos_por_mes_destacada_2.jpg",
+     "publishedAt": "2027-01-01T13:08:36Z"
     },
     {
-     "id": "external-7c695513ea602a29",
-     "title": "Madeo, el restaurante italiano en Polanco que tiene un Burrata Bar",
-     "url": "https://foodandtravel.mx/sabores/madeo-el-restaurante-italiano-en-polanco-que-tiene-un-burrata-bar/",
-     "excerpt": "Con cinco versiones de burrata, pastas frescas hechas en casa y una propuesta inspirada en el sur de Italia, Madeo presenta una nueva forma de descubrir la cocina italiana en Polanco.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Madeo_destacada.jpg",
-     "publishedAt": "2026-12-30T14:00:24Z"
+     "id": "external-6e2452209e6034cd",
+     "title": "¿Qué tendencias gastronómicas marcarán el 2027? Descubre las principales",
+     "url": "https://foodandtravel.mx/sabores/que-tendencias-gastronomicas-marcaran-el-2027-descubre-las-principales/",
+     "excerpt": "Las tendencias gastronómicas de 2027 traerán nuevos sabores, ingredientes poco convencionales y experiencias que transformarán nuestra manera de disfrutar la comida.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Tendencias_gastronomicas_2027_destacada.jpg",
+     "publishedAt": "2027-01-01T13:01:09Z"
     },
     {
-     "id": "external-3fa7d4eb08e12f70",
-     "title": "Casa Madero conquista Chile con premio de Mejor Vino Extranjero",
-     "url": "https://foodandtravel.mx/sabores/casa-madero-conquista-chile-con-premio-de-mejor-vino-extranjero/",
-     "excerpt": "Casa Madero conquista Chile con su Gran Reserva Cabernet Sauvignon 2021 y suma importantes premios en Alemania, Francia y Argentina. Conoce los reconocimientos que ponen al vino mexicano en el panorama internacional.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Casa_Madero_medallas_Chile_destacada.jpg",
-     "publishedAt": "2026-12-29T19:18:52Z"
+     "id": "external-e3e976bec1a90844",
+     "title": "¿Quieres viajar en 2027? Pon a prueba estos rituales de Año Nuevo",
+     "url": "https://foodandtravel.mx/viajes/quieres-viajar-en-2027-pon-a-prueba-estos-rituales-de-ano-nuevo/",
+     "excerpt": "Estos rituales de año nuevo te muestran cómo pequeños gestos del 31 de diciembre pueden ayudarte a visualizar viajes, abrir nuevas rutas y llenar tu año de experiencias únicas.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2025/12/rituales_Ano_Nuevo_destacada.jpg",
+     "publishedAt": "2026-12-31T14:03:33Z"
     },
     {
-     "id": "external-98c68e32dbf7a063",
-     "title": "Experiencias en la naturaleza que harán inolvidable tu viaje a la Columbia Británica, Canadá",
-     "url": "https://foodandtravel.mx/canada-invierno/experiencias-en-la-naturaleza-que-haran-inolvidable-tu-viaje-a-la-columbia-britanica-canada/",
-     "excerpt": "Descubre 5 experiencias en la naturaleza para disfrutar el invierno en Columbia Británica, Canadá. ¡Inspírate para tu próximo viaje!",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/11/experiencias_Columbia_Britanica_destacada.jpg",
-     "publishedAt": "2026-12-29T15:36:18Z"
+     "id": "external-4d06745b77b03b80",
+     "title": "¿Estás preparando un evento culinario especial? Conoce Kitchen XPRNC Garage",
+     "url": "https://foodandtravel.mx/sabores/estas-preparando-un-evento-culinario-especial-conoce-kitchen-xprnc-garage/",
+     "excerpt": "Descubre de qué se trata Kitchen XPRNC Garage, un sitio donde germinan las ideas, se motiva el espíritu emprendedor y se promueve que la creatividad tenga un crecimiento exponencial por medio de la cocina.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Kitchen_XPRNC_Garage_destacada.jpg",
+     "publishedAt": "2026-12-31T13:55:41Z"
     },
     {
-     "id": "external-c7470400b8d2a73c",
-     "title": "¿Qué hacer en Mérida? Gastronomía, tradiciones y festivales para los próximos meses",
-     "url": "https://foodandtravel.mx/viajes/que-hacer-en-merida-gastronomia-tradiciones-y-festivales-para-los-proximos-meses/",
-     "excerpt": "La capital yucateca prepara una temporada de celebraciones que invita a descubrir su riqueza cultural, recorrer sus barrios históricos y disfrutar de una de las cocinas más emblemáticas de México.",
-     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/10/agenda_Merida_destacada_2.jpg",
-     "publishedAt": "2026-12-29T14:30:06Z"
+     "id": "external-d5d41e91e36e434a",
+     "title": "México desde la mirada personal: la apuesta del chef Carlos Segura en Etéreo, Auberge Collection",
+     "url": "https://foodandtravel.mx/viajes/mexico-desde-la-mirada-personal-la-apuesta-del-chef-carlos-segura-en-etereo-auberge-collection/",
+     "excerpt": "Centrada en el producto y el compromiso por mostrar México en una reinterpretación propia, así es la experiencia de sabores en este hotel de Riviera Maya. Descubre todo lo que nos contó su chef.",
+     "image": "https://media.foodandtravel.mx/wp-content/uploads/2026/12/Etereo_Auberge_Collection_destacada.jpg",
+     "publishedAt": "2026-12-31T13:45:43Z"
     }
    ]
   },
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2027-01-02T02:42:10Z",
+   "lastOkAt": "2027-01-02T10:16:21Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",

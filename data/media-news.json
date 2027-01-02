@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2027-01-01T22:14:55Z",
+ "updatedAt": "2027-01-02T02:42:10Z",
  "sources": [
   {
    "id": "culinaria-mexicana",
@@ -70,7 +70,7 @@
    "name": "7 Caníbales",
    "home": "https://www.7canibales.com/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T22:14:55Z",
+   "lastOkAt": "2027-01-02T02:42:10Z",
    "items": [
     {
      "id": "external-7dcdc785ce6394c3",
@@ -127,8 +127,24 @@
    "name": "Animal Gourmet",
    "home": "https://grupoanimal.mx/gastronomia",
    "status": "ok",
-   "lastOkAt": "2027-01-01T22:14:55Z",
+   "lastOkAt": "2027-01-02T02:42:10Z",
    "items": [
+    {
+     "id": "external-1dbd26bb10fcd6cf",
+     "title": "Dónde comer tacos de carnitas en CDMX: 7 taquerías clásicas de distintos barrios",
+     "url": "https://grupoanimal.mx/gastronomia/donde-comer/lugares-para-comer-tacos-de-carnitas-cdmx",
+     "excerpt": "En la Ciudad de México, los tacos de carnitas se disfrutan como uno de los rituales gastronómicos más apreciados. Todos tenemos nuestra taquería de confianza, esa que forma parte de nuestra rutina y d",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/lugares-para-comer-tacos-de-carnitas-cdmx.webp",
+     "publishedAt": "2027-01-01T18:00:12Z"
+    },
+    {
+     "id": "external-b41336b64708b51b",
+     "title": "10 chocolates orgullosamente mexicanos que demuestran el valor del auténtico cacao",
+     "url": "https://grupoanimal.mx/gastronomia/tips/marcas-chocolate-mexicano-donde-comprar",
+     "excerpt": "¿Qué chocolate comprar? Ante la polémica causada hace algunos días por una marca extranjera, se generó un intenso menosprecio de muchos mexicanos por este chocolate italiano. Por ello, te compartimos",
+     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/donde-comprar-marcas-de-chocolate-mexicano.webp",
+     "publishedAt": "2027-01-01T17:00:16Z"
+    },
     {
      "id": "external-4a0ab4109077fbf5",
      "title": "Ingredientes de temporada: Tu opción saludable para librar la cuesta de enero",
@@ -160,22 +176,6 @@
      "excerpt": "Como es tradición, la Secretaría de Seguridad Ciudadana (SSC) de la Ciudad de México publicó el menú especial que será servido en el Centro de Sanciones Administrativas y de Integración Social, conoci",
      "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/menu-torito-navidad.webp",
      "publishedAt": "2026-12-31T14:38:50Z"
-    },
-    {
-     "id": "external-3119d1edd9d0b3cd",
-     "title": "Crema de champiñones al estilo francés: receta inspirada en Auguste Escoffier",
-     "url": "https://grupoanimal.mx/gastronomia/recetas/crema-de-champinones-receta-estilo-frances",
-     "excerpt": "Las cremas de verduras suelen ser de las preparaciones más reconfortantes, especialmente en temporada de lluvias o frío extremo. Este diciembre, consiéntete con esta receta llena de sabor, crema de ch",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/crema-champinones-estilo-frances-aguste-escoffier.webp",
-     "publishedAt": "2026-12-31T12:00:52Z"
-    },
-    {
-     "id": "external-f9d817de218db112",
-     "title": "33 documentales gastronómicos y de comida poco conocidos que vale la pena ver en vacaciones",
-     "url": "https://grupoanimal.mx/gastronomia/tendencias-gourmet/documentales-gastronomicos-para-ver-en-vacaciones",
-     "excerpt": "La gastronomía también se redescubre a través del cine. Historias honestas de cocineros y de grandes expertos que arriesgan todo por un sueño. Sea abrir un restaurante, cuidar a sus comunidades, prese",
-     "image": "https://storage.googleapis.com/bucket-ga/uploads/2026/12/documentales-gastronomicos-de-cocina-y-de-comida.webp",
-     "publishedAt": "2026-12-31T10:00:25Z"
     }
    ]
   },
@@ -184,7 +184,7 @@
    "name": "Saborearte",
    "home": "https://www.saborearte.com.mx/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T22:14:55Z",
+   "lastOkAt": "2027-01-02T02:42:10Z",
    "items": [
     {
      "id": "external-d707791fdabd14fa",
@@ -241,7 +241,7 @@
    "name": "Food and Travel México",
    "home": "https://foodandtravel.mx/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T22:14:55Z",
+   "lastOkAt": "2027-01-02T02:42:10Z",
    "items": [
     {
      "id": "external-67c4362cc1531f91",
@@ -298,7 +298,7 @@
    "name": "Vatel Magazine",
    "home": "https://vatelmagazine.com/",
    "status": "ok",
-   "lastOkAt": "2027-01-01T22:14:55Z",
+   "lastOkAt": "2027-01-02T02:42:10Z",
    "items": [
     {
      "id": "external-b7c3bb7910d726b8",
